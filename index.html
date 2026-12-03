@@ -214,7 +214,19 @@
                     <button class="mode-opt" id="scModePreviewBtn">Pronto p/ Enviar</button>
                   </div>
                   <button class="btn-accent" id="scCopyBtn">Copiar</button>
-                  <button class="btn-subtle" id="scExportPdfBtn" title="Baixar este script em PDF">PDF</button>
+                  <div class="menu-wrap">
+                    <button class="btn-subtle" id="scDownloadMenuBtn" title="Baixar script atual ou todos os scripts">↓ Baixar</button>
+                    <div class="dropdown-menu" id="scDownloadMenu" hidden>
+                      <button class="dropdown-item" id="scExportPdfBtn">📄 Este Script em PDF</button>
+                      <button class="dropdown-item" id="scExportPngBtn">🖼 Este Script em Imagem HD (PNG)</button>
+                      <button class="dropdown-item" id="scExportDocBtn">📝 Este Script em Word (.doc)</button>
+                      <button class="dropdown-item" id="scExportTxtBtn">📃 Este Script em Texto (.txt)</button>
+                      <div class="dropdown-sep"></div>
+                      <button class="dropdown-item" id="scExportAllPdfBtn">📚 Todos os Scripts (PDF)</button>
+                      <button class="dropdown-item" id="scExportAllDocBtn">📘 Todos os Scripts (Word .doc)</button>
+                      <button class="dropdown-item" id="scExportAllTxtBtn">📄 Todos os Scripts (Texto .txt)</button>
+                    </div>
+                  </div>
                   <button class="icon-btn" id="scMoreBtn" title="Mais ações">⋯</button>
                   <div class="dropdown-menu" id="scMoreMenu" hidden>
                     <button class="dropdown-item" data-sc-transform="mold-current">✨ Moldar só este script</button>
@@ -223,7 +235,6 @@
                     <button class="dropdown-item" data-sc-transform="audio">🎙 Transformar em Áudio</button>
                     <button class="dropdown-item" data-sc-transform="restore">↺ Restaurar original</button>
                     <div class="dropdown-sep"></div>
-                    <button class="dropdown-item" id="scExportAllPdfBtn">📚 Baixar Playbook Completo (PDF)</button>
                     <button class="dropdown-item" id="scDuplicateBtn">Duplicar script</button>
                     <button class="dropdown-item danger" id="scDeleteBtn">Excluir script</button>
                   </div>

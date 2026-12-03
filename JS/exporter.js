@@ -463,6 +463,125 @@ window.FluxoStudio = window.FluxoStudio || {};
     }
   }
 
+  // =========================================================================
+  // 5. EXPORTAR SCRIPTS EM TEXTO (.TXT), WORD (.DOC) E IMAGEM HD (.PNG)
+  // =========================================================================
+  function exportScriptsTxt(scriptsList, context, fillVariablesFn, docTitle) {
+    if (!scriptsList || !scriptsList.length) return;
+    const header = [
+      docTitle.toUpperCase(),
+      `Empresa: ${context.sua_empresa || 'FluxoVendas Studio'} | Nicho: ${context.nicho || 'Geral'} | Tom: ${context.tom || 'Consultivo'}`,
+      '='.repeat(68),
+      ''
+    ].join('\n');
+
+    const body = scriptsList.map((sc, i) => {
+      const text = fillVariablesFn(sc.body, context, false);
+      return [
+        `${scriptsList.length > 1 ? (i + 1) + '. ' : ''}${sc.title}`,
+        `Canal: ${sc.channel || 'WhatsApp'} | Etapa: ${sc.stageTag || 'Geral'}`,
+        '-'.repeat(48),
+        text,
+        ''
+      ].join('\n');
+    }).join('\n');
+
+    const blob = new Blob([header + body], { type: 'text/plain;charset=utf-8' });
+    triggerDownload(blob, sanitizeFilename(docTitle) + '.txt');
+    FS.Store.toast('Arquivo .txt baixado!', 'success');
+  }
+
+  function exportScriptsDoc(scriptsList, context, fillVariablesFn, docTitle) {
+    if (!scriptsList || !scriptsList.length) return;
+    const sections = scriptsList.map((sc, i) => {
+      const htmlBody = escapeXml(fillVariablesFn(sc.body, context, false)).replace(/\n/g, '<br/>');
+      return `
+        <div style="margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid #cbd5e1;">
+          <h2 style="margin:0 0 4px 0;font-size:15pt;color:#0f172a;">${scriptsList.length > 1 ? (i + 1) + '. ' : ''}${escapeXml(sc.title)}</h2>
+          <p style="margin:0 0 10px 0;font-size:9.5pt;color:#2563eb;font-weight:bold;">Canal: ${escapeXml(sc.channel || 'WhatsApp')} &bull; Etapa: ${escapeXml(sc.stageTag || 'Geral')}</p>
+          <p style="margin:0;font-size:11pt;line-height:1.6;color:#1e293b;">${htmlBody}</p>
+        </div>
+      `;
+    }).join('');
+
+    const docHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8"/><title>${escapeXml(docTitle)}</title></head>
+      <body style="font-family:Calibri, Arial, sans-serif;padding:24px;color:#0f172a;">
+        <div style="background:#121923;color:#ffffff;padding:18px 22px;border-radius:8px;margin-bottom:24px;">
+          <h1 style="margin:0 0 4px 0;font-size:18pt;">${escapeXml(docTitle)}</h1>
+          <p style="margin:0;font-size:10pt;color:#94a3b8;">${escapeXml(context.sua_empresa || 'FluxoVendas Studio')} &bull; Nicho: ${escapeXml(context.nicho || 'Geral')} &bull; Tom: ${escapeXml(context.tom || 'Consultivo')}</p>
+        </div>
+        ${sections}
+      </body>
+      </html>
+    `;
+    const blob = new Blob(['\ufeff' + docHtml], { type: 'application/msword;charset=utf-8' });
+    triggerDownload(blob, sanitizeFilename(docTitle) + '.doc');
+    FS.Store.toast('Documento Word (.doc) baixado!', 'success');
+  }
+
+  async function exportScriptPng(sc, context, fillVariablesFn) {
+    if (!sc) return;
+    FS.Store.toast('Gerando imagem HD do script...');
+    const filledText = fillVariablesFn(sc.body, context, false);
+    const width = 960;
+    const padX = 52;
+    const titleLines = wrapLines(sc.title || 'Script', 44);
+    const bodyLines = wrapLines(filledText, 76);
+
+    const headerH = 92 + titleLines.length * 30;
+    const bodyH = Math.max(180, bodyLines.length * 26 + 40);
+    const footerH = 56;
+    const height = headerH + bodyH + footerH;
+
+    const parts = [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+      `<rect width="100%" height="100%" fill="#0d131b"/>`,
+      `<rect x="24" y="24" width="${width - 48}" height="${height - 48}" rx="18" fill="#141c26" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>`,
+      `<rect x="24" y="24" width="${width - 48}" height="8" rx="4" fill="#3b82f6"/>`
+    ];
+
+    // Badge
+    const metaLabel = `${sc.channel || 'WhatsApp'}  •  ${sc.stageTag || 'Script'}`;
+    parts.push(`<text x="${padX}" y="68" fill="#60a5fa" font-size="14" font-weight="700" font-family="Inter, Segoe UI, Arial, sans-serif">${escapeXml(metaLabel.toUpperCase())}</text>`);
+
+    // Title
+    titleLines.forEach((ln, idx) => {
+      parts.push(`<text x="${padX}" y="${102 + idx * 30}" fill="#ffffff" font-size="24" font-weight="700" font-family="Inter, Segoe UI, Arial, sans-serif">${escapeXml(ln)}</text>`);
+    });
+
+    const divY = headerH - 6;
+    parts.push(`<line x1="${padX}" y1="${divY}" x2="${width - padX}" y2="${divY}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`);
+
+    // Body
+    let curY = divY + 34;
+    bodyLines.forEach(ln => {
+      parts.push(`<text x="${padX}" y="${curY}" fill="#e2e8f0" font-size="16" font-weight="400" font-family="Inter, Segoe UI, Arial, sans-serif">${escapeXml(ln)}</text>`);
+      curY += 26;
+    });
+
+    // Footer
+    const footText = `${context.sua_empresa || 'FluxoVendas Studio'}  •  ${context.nicho || ''}`;
+    parts.push(`<text x="${padX}" y="${height - 42}" fill="#64748b" font-size="12.5" font-weight="600" font-family="Inter, Segoe UI, Arial, sans-serif">${escapeXml(footText)}</text>`);
+    parts.push('</svg>');
+
+    try {
+      const { canvas } = await svgToHighResCanvas({ svg: parts.join(''), width, height, bg: '#0d131b' }, 3);
+      canvas.toBlob(blob => {
+        if (!blob) {
+          FS.Store.toast('Erro ao gerar imagem do script.', 'warning');
+          return;
+        }
+        triggerDownload(blob, sanitizeFilename(sc.title || 'script') + '-hd.png');
+        FS.Store.toast(`Imagem HD (${canvas.width}×${canvas.height}px) baixada!`, 'success');
+      }, 'image/png', 1.0);
+    } catch (err) {
+      console.error(err);
+      FS.Store.toast('Erro ao gerar imagem do script.', 'warning');
+    }
+  }
+
   // Strip emojis unsupported by standard PDF Helvetica font cleanly
   function cleanPdfText(str) {
     return String(str || '')
@@ -492,6 +611,9 @@ window.FluxoStudio = window.FluxoStudio || {};
     downloadBoardSvg,
     downloadBoardPng,
     downloadBoardPdf,
-    exportScriptsPdf
+    exportScriptsPdf,
+    exportScriptsTxt,
+    exportScriptsDoc,
+    exportScriptPng
   };
 })(window.FluxoStudio);

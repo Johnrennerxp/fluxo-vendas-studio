@@ -164,25 +164,72 @@ window.FluxoStudio = window.FluxoStudio || {};
       FS.Store.toast('Script excluído');
     });
 
+    // Script download dropdown menu
+    const scDownloadMenuBtn = document.getElementById('scDownloadMenuBtn');
+    const scDownloadMenu = document.getElementById('scDownloadMenu');
+    scDownloadMenuBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      scMoreMenu.hidden = true;
+      scDownloadMenu.hidden = !scDownloadMenu.hidden;
+    });
+
     // Script actions dropdown menu
     const scMoreBtn = document.getElementById('scMoreBtn');
     const scMoreMenu = document.getElementById('scMoreMenu');
     scMoreBtn.addEventListener('click', e => {
       e.stopPropagation();
+      scDownloadMenu.hidden = true;
       scMoreMenu.hidden = !scMoreMenu.hidden;
     });
-    document.addEventListener('click', () => { scMoreMenu.hidden = true; });
+    document.addEventListener('click', () => {
+      scMoreMenu.hidden = true;
+      scDownloadMenu.hidden = true;
+    });
 
     document.getElementById('scExportPdfBtn').addEventListener('click', () => {
+      scDownloadMenu.hidden = true;
       const sc = FS.Store.getActiveScript();
       if (!sc) return;
       FS.Exporter.exportScriptsPdf([sc], FS.Store.getState().context, fillVariables, sc.title || 'Script');
     });
 
+    document.getElementById('scExportPngBtn').addEventListener('click', () => {
+      scDownloadMenu.hidden = true;
+      const sc = FS.Store.getActiveScript();
+      if (!sc) return;
+      FS.Exporter.exportScriptPng(sc, FS.Store.getState().context, fillVariables);
+    });
+
+    document.getElementById('scExportDocBtn').addEventListener('click', () => {
+      scDownloadMenu.hidden = true;
+      const sc = FS.Store.getActiveScript();
+      if (!sc) return;
+      FS.Exporter.exportScriptsDoc([sc], FS.Store.getState().context, fillVariables, sc.title || 'Script');
+    });
+
+    document.getElementById('scExportTxtBtn').addEventListener('click', () => {
+      scDownloadMenu.hidden = true;
+      const sc = FS.Store.getActiveScript();
+      if (!sc) return;
+      FS.Exporter.exportScriptsTxt([sc], FS.Store.getState().context, fillVariables, sc.title || 'Script');
+    });
+
     document.getElementById('scExportAllPdfBtn').addEventListener('click', () => {
-      scMoreMenu.hidden = true;
+      scDownloadMenu.hidden = true;
       const s = FS.Store.getState();
       FS.Exporter.exportScriptsPdf(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts');
+    });
+
+    document.getElementById('scExportAllDocBtn').addEventListener('click', () => {
+      scDownloadMenu.hidden = true;
+      const s = FS.Store.getState();
+      FS.Exporter.exportScriptsDoc(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts');
+    });
+
+    document.getElementById('scExportAllTxtBtn').addEventListener('click', () => {
+      scDownloadMenu.hidden = true;
+      const s = FS.Store.getState();
+      FS.Exporter.exportScriptsTxt(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts');
     });
 
     // Quick transformations
