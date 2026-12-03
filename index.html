@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FluxoVendas Studio — Fluxograma, Mapa Mental & Moldador de Scripts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="CSS/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header / Navigation -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="5" cy="12" r="2.5"></circle>
+              <circle cx="19" cy="6" r="2.5"></circle>
+              <circle cx="19" cy="18" r="2.5"></circle>
+              <path d="M7.5 11.2L16.5 6.8"></path>
+              <path d="M7.5 12.8L16.5 17.2"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">FluxoVendas Studio</span>
+            <span class="brand-sub">Fluxograma • Mapa Mental • Scripts IA</span>
+          </div>
+        </div>
+
+        <nav class="main-tabs" role="tablist" aria-label="Módulos do sistema">
+          <button class="tab-btn active" data-tab="flowchart" role="tab" aria-selected="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="16" width="7" height="5" rx="1"></rect><path d="M10 5.5h4a2 2 0 0 1 2 2V16"></path><path d="M6.5 8v8a2 2 0 0 0 2 2H14"></path></svg>
+            <span>Fluxograma</span>
+          </button>
+          <button class="tab-btn" data-tab="mindmap" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="6" height="6" rx="1.5"></rect><path d="M8 12c4 0 4-6 8-6"></path><path d="M8 12c4 0 4 6 8 6"></path><path d="M8 12h8"></path><circle cx="19" cy="6" r="2"></circle><circle cx="19" cy="12" r="2"></circle><circle cx="19" cy="18" r="2"></circle></svg>
+            <span>Mapa Mental</span>
+          </button>
+          <button class="tab-btn" data-tab="scripts" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <span>Espaço de Scripts</span>
+            <span class="tab-badge" id="scriptsCountBadge">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <span class="save-indicator" id="saveIndicator" title="Alterações salvas automaticamente no navegador">
+          <span class="dot"></span> Salvo
+        </span>
+        <button class="btn btn-ghost btn-sm" id="btnExportJson" title="Exportar backup completo (.json)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Exportar
+        </button>
+        <label class="btn btn-ghost btn-sm file-btn" title="Importar projeto (.json)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Importar
+          <input type="file" id="inputImportJson" accept=".json" hidden />
+        </label>
+        <button class="btn btn-ghost btn-sm" id="btnResetAll" title="Restaurar Fluxograma SDR, Mapa Mental e Scripts originais">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+          Restaurar
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="workspace">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: FLUXOGRAMA -->
+      <!-- ========================================================= -->
+      <section id="view-flowchart" class="view active" role="tabpanel">
+        <div class="subbar">
+          <div class="subbar-group">
+            <select id="fcBoardSelect" class="select-input" title="Selecionar fluxograma"></select>
+            <button class="btn btn-secondary btn-sm" id="fcNewBoardBtn" title="Criar novo fluxograma">+ Novo Fluxo</button>
+            <button class="btn btn-ghost btn-sm" id="fcRenameBoardBtn" title="Renomear fluxograma atual">Renomear</button>
+          </div>
+
+          <div class="subbar-divider"></div>
+
+          <div class="subbar-group">
+            <span class="subbar-label">Adicionar:</span>
+            <button class="btn btn-chip" data-fc-add="rect" title="Adicionar Etapa (Retângulo)">▭ Etapa</button>
+            <button class="btn btn-chip" data-fc-add="pill" title="Adicionar Marco / Fluxo (Pílula)">⬭ Marco</button>
+            <button class="btn btn-chip" data-fc-add="diamond" title="Adicionar Decisão (Losango)">◇ Decisão</button>
+            <button class="btn btn-chip" data-fc-add="parallelogram" title="Adicionar Passo de Cadência">▱ Cadência</button>
+            <button class="btn btn-chip" data-fc-add="note" title="Adicionar Bloco de Notas">📝 Nota</button>
+          </div>
+
+          <div class="subbar-divider"></div>
+
+          <div class="subbar-group">
+            <button class="btn btn-secondary btn-sm" id="fcConnectModeBtn" title="Clique em um nó de origem e depois no nó de destino">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"></path><polyline points="12 5 19 12 12 19"></polyline></svg>
+              Conectar Nós
+            </button>
+            <button class="btn btn-ghost btn-sm" id="fcExportSvgBtn" title="Baixar fluxograma em SVG">SVG</button>
+          </div>
+
+          <div class="subbar-spacer"></div>
+
+          <div class="zoom-controls">
+            <button class="icon-btn" id="fcZoomOut" title="Diminuir zoom">−</button>
+            <span class="zoom-value" id="fcZoomLabel">65%</span>
+            <button class="icon-btn" id="fcZoomIn" title="Aumentar zoom">+</button>
+            <button class="btn btn-ghost btn-xs" id="fcFitView" title="Ajustar todo o fluxograma na tela">Ajustar</button>
+          </div>
+        </div>
+
+        <div class="canvas-layout">
+          <div class="canvas-stage" id="fcStage">
+            <div class="canvas-hint" id="fcConnectBanner" hidden>
+              Modo Conectar ativo — Clique no <strong>nó de origem</strong> e depois no <strong>nó de destino</strong> (ESC para cancelar)
+            </div>
+            <div class="canvas-viewport" id="fcViewport">
+              <svg id="fcEdgesSvg" class="edges-layer" width="3200" height="1800"></svg>
+              <div id="fcAnnotationsLayer" class="annotations-layer"></div>
+              <div id="fcNodesLayer" class="nodes-layer"></div>
+            </div>
+            <div class="canvas-footer-tip">
+              Arraste os blocos para mover • Arraste o fundo para navegar • Scroll para zoom • Duplo clique no bloco para editar
+            </div>
+          </div>
+
+          <!-- Flowchart Inspector Sidebar -->
+          <aside class="inspector" id="fcInspector">
+            <div class="inspector-header">
+              <h3 id="fcInspectorTitle">Propriedades</h3>
+              <button class="icon-btn" id="fcCloseInspector" title="Fechar painel">✕</button>
+            </div>
+            <div class="inspector-body" id="fcInspectorBody">
+              <div class="empty-inspector">
+                <p>Selecione qualquer bloco ou seta do fluxograma para editar texto, cor, dia da cadência ou abrir o script vinculado.</p>
+                <div class="quick-legend">
+                  <h4>Dicas rápidas</h4>
+                  <ul>
+                    <li>Clique em um bloco para ver/editar o <strong>Script da etapa</strong>.</li>
+                    <li>Use <strong>Conectar Nós</strong> para ligar dois blocos com seta tracejada.</li>
+                    <li>Clique em uma seta para editar o texto (ex: <em>Sim / Não / Lead qualificado</em>) ou remover.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: MAPA MENTAL -->
+      <!-- ========================================================= -->
+      <section id="view-mindmap" class="view" role="tabpanel">
+        <div class="subbar">
+          <div class="subbar-group">
+            <select id="mmBoardSelect" class="select-input" title="Selecionar mapa mental"></select>
+            <button class="btn btn-secondary btn-sm" id="mmNewBoardBtn">+ Novo Mapa</button>
+            <button class="btn btn-ghost btn-sm" id="mmRenameBoardBtn">Renomear</button>
+          </div>
+
+          <div class="subbar-divider"></div>
+
+          <div class="subbar-group">
+            <button class="btn btn-primary btn-sm" id="mmAddChildBtn" title="Adicionar subtópico ao nó selecionado (Tab)">+ Subtópico (Tab)</button>
+            <button class="btn btn-secondary btn-sm" id="mmAddSiblingBtn" title="Adicionar tópico irmão (Enter)">+ Irmão (Enter)</button>
+            <button class="btn btn-ghost btn-sm" id="mmToggleHighlightBtn" title="Destacar texto como marca-texto">🖍 Destacar</button>
+            <button class="btn btn-ghost btn-sm" id="mmExpandAllBtn">Expandir Tudo</button>
+            <button class="btn btn-ghost btn-sm" id="mmCollapseLevelBtn">Recolher Subníveis</button>
+            <button class="btn btn-ghost btn-sm" id="mmExportSvgBtn" title="Baixar mapa mental em SVG">SVG</button>
+          </div>
+
+          <div class="subbar-spacer"></div>
+
+          <div class="zoom-controls">
+            <button class="icon-btn" id="mmZoomOut" title="Diminuir zoom">−</button>
+            <span class="zoom-value" id="mmZoomLabel">75%</span>
+            <button class="icon-btn" id="mmZoomIn" title="Aumentar zoom">+</button>
+            <button class="btn btn-ghost btn-xs" id="mmFitView" title="Ajustar mapa mental na tela">Ajustar</button>
+          </div>
+        </div>
+
+        <div class="canvas-layout">
+          <div class="canvas-stage mindmap-stage" id="mmStage">
+            <div class="canvas-viewport" id="mmViewport">
+              <svg id="mmLinesSvg" class="edges-layer"></svg>
+              <div id="mmNodesLayer" class="nodes-layer"></div>
+            </div>
+            <div class="canvas-footer-tip">
+              Clique para selecionar • Duplo clique para editar texto • Tab adiciona subtópico • Enter adiciona irmão • Scroll para zoom
+            </div>
+          </div>
+
+          <!-- Mindmap Inspector Sidebar -->
+          <aside class="inspector" id="mmInspector">
+            <div class="inspector-header">
+              <h3>Editar Tópico</h3>
+              <button class="icon-btn" id="mmCloseInspector" title="Fechar painel">✕</button>
+            </div>
+            <div class="inspector-body" id="mmInspectorBody">
+              <div class="empty-inspector">
+                <p>Selecione qualquer tópico do mapa mental para editar título, subtítulo/pergunta, destaque visual, cor do ramo ou vincular a um script.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: ESPAÇO DE SCRIPTS & MOLDADOR -->
+      <!-- ========================================================= -->
+      <section id="view-scripts" class="view" role="tabpanel">
+        <div class="scripts-layout">
+          <!-- Column 1: Script Library -->
+          <aside class="scripts-sidebar">
+            <div class="scripts-sidebar-top">
+              <div class="scripts-sidebar-header">
+                <h3>Biblioteca de Scripts</h3>
+                <button class="btn btn-primary btn-xs" id="scNewScriptBtn">+ Novo</button>
+              </div>
+              <input type="search" id="scSearchInput" class="text-input" placeholder="Buscar por etapa, dia, canal..." />
+              <div class="filter-pills" id="scCategoryFilters">
+                <button class="pill active" data-cat="all">Todos</button>
+                <button class="pill" data-cat="sdr">Fluxo SDR</button>
+                <button class="pill" data-cat="atendimento">Atendimento</button>
+                <button class="pill" data-cat="custom">Meus Scripts</button>
+              </div>
+            </div>
+            <div class="scripts-list" id="scList"></div>
+          </aside>
+
+          <!-- Column 2: Script Editor -->
+          <div class="scripts-editor-col">
+            <div class="editor-toolbar">
+              <div class="editor-title-row">
+                <input type="text" id="scTitleInput" class="editor-title-input" placeholder="Título do script..." />
+                <div class="editor-actions">
+                  <button class="btn btn-secondary btn-sm" id="scCopyBtn" title="Copiar texto pronto">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    Copiar Script
+                  </button>
+                  <button class="btn btn-ghost btn-sm" id="scDuplicateBtn" title="Duplicar script">Duplicar</button>
+                  <button class="btn btn-ghost btn-sm danger-text" id="scDeleteBtn" title="Excluir script">Excluir</button>
+                </div>
+              </div>
+
+              <div class="editor-meta-row">
+                <select id="scCategorySelect" class="select-input sm">
+                  <option value="sdr">Fluxograma SDR</option>
+                  <option value="atendimento">Mapa Mental (Atendimento)</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+                <select id="scChannelSelect" class="select-input sm">
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Ligação">Ligação</option>
+                  <option value="Áudio Wpp">Áudio Wpp</option>
+                  <option value="Vídeo">Vídeo</option>
+                  <option value="Reunião">Reunião / Call</option>
+                  <option value="Documento / PDF">Documento / Case</option>
+                </select>
+                <input type="text" id="scStageTagInput" class="text-input sm" placeholder="Etapa / Dia (ex: DIA 1)" />
+
+                <div class="mode-toggle" title="Alternar entre edição com variáveis e prévia preenchida">
+                  <button class="mode-btn active" id="scModeEditBtn">Editar</button>
+                  <button class="mode-btn" id="scModePreviewBtn">Prévia Pronta</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Variables Quick Insert Bar -->
+            <div class="vars-bar">
+              <span class="vars-label">Inserir variável:</span>
+              <div class="vars-chips" id="scVarsChips"></div>
+            </div>
+
+            <!-- Textarea & Preview -->
+            <div class="editor-surface">
+              <textarea id="scBodyTextarea" class="script-textarea" placeholder="Escreva ou molde seu script aqui..."></textarea>
+              <div id="scPreviewBox" class="script-preview" hidden></div>
+            </div>
+
+            <!-- Quick Rewrite & Stats Bar -->
+            <div class="editor-footer">
+              <div class="quick-transform-group">
+                <span class="vars-label">Ajuste rápido:</span>
+                <button class="btn btn-chip" data-sc-transform="mold-current" title="Moldar apenas este script com base no que você falou">✨ Moldar com minha fala</button>
+                <button class="btn btn-chip" data-sc-transform="shorten" title="Deixar mais curto e direto para WhatsApp">⚡ Mais curto</button>
+                <button class="btn btn-chip" data-sc-transform="consultive" title="Tornar mais consultivo e estratégico">🧠 Mais consultivo</button>
+                <button class="btn btn-chip" data-sc-transform="audio" title="Adaptar ritmo para recado de áudio natural">🎙 Versão Áudio</button>
+                <button class="btn btn-chip" data-sc-transform="restore" title="Restaurar texto base deste script">↺ Original</button>
+              </div>
+              <div class="script-stats" id="scStats">0 palavras • ~0s de fala</div>
+            </div>
+          </div>
+
+          <!-- Column 3: Moldador de Scripts ("Fale o que você quer") -->
+          <aside class="molder-panel">
+            <div class="molder-header">
+              <div>
+                <h3>✨ Moldador de Scripts</h3>
+                <p>Fale ou descreva o que você vende, seu público e objetivo — o sistema molda todos os scripts automaticamente.</p>
+              </div>
+            </div>
+
+            <div class="molder-body">
+              <div class="voice-prompt-box">
+                <div class="voice-prompt-top">
+                  <label for="molderSpeechInput">O que você quer falar / vender?</label>
+                  <button class="btn btn-voice btn-xs" id="btnVoiceRecord" title="Falar pelo microfone (pt-BR)">
+                    <span class="mic-dot"></span>
+                    <span id="voiceBtnLabel">Falar no Mic</span>
+                  </button>
+                </div>
+                <textarea id="molderSpeechInput" rows="4" placeholder="Ex: Eu vendo gestão de tráfego e processo comercial para clínicas odontológicas. Quero abordar donos de clínicas que dependem só de indicação e querem fechar mais implantes com previsibilidade. Meu nome é João da Agência Scale. Quero um tom consultivo e direto."></textarea>
+                <div class="voice-prompt-actions">
+                  <button class="btn btn-primary btn-sm full-width" id="btnAnalyzeAndMoldAll">
+                    ✨ Moldar Todos os Scripts pela minha fala
+                  </button>
+                  <button class="btn btn-secondary btn-sm full-width" id="btnGenerateCustomFromSpeech">
+                    + Criar Novo Script sob Medida
+                  </button>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="chkAlsoAdaptMindmap" checked />
+                  <span>Também adaptar perguntas do Mapa Mental para este nicho</span>
+                </label>
+              </div>
+
+              <div class="molder-presets">
+                <span class="section-mini-title">Exemplos rápidos (1 clique):</span>
+                <div class="preset-chips">
+                  <button class="preset-chip" data-preset="advocacia">⚖️ Advocacia (Original)</button>
+                  <button class="preset-chip" data-preset="clinica">🦷 Clínica / Saúde</button>
+                  <button class="preset-chip" data-preset="imobiliaria">🏠 Imobiliária</button>
+                  <button class="preset-chip" data-preset="b2b">🚀 Agência / B2B</button>
+                </div>
+              </div>
+
+              <!-- Structured Editable Profile Extracted from Speech -->
+              <details class="context-details" open>
+                <summary>Contexto extraído (ajuste fino editável)</summary>
+                <div class="context-grid">
+                  <div class="field">
+                    <label for="ctxSeuNome">Seu Nome</label>
+                    <input type="text" id="ctxSeuNome" class="text-input sm" placeholder="Ex: João" />
+                  </div>
+                  <div class="field">
+                    <label for="ctxSuaEmpresa">Sua Empresa</label>
+                    <input type="text" id="ctxSuaEmpresa" class="text-input sm" placeholder="Ex: Assessoria XYZ" />
+                  </div>
+                  <div class="field">
+                    <label for="ctxNomeLead">Nome do Lead (prévia)</label>
+                    <input type="text" id="ctxNomeLead" class="text-input sm" placeholder="Ex: Dr. Carlos" />
+                  </div>
+                  <div class="field">
+                    <label for="ctxTom">Tom de Voz</label>
+                    <select id="ctxTom" class="select-input sm">
+                      <option value="consultivo">Consultivo & Autoridade</option>
+                      <option value="direto">Direto & Objetivo</option>
+                      <option value="amigavel">Próximo & Amigável</option>
+                      <option value="executivo">Formal & Executivo</option>
+                    </select>
+                  </div>
+                  <div class="field full">
+                    <label for="ctxNicho">Nicho / Tipo de Negócio do Cliente</label>
+                    <input type="text" id="ctxNicho" class="text-input sm" placeholder="Ex: escritório de advocacia" />
+                  </div>
+                  <div class="field full">
+                    <label for="ctxOferta">O que você oferece / Método</label>
+                    <input type="text" id="ctxOferta" class="text-input sm" placeholder="Ex: processo previsível de aquisição de clientes" />
+                  </div>
+                  <div class="field full">
+                    <label for="ctxDor">Principal Dor do Cliente</label>
+                    <input type="text" id="ctxDor" class="text-input sm" placeholder="Ex: depender apenas de indicações e ter caixa imprevisível" />
+                  </div>
+                  <div class="field full">
+                    <label for="ctxObjetivo">Objetivo / Resultado Desejado</label>
+                    <input type="text" id="ctxObjetivo" class="text-input sm" placeholder="Ex: fechar 10 novos contratos qualificados por mês" />
+                  </div>
+                  <div class="field full">
+                    <label for="ctxProvaSocial">Prova Social / Case</label>
+                    <input type="text" id="ctxProvaSocial" class="text-input sm" placeholder="Ex: aumentamos em 3x o volume de reuniões qualificadas em 60 dias" />
+                  </div>
+                </div>
+                <button class="btn btn-secondary btn-sm full-width" id="btnApplyContextFields" style="margin-top: 10px;">
+                  Aplicar Ajustes aos Scripts
+                </button>
+              </details>
+
+              <!-- Optional Gemini API Key for Generative Rewriting -->
+              <details class="context-details">
+                <summary>⚡ IA Generativa Opcional (Gemini API)</summary>
+                <p class="helper-text">O moldador acima já funciona 100% offline. Se quiser reescrita generativa avançada por IA, cole sua chave Gemini (salva apenas no seu navegador):</p>
+                <input type="password" id="geminiApiKeyInput" class="text-input sm" placeholder="AIzaSy... (opcional)" />
+                <button class="btn btn-secondary btn-xs full-width" id="btnAiRewriteCurrent" style="margin-top: 8px;">
+                  Reescrever script atual com Gemini IA
+                </button>
+              </details>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts (non-module so double-clicking index.html works natively via file://) -->
+  <script src="JS/data.js"></script>
+  <script src="JS/state.js"></script>
+  <script src="JS/flowchart.js"></script>
+  <script src="JS/mindmap.js"></script>
+  <script src="JS/scripts.js"></script>
+  <script src="JS/app.js"></script>
+</body>
+</html>
