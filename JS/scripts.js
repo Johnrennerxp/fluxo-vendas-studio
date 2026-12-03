@@ -332,7 +332,7 @@ window.FluxoStudio = window.FluxoStudio || {};
 
       FS.Store.saveState();
       render();
-      setViewMode('preview');
+      setViewMode('edit');
       FS.Store.toast('Todos os scripts foram moldados com base no que você falou! ✨', 'success');
     });
 
