@@ -173,6 +173,18 @@ window.FluxoStudio = window.FluxoStudio || {};
     });
     document.addEventListener('click', () => { scMoreMenu.hidden = true; });
 
+    document.getElementById('scExportPdfBtn').addEventListener('click', () => {
+      const sc = FS.Store.getActiveScript();
+      if (!sc) return;
+      FS.Exporter.exportScriptsPdf([sc], FS.Store.getState().context, fillVariables, sc.title || 'Script');
+    });
+
+    document.getElementById('scExportAllPdfBtn').addEventListener('click', () => {
+      scMoreMenu.hidden = true;
+      const s = FS.Store.getState();
+      FS.Exporter.exportScriptsPdf(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts');
+    });
+
     // Quick transformations
     document.querySelectorAll('[data-sc-transform]').forEach(btn => {
       btn.addEventListener('click', () => {

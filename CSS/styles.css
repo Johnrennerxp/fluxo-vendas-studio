@@ -130,7 +130,7 @@ html, body {
   position: absolute;
   top: 36px;
   right: 0;
-  min-width: 210px;
+  min-width: 230px;
   background: var(--elevated);
   border: 1px solid var(--border-strong);
   border-radius: 10px;
@@ -140,6 +140,10 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.dropdown-menu.align-left {
+  right: auto;
+  left: 0;
 }
 .dropdown-menu[hidden] { display: none; }
 

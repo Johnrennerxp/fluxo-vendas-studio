@@ -68,7 +68,27 @@ window.FluxoStudio = window.FluxoStudio || {};
     document.getElementById('mmToggleHighlightBtn').addEventListener('click', toggleHighlightSelected);
     document.getElementById('mmExpandAllBtn').addEventListener('click', () => setCollapsedAll(false));
     document.getElementById('mmCollapseLevelBtn').addEventListener('click', collapseSublevels);
-    document.getElementById('mmExportSvgBtn').addEventListener('click', exportSvg);
+
+    const mmExportMenuBtn = document.getElementById('mmExportMenuBtn');
+    const mmExportMenu = document.getElementById('mmExportMenu');
+    mmExportMenuBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      mmExportMenu.hidden = !mmExportMenu.hidden;
+    });
+    document.addEventListener('click', () => { mmExportMenu.hidden = true; });
+
+    document.getElementById('mmExportPngBtn').addEventListener('click', () => {
+      mmExportMenu.hidden = true;
+      exportBoard('png');
+    });
+    document.getElementById('mmExportPdfBtn').addEventListener('click', () => {
+      mmExportMenu.hidden = true;
+      exportBoard('pdf');
+    });
+    document.getElementById('mmExportSvgBtn').addEventListener('click', () => {
+      mmExportMenu.hidden = true;
+      exportBoard('svg');
+    });
 
     document.getElementById('mmZoomIn').addEventListener('click', () => setZoom(zoom + 0.1));
     document.getElementById('mmZoomOut').addEventListener('click', () => setZoom(zoom - 0.1));
@@ -559,46 +579,14 @@ window.FluxoStudio = window.FluxoStudio || {};
     render();
   }
 
-  function exportSvg() {
-    if (!lastLayout) return;
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    lastLayout.nodes.forEach(item => {
-      minX = Math.min(minX, item.x - 30);
-      minY = Math.min(minY, item.y - item.h / 2 - 30);
-      maxX = Math.max(maxX, item.x + item.w + 40);
-      maxY = Math.max(maxY, item.y + item.h / 2 + 30);
-    });
-    const w = Math.ceil(maxX - minX);
-    const h = Math.ceil(maxY - minY);
-    let parts = [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`,
-      `<rect width="100%" height="100%" fill="#0d131b"/>`,
-      `<g transform="translate(${-minX},${-minY})">`
-    ];
-    lastLayout.edges.forEach(ed => {
-      const sx = ed.from.x + ed.from.w + 2;
-      const sy = ed.from.y;
-      const tx = ed.to.x;
-      const ty = ed.to.y;
-      const dx = Math.max(24, (tx - sx) * 0.55);
-      parts.push(`<path d="M ${sx} ${sy} C ${sx + dx} ${sy}, ${tx - dx} ${ty}, ${tx} ${ty}" fill="none" stroke="${ed.color}" stroke-width="1.8"/>`);
-    });
-    lastLayout.nodes.forEach(item => {
-      if (item.depth === 0) {
-        parts.push(`<rect x="${item.x}" y="${item.y - item.h / 2}" width="${item.w}" height="${item.h}" rx="10" fill="#1f2937" stroke="#374151" stroke-width="1.8"/>`);
-      }
-      const firstLine = (item.node.text || '').split('\n')[0];
-      parts.push(`<text x="${item.x + 10}" y="${item.y + 4}" fill="${item.node.highlight ? '#fef08a' : '#e2e8f0'}" font-size="${item.depth === 0 ? 15 : 12}" font-weight="${item.depth <= 1 ? '700' : '400'}" font-family="sans-serif">${escapeHtml(firstLine)}</text>`);
-    });
-    parts.push('</g></svg>');
-    const blob = new Blob([parts.join('')], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'mapa-mental.svg';
-    a.click();
-    URL.revokeObjectURL(url);
-    FS.Store.toast('SVG baixado', 'success');
+  function exportBoard(format) {
+    const mm = FS.Store.getActiveMindmap();
+    const svgObj = FS.Exporter.buildMindmapSvg(mm, lastLayout);
+    if (!svgObj) return;
+    const baseName = mm.name || 'mapa-mental';
+    if (format === 'png') FS.Exporter.downloadBoardPng(svgObj, baseName);
+    else if (format === 'pdf') FS.Exporter.downloadBoardPdf(svgObj, baseName);
+    else FS.Exporter.downloadBoardSvg(svgObj, baseName);
   }
 
   function escapeHtml(str) {

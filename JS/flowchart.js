@@ -83,7 +83,27 @@ window.FluxoStudio = window.FluxoStudio || {};
     document.getElementById('fcZoomIn').addEventListener('click', () => setZoom(zoom + 0.1));
     document.getElementById('fcZoomOut').addEventListener('click', () => setZoom(zoom - 0.1));
     document.getElementById('fcFitView').addEventListener('click', fitView);
-    document.getElementById('fcExportSvgBtn').addEventListener('click', exportSvg);
+
+    const fcExportMenuBtn = document.getElementById('fcExportMenuBtn');
+    const fcExportMenu = document.getElementById('fcExportMenu');
+    fcExportMenuBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      fcExportMenu.hidden = !fcExportMenu.hidden;
+    });
+    document.addEventListener('click', () => { fcExportMenu.hidden = true; });
+
+    document.getElementById('fcExportPngBtn').addEventListener('click', () => {
+      fcExportMenu.hidden = true;
+      exportBoard('png');
+    });
+    document.getElementById('fcExportPdfBtn').addEventListener('click', () => {
+      fcExportMenu.hidden = true;
+      exportBoard('pdf');
+    });
+    document.getElementById('fcExportSvgBtn').addEventListener('click', () => {
+      fcExportMenu.hidden = true;
+      exportBoard('svg');
+    });
 
     document.getElementById('fcCloseInspector').addEventListener('click', () => {
       selectedNodeId = null;
@@ -689,44 +709,14 @@ window.FluxoStudio = window.FluxoStudio || {};
     body.querySelector('#fcDelEdgeBtn').addEventListener('click', deleteSelected);
   }
 
-  function exportSvg() {
+  function exportBoard(format) {
     const fc = FS.Store.getActiveFlowchart();
-    if (!fc || !fc.nodes.length) return;
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    fc.nodes.forEach(n => {
-      minX = Math.min(minX, n.x - 60);
-      minY = Math.min(minY, n.y - 60);
-      maxX = Math.max(maxX, n.x + n.w + 60);
-      maxY = Math.max(maxY, n.y + n.h + 110);
-    });
-    const w = Math.ceil(maxX - minX);
-    const h = Math.ceil(maxY - minY);
-    let parts = [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`,
-      `<rect width="100%" height="100%" fill="#1b242f"/>`,
-      `<defs><marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker></defs>`,
-      `<g transform="translate(${-minX},${-minY})">`
-    ];
-    fc.edges.forEach(edge => {
-      const g = getEdgePath(fc, edge);
-      if (!g) return;
-      parts.push(`<path d="${g.d}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="${edge.dashed !== false ? '6 5' : 'none'}" marker-end="url(#arr)"/>`);
-      if (edge.label) parts.push(`<text x="${g.lx}" y="${g.ly - 4}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="sans-serif">${escapeHtml(edge.label)}</text>`);
-    });
-    fc.nodes.forEach(n => {
-      const rx = n.shape === 'pill' ? n.h / 2 : 6;
-      parts.push(`<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${rx}" fill="${n.bg}" stroke="${n.border}" stroke-width="1.8"/>`);
-      parts.push(`<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 4}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="sans-serif">${escapeHtml(n.title.split('\n')[0])}</text>`);
-    });
-    parts.push('</g></svg>');
-    const blob = new Blob([parts.join('')], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = (fc.name || 'fluxograma').toLowerCase().replace(/\s+/g, '-') + '.svg';
-    a.click();
-    URL.revokeObjectURL(url);
-    FS.Store.toast('SVG baixado', 'success');
+    const svgObj = FS.Exporter.buildFlowchartSvg(fc, getEdgePath);
+    if (!svgObj) return;
+    const baseName = fc.name || 'fluxograma';
+    if (format === 'png') FS.Exporter.downloadBoardPng(svgObj, baseName);
+    else if (format === 'pdf') FS.Exporter.downloadBoardPdf(svgObj, baseName);
+    else FS.Exporter.downloadBoardSvg(svgObj, baseName);
   }
 
   function escapeHtml(str) {

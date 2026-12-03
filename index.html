@@ -56,7 +56,14 @@
             <select id="fcBoardSelect" class="ghost-select" title="Trocar fluxograma"></select>
             <button class="mini-icon-btn" id="fcNewBoardBtn" title="Novo fluxograma">+</button>
             <button class="mini-icon-btn" id="fcRenameBoardBtn" title="Renomear">✎</button>
-            <button class="mini-icon-btn" id="fcExportSvgBtn" title="Exportar SVG">↓</button>
+            <div class="menu-wrap">
+              <button class="mini-text-btn" id="fcExportMenuBtn" title="Baixar PDF ou Imagem HD">↓ Baixar</button>
+              <div class="dropdown-menu align-left" id="fcExportMenu" hidden>
+                <button class="dropdown-item" id="fcExportPngBtn">🖼 Imagem Alta Resolução (PNG 3x)</button>
+                <button class="dropdown-item" id="fcExportPdfBtn">📄 Documento PDF (Alta Resolução)</button>
+                <button class="dropdown-item" id="fcExportSvgBtn">✦ Vetor Editável (SVG)</button>
+              </div>
+            </div>
           </div>
 
           <!-- Connect Mode Hint -->
@@ -111,7 +118,14 @@
             <select id="mmBoardSelect" class="ghost-select" title="Trocar mapa mental"></select>
             <button class="mini-icon-btn" id="mmNewBoardBtn" title="Novo mapa mental">+</button>
             <button class="mini-icon-btn" id="mmRenameBoardBtn" title="Renomear">✎</button>
-            <button class="mini-icon-btn" id="mmExportSvgBtn" title="Exportar SVG">↓</button>
+            <div class="menu-wrap">
+              <button class="mini-text-btn" id="mmExportMenuBtn" title="Baixar PDF ou Imagem HD">↓ Baixar</button>
+              <div class="dropdown-menu align-left" id="mmExportMenu" hidden>
+                <button class="dropdown-item" id="mmExportPngBtn">🖼 Imagem Alta Resolução (PNG 3x)</button>
+                <button class="dropdown-item" id="mmExportPdfBtn">📄 Documento PDF (Alta Resolução)</button>
+                <button class="dropdown-item" id="mmExportSvgBtn">✦ Vetor Editável (SVG)</button>
+              </div>
+            </div>
           </div>
 
           <!-- Canvas Viewport -->
@@ -200,6 +214,7 @@
                     <button class="mode-opt" id="scModePreviewBtn">Pronto p/ Enviar</button>
                   </div>
                   <button class="btn-accent" id="scCopyBtn">Copiar</button>
+                  <button class="btn-subtle" id="scExportPdfBtn" title="Baixar este script em PDF">PDF</button>
                   <button class="icon-btn" id="scMoreBtn" title="Mais ações">⋯</button>
                   <div class="dropdown-menu" id="scMoreMenu" hidden>
                     <button class="dropdown-item" data-sc-transform="mold-current">✨ Moldar só este script</button>
@@ -208,6 +223,7 @@
                     <button class="dropdown-item" data-sc-transform="audio">🎙 Transformar em Áudio</button>
                     <button class="dropdown-item" data-sc-transform="restore">↺ Restaurar original</button>
                     <div class="dropdown-sep"></div>
+                    <button class="dropdown-item" id="scExportAllPdfBtn">📚 Baixar Playbook Completo (PDF)</button>
                     <button class="dropdown-item" id="scDuplicateBtn">Duplicar script</button>
                     <button class="dropdown-item danger" id="scDeleteBtn">Excluir script</button>
                   </div>
@@ -329,8 +345,10 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="JS/data.js"></script>
   <script src="JS/state.js"></script>
+  <script src="JS/exporter.js"></script>
   <script src="JS/flowchart.js"></script>
   <script src="JS/mindmap.js"></script>
   <script src="JS/scripts.js"></script>
