@@ -11,14 +11,12 @@ window.FluxoStudio = window.FluxoStudio || {};
   let isRecording = false;
 
   const VARIABLES = [
-    { key: '{nome_lead}', label: '{nome_lead}' },
-    { key: '{seu_nome}', label: '{seu_nome}' },
-    { key: '{sua_empresa}', label: '{sua_empresa}' },
-    { key: '{nicho}', label: '{nicho}' },
-    { key: '{oferta}', label: '{oferta}' },
-    { key: '{dor_principal}', label: '{dor_principal}' },
-    { key: '{objetivo}', label: '{objetivo}' },
-    { key: '{prova_social}', label: '{prova_social}' }
+    { key: '#nome', label: '#nome', desc: 'Nome completo do contato' },
+    { key: '#primeiroNome', label: '#primeiroNome', desc: 'Primeiro nome do contato' },
+    { key: '#numero', label: '#numero', desc: 'Número do contato' },
+    { key: '#periodo-dia', label: '#periodo-dia', desc: 'Período do dia (manhã, tarde, noite)' },
+    { key: '#saudação', label: '#saudação', desc: 'Saudação automática (Bom dia / Boa tarde / Boa noite)' },
+    { key: '#mencionar-todos', label: '#mencionar-todos', desc: 'Mencionar todos (em grupos)' }
   ];
 
   function init() {
@@ -37,7 +35,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       const btn = document.createElement('button');
       btn.className = 'var-chip';
       btn.textContent = v.label;
-      btn.title = 'Inserir ' + v.key + ' na posição do cursor';
+      btn.title = (v.desc || ('Inserir ' + v.key)) + ' — clique para inserir';
       btn.addEventListener('click', () => insertAtCursor(v.key));
       container.appendChild(btn);
     });
@@ -72,12 +70,15 @@ window.FluxoStudio = window.FluxoStudio || {};
     });
 
     document.getElementById('scNewScriptBtn').addEventListener('click', () => {
+      const ctx = FS.Store.getState().context;
+      const base = `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.\n\nQueria conversar rapidinho sobre como podemos ajudar o seu {nicho} com {oferta} para alcançar {objetivo}.\n\nFaz sentido conversarmos 10 minutos essa semana?`;
       createScript({
         title: 'Novo Script Personalizado',
         category: 'custom',
         channel: 'WhatsApp',
         stageTag: 'Personalizado',
-        body: `Olá {nome_lead}, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.\n\nQueria conversar rapidinho sobre como podemos ajudar o seu {nicho} com {oferta} para alcançar {objetivo}.\n\nFaz sentido conversarmos 10 minutos essa semana?`
+        baseBody: base,
+        body: FS.renderBusinessContext(base, ctx)
       });
     });
   }
@@ -573,21 +574,21 @@ window.FluxoStudio = window.FluxoStudio || {};
     let text = body;
     if (tom === 'direto') {
       text = text
-        .replace(/Olá \{nome_lead\}, tudo bem\?/g, '{nome_lead}, direto ao ponto:')
-        .replace(/Show, \{nome_lead\}! Obrigado por responder tão rápido\./g, 'Perfeito, {nome_lead}.')
+        .replace(/#saudação #primeiroNome, tudo bem\?/g, '#saudação #primeiroNome, direto ao ponto:')
+        .replace(/Show, #primeiroNome! Obrigado por responder tão rápido\./g, 'Perfeito, #primeiroNome.')
         .replace(/tudo bem\? Passando sem cobrar nada, só pra compartilhar algo rápido que lembrei de você\./g, 'passando rápido com um dado direto pra você.')
         .replace(/quando tiver 2 minutinhos, me dá um "oi" aqui/gi, 'me responde com um "sim" aqui');
     } else if (tom === 'amigavel') {
       text = text
-        .replace(/Olá \{nome_lead\}, tudo bem\?/g, 'Oi {nome_lead}, tudo ótimo por aí? 😊')
-        .replace(/Excelente, \{nome_lead\}!/g, 'Maravilha, {nome_lead}! 🙌')
+        .replace(/#saudação #primeiroNome, tudo bem\?/g, '#saudação #primeiroNome, tudo ótimo por aí? 😊')
+        .replace(/Excelente, #primeiroNome!/g, 'Maravilha, #primeiroNome! 🙌')
         .replace(/Vou encerrar meu acompanhamento ativo por aqui/g, 'Vou dar uma pausa nas mensagens por aqui pra não te incomodar');
     } else if (tom === 'executivo') {
       text = text
         .replace(/👋|😄|🚀|👏|✅|🤝/g, '')
-        .replace(/Oi \{nome_lead\}/g, 'Prezado(a) {nome_lead}')
-        .replace(/Fala \{nome_lead\}/g, 'Olá {nome_lead}')
-        .replace(/Show, \{nome_lead\}!/g, 'Excelente retorno, {nome_lead}.')
+        .replace(/Oi #primeiroNome/g, '#saudação, #primeiroNome')
+        .replace(/Fala #primeiroNome/g, '#saudação, #primeiroNome')
+        .replace(/Show, #primeiroNome!/g, 'Excelente retorno, #primeiroNome.')
         .replace(/rapidinho/g, 'de forma objetiva')
         .replace(/textão/g, 'uma mensagem extensa')
         .replace(/bora remarcar/g, 'podemos reagendar');
@@ -599,21 +600,21 @@ window.FluxoStudio = window.FluxoStudio || {};
     const s = FS.Store.getState();
     s.scripts.forEach(sc => {
       const template = sc.baseBody || sc.body;
-      sc.body = applyToneToTemplate(template, ctx.tom);
+      sc.body = FS.renderBusinessContext(applyToneToTemplate(template, ctx.tom), ctx);
     });
   }
 
   function generateCustomScriptBody(speechText, ctx) {
     const channel = detectChannelFromSpeech(speechText);
     const greeting = ctx.tom === 'executivo'
-      ? `Prezado(a) {nome_lead}, aqui é {seu_nome}, da {sua_empresa}.`
+      ? `#saudação, #primeiroNome. Aqui é {seu_nome}, da {sua_empresa}.`
       : ctx.tom === 'direto'
-        ? `{nome_lead}, {seu_nome} da {sua_empresa} aqui — vou ser super direto:`
-        : `Olá {nome_lead}, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋`;
+        ? `#saudação #primeiroNome, {seu_nome} da {sua_empresa} aqui — vou ser super direto:`
+        : `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋`;
 
     const isMeeting = channel === 'Reunião';
-    if (isMeeting) {
-      return `[ROTEIRO PERSONALIZADO — MOLDADO A PARTIR DA SUA FALA]
+    const raw = isMeeting
+      ? `[ROTEIRO PERSONALIZADO — MOLDADO A PARTIR DA SUA FALA]
 
 1️⃣ ABERTURA & CONEXÃO:
 "${greeting} Antes de te mostrar qualquer solução, quero entender exatamente como está hoje a operação do seu {nicho}."
@@ -629,20 +630,20 @@ window.FluxoStudio = window.FluxoStudio || {};
 
 ---
 📌 Referência da sua fala original:
-"${speechText}"`;
-    }
-
-    return `${greeting}
+"${speechText}"`
+      : `${greeting}
 
 Vi o trabalho do seu {nicho} e quis falar contigo sobre um ponto específico: hoje muitos gestores de {nicho_plural} acabam sofrendo com {dor_principal}.
 
 Aqui na {sua_empresa}, a gente resolve isso com {oferta} — inclusive, {prova_social}.
 
-Se eu te mostrar em 15 minutos como adaptar isso para o seu {nicho} alcançar {objetivo}, faz sentido conversarmos amanhã de manhã ou à tarde?
+Se eu te mostrar em 15 minutos como adaptar isso para o seu {nicho} alcançar {objetivo}, faz sentido conversarmos nessa #periodo-dia ou amanhã?
 
 ---
 💡 Dica de variação (se o lead perguntar "como funciona?"):
 "Em resumo: montamos o diagnóstico do seu {nicho}, estruturamos {oferta} e acompanhamos a conversão de ponta a ponta. Fica muito mais claro numa call rápida de 15 min — prefere às 10h ou às 15h?"`;
+
+    return FS.renderBusinessContext(raw, ctx);
   }
 
   function applyQuickTransform(action) {
@@ -656,9 +657,9 @@ Se eu te mostrar em 15 minutos como adaptar isso para o seu {nicho} alcançar {o
         const extracted = extractContextFromSpeech(speech, ctx);
         FS.Store.getState().context = extracted;
         syncContextInputsFromState();
-        sc.body = applyToneToTemplate(sc.baseBody || sc.body, extracted.tom);
+        sc.body = FS.renderBusinessContext(applyToneToTemplate(sc.baseBody || sc.body, extracted.tom), extracted);
       } else {
-        sc.body = applyToneToTemplate(sc.baseBody || sc.body, ctx.tom);
+        sc.body = FS.renderBusinessContext(applyToneToTemplate(sc.baseBody || sc.body, ctx.tom), ctx);
       }
       FS.Store.saveState();
       renderEditor();
@@ -678,7 +679,7 @@ Se eu te mostrar em 15 minutos como adaptar isso para o seu {nicho} alcançar {o
 
     if (action === 'consultive') {
       if (!sc.body.includes('diagnóstico')) {
-        sc.body = sc.body.trim() + `\n\nAntes de te passar qualquer proposta fechada, quero entender seu momento atual no {nicho}: hoje o que mais trava você de alcançar {objetivo}?`;
+        sc.body = sc.body.trim() + FS.renderBusinessContext(`\n\nAntes de te passar qualquer proposta fechada, quero entender seu momento atual no {nicho}: hoje o que mais trava você de alcançar {objetivo}?`, ctx);
       }
       FS.Store.saveState();
       renderEditor();
@@ -700,7 +701,7 @@ Se eu te mostrar em 15 minutos como adaptar isso para o seu {nicho} alcançar {o
     }
 
     if (action === 'restore') {
-      sc.body = sc.baseBody || sc.body;
+      sc.body = FS.renderBusinessContext(sc.baseBody || sc.body, ctx);
       FS.Store.saveState();
       renderEditor();
       FS.Store.toast('Texto original deste script restaurado');
@@ -724,7 +725,7 @@ Se eu te mostrar em 15 minutos como adaptar isso para o seu {nicho} alcançar {o
       const prompt = `Você é um especialista sênior em vendas consultivas, SDR e SPIN Selling.
 Reescreva o script abaixo em português do Brasil, moldando-o completamente para o contexto falado pelo usuário.
 Mantenha a estrutura clara, persuasiva e natural para o canal "${sc.channel}" na etapa "${sc.stageTag}".
-Você pode manter ou preencher variáveis como {nome_lead}, {seu_nome}, {sua_empresa}.
+Use APENAS as tags oficiais quando precisar referenciar dados dinâmicos do contato: #nome, #primeiroNome, #numero, #periodo-dia, #saudação, #mencionar-todos.
 
 O que o usuário falou sobre o negócio/objetivo:
 """${speech || JSON.stringify(s.context)}"""
@@ -764,23 +765,35 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
   // RENDERIZAÇÃO & HELPERS
   // =========================================================================
   function fillVariables(template, ctx, highlightHtml = false) {
-    let out = highlightHtml ? escapeHtml(template || '') : (template || '');
-    const map = {
-      '{nome_lead}': ctx.nome_lead || '[Nome do Lead]',
-      '{seu_nome}': ctx.seu_nome || '[Seu Nome]',
-      '{sua_empresa}': ctx.sua_empresa || '[Sua Empresa]',
-      '{nicho}': ctx.nicho || '[Nicho]',
-      '{nicho_plural}': ctx.nicho_plural || ((ctx.nicho || 'negócio') + 's'),
-      '{oferta}': ctx.oferta || '[Sua Oferta]',
-      '{dor_principal}': ctx.dor_principal || '[Principal Dor]',
-      '{objetivo}': ctx.objetivo || '[Objetivo]',
-      '{prova_social}': ctx.prova_social || '[Prova Social]'
+    // 1. Resolve qualquer marcador interno de negócio ({seu_nome}, {nicho}, etc.) preservando as tags #...
+    const resolved = FS.renderBusinessContext(template || '', ctx);
+
+    // No modo texto/cópia/exportação (PDF, Word, TXT, PNG), mantém as 6 tags oficiais #... intactas!
+    if (!highlightHtml) {
+      return resolved;
+    }
+
+    // No modo "Pronto p/ Enviar" (Prévia visual), simula ao vivo as 6 tags #...
+    const hour = new Date().getHours();
+    const saudacao = hour < 12 ? 'Bom dia' : (hour < 18 ? 'Boa tarde' : 'Boa noite');
+    const periodo = hour < 12 ? 'manhã' : (hour < 18 ? 'tarde' : 'noite');
+    const fullName = (ctx && ctx.nome_lead) ? ctx.nome_lead : 'Dr. Marcos Silva';
+    const firstName = fullName.split(/\s+/)[0] === 'Dr.' || fullName.split(/\s+/)[0] === 'Dra.'
+      ? fullName.split(/\s+/).slice(0, 2).join(' ')
+      : fullName.split(/\s+/)[0];
+
+    let out = escapeHtml(resolved);
+    const previewTags = {
+      '#primeiroNome': firstName,
+      '#nome': fullName,
+      '#numero': '(11) 99999-0000',
+      '#periodo-dia': periodo,
+      '#saudação': saudacao,
+      '#mencionar-todos': '@todos'
     };
-    Object.keys(map).forEach(k => {
-      const val = highlightHtml
-        ? `<span class="filled-var">${escapeHtml(map[k])}</span>`
-        : map[k];
-      out = out.split(k).join(val);
+    Object.keys(previewTags).forEach(tag => {
+      const chip = `<span class="filled-var" title="${tag}">${escapeHtml(previewTags[tag])}</span>`;
+      out = out.split(tag).join(chip);
     });
     return out;
   }

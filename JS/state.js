@@ -16,6 +16,23 @@ window.FluxoStudio = window.FluxoStudio || {};
         const parsed = JSON.parse(raw);
         if (parsed && parsed.flowcharts && parsed.mindmaps && parsed.scripts) {
           state = parsed;
+          // Migração automática para o padrão oficial de tags (#nome, #primeiroNome, #numero, #periodo-dia, #saudação, #mencionar-todos)
+          if (!state.version || state.version < 2) {
+            state.scripts.forEach(sc => {
+              if (sc.baseBody) sc.baseBody = sc.baseBody.split('{nome_lead}').join('#primeiroNome');
+              if (sc.body) {
+                sc.body = sc.body
+                  .split('{nome_lead}').join('#primeiroNome')
+                  .replace(/^Olá #primeiroNome/gm, '#saudação #primeiroNome')
+                  .replace(/^Bom dia, #primeiroNome/gm, '#saudação, #primeiroNome');
+                if (FS.renderBusinessContext) {
+                  sc.body = FS.renderBusinessContext(sc.body, state.context);
+                }
+              }
+            });
+            state.version = 2;
+            saveState(false);
+          }
           return state;
         }
       }

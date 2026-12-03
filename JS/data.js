@@ -96,6 +96,26 @@ window.FluxoStudio.PRESETS = {
   }
 };
 
+window.FluxoStudio.renderBusinessContext = function (template, ctx) {
+  let out = String(template || '');
+  const c = ctx || {};
+  const map = {
+    '{nome_lead}': '#primeiroNome',
+    '{seu_nome}': c.seu_nome || 'Seu Nome',
+    '{sua_empresa}': c.sua_empresa || 'Sua Empresa',
+    '{nicho}': c.nicho || 'negócio',
+    '{nicho_plural}': c.nicho_plural || ((c.nicho || 'negócio') + 's'),
+    '{oferta}': c.oferta || 'nossa solução',
+    '{dor_principal}': c.dor_principal || 'falta de previsibilidade',
+    '{objetivo}': c.objetivo || 'crescer com previsibilidade',
+    '{prova_social}': c.prova_social || 'geramos resultados comprovados para clientes do setor'
+  };
+  Object.keys(map).forEach(k => {
+    out = out.split(k).join(map[k]);
+  });
+  return out;
+};
+
 window.FluxoStudio.createDefaultData = function () {
   const defaultContext = JSON.parse(JSON.stringify(window.FluxoStudio.PRESETS.advocacia.context));
 
@@ -489,7 +509,7 @@ window.FluxoStudio.createDefaultData = function () {
       category: 'sdr',
       channel: 'WhatsApp',
       stageTag: 'Lead Novo',
-      baseBody: `Olá {nome_lead}, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
+      baseBody: `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
 
 Vi que você demonstrou interesse em estruturar {oferta} para o seu {nicho}.
 
@@ -567,9 +587,9 @@ Se surgir qualquer imprevisto antes, só me avisar aqui com antecedência para e
       category: 'sdr',
       channel: 'WhatsApp',
       stageTag: 'Follow Up • DIA 1',
-      baseBody: `Oi {nome_lead}, {seu_nome} da {sua_empresa} por aqui!
+      baseBody: `#saudação #primeiroNome! Oi, {seu_nome} da {sua_empresa} por aqui!
 
-Tentei falar contigo sobre {oferta} para o seu {nicho}, mas imagino que a rotina esteja corrida.
+Tentei falar contigo sobre {oferta} para o seu {nicho}, mas imagino que a rotina nessa #periodo-dia esteja corrida.
 
 Quando tiver 2 minutinhos, me dá um "oi" aqui que te explico de forma direta como podemos destravar {objetivo}.`,
       body: ''
@@ -631,7 +651,7 @@ Fica com meu contato salvo — quando decidir virar a chave no seu {nicho} e bus
       category: 'sdr',
       channel: 'WhatsApp',
       stageTag: '1ª Missão • Anti No-Show',
-      baseBody: `Bom dia, {nome_lead}! Tudo certo?
+      baseBody: `#saudação, #primeiroNome! Tudo certo?
 
 Passando só para confirmar nosso diagnóstico de hoje sobre {oferta} para o seu {nicho}. Já separei os pontos principais e cases para nossa conversa!
 
@@ -787,7 +807,7 @@ Fala {nome_lead}, conforme combinamos lá atrás, deixei um lembrete pra te cham
       baseBody: `CHECKLIST PRÉ-CALL — {sua_empresa}
 
 1. Mentalidade / Mindset: Você é o médico diagnosticando o problema do {nicho}, não um tirador de pedidos.
-2. Estudo Prévio: Abrir site/Instagram do lead ({nome_lead}), verificar posicionamento e teses/serviços principais.
+2. Estudo Prévio: Abrir site/Instagram do lead (#nome — #numero), verificar posicionamento e teses/serviços principais.
 3. Cenário & Oratória: Câmera na altura dos olhos, iluminação limpa, voz firme e pausada.
 4. Meta da reunião: Construir o GAP real entre {dor_principal} e {objetivo}.`,
       body: ''
@@ -937,11 +957,14 @@ E é exatamente nesse ponto que a {sua_empresa} entra."
     }
   ];
 
-  // Fill initial body from baseBody
-  scripts.forEach(s => { s.body = s.baseBody; });
+  // Substitui apenas os dados do negócio do usuário, preservando intactas as tags #nome, #primeiroNome, #numero, #periodo-dia, #saudação, #mencionar-todos
+  scripts.forEach(s => {
+    s.baseBody = s.baseBody.split('{nome_lead}').join('#primeiroNome');
+    s.body = window.FluxoStudio.renderBusinessContext(s.baseBody, defaultContext);
+  });
 
   return {
-    version: 1,
+    version: 2,
     activeTab: 'flowchart',
     activeFlowchartId: sdrFlowchart.id,
     activeMindmapId: atendimentoMindmap.id,
