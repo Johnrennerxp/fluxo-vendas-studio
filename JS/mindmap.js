@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FluxoVendas Studio — Editor Visual de Mapa Mental (Estilo XMind Dark)
+   FluxoVendas Studio — Editor de Mapa Mental (Curvas Precisas & Clean)
    ========================================================================== */
 window.FluxoStudio = window.FluxoStudio || {};
 
@@ -7,10 +7,11 @@ window.FluxoStudio = window.FluxoStudio || {};
   let zoom = 0.72;
   let panX = 60;
   let panY = 50;
-  let selectedNodeId = 'mm-root';
+  let selectedNodeId = null;
 
   let isPanning = false;
   let panStart = { x: 0, y: 0 };
+  let lastLayout = null;
 
   function init() {
     const stage = document.getElementById('mmStage');
@@ -19,8 +20,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     boardSelect.addEventListener('change', () => {
       const s = FS.Store.getState();
       s.activeMindmapId = boardSelect.value;
-      const mm = FS.Store.getActiveMindmap();
-      selectedNodeId = mm.root.id;
+      selectedNodeId = null;
       FS.Store.saveState();
       render();
       fitView();
@@ -51,12 +51,12 @@ window.FluxoStudio = window.FluxoStudio || {};
       FS.Store.saveState();
       render();
       fitView();
-      FS.Store.toast('Novo mapa mental criado!', 'success');
+      FS.Store.toast('Novo mapa mental criado', 'success');
     });
 
     document.getElementById('mmRenameBoardBtn').addEventListener('click', () => {
       const mm = FS.Store.getActiveMindmap();
-      const next = prompt('Novo nome do mapa mental:', mm.name);
+      const next = prompt('Renomear mapa mental:', mm.name);
       if (!next || !next.trim()) return;
       mm.name = next.trim();
       FS.Store.saveState();
@@ -75,15 +75,20 @@ window.FluxoStudio = window.FluxoStudio || {};
     document.getElementById('mmFitView').addEventListener('click', fitView);
     document.getElementById('mmCloseInspector').addEventListener('click', () => {
       selectedNodeId = null;
-      render();
+      updateSelectionStyles();
+      renderInspector();
     });
 
-    // Pan & Zoom
     stage.addEventListener('mousedown', e => {
-      if (e.target.closest('.mm-node')) return;
+      if (e.target.closest('.mm-node') || e.target.closest('.floating-inspector') || e.target.closest('.floating-dock') || e.target.closest('.floating-pill')) return;
       isPanning = true;
       stage.classList.add('panning');
       panStart = { x: e.clientX - panX, y: e.clientY - panY };
+      if (selectedNodeId) {
+        selectedNodeId = null;
+        updateSelectionStyles();
+        renderInspector();
+      }
     });
 
     window.addEventListener('mousemove', e => {
@@ -101,6 +106,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     });
 
     stage.addEventListener('wheel', e => {
+      if (e.target.closest('.floating-inspector')) return;
       e.preventDefault();
       const rect = stage.getBoundingClientRect();
       const mx = e.clientX - rect.left;
@@ -114,18 +120,16 @@ window.FluxoStudio = window.FluxoStudio || {};
       applyTransform();
     }, { passive: false });
 
-    // Keyboard shortcuts
     window.addEventListener('keydown', e => {
       if (FS.Store.getState().activeTab !== 'mindmap') return;
       if (e.target.matches('input, textarea, select')) return;
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        addChildToSelected();
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        addSiblingToSelected();
-      } else if (e.key === 'Delete') {
-        deleteSelected();
+      if (e.key === 'Tab') { e.preventDefault(); addChildToSelected(); }
+      else if (e.key === 'Enter') { e.preventDefault(); addSiblingToSelected(); }
+      else if (e.key === 'Delete' && selectedNodeId) deleteSelected();
+      else if (e.key === 'Escape' && selectedNodeId) {
+        selectedNodeId = null;
+        updateSelectionStyles();
+        renderInspector();
       }
     });
 
@@ -139,7 +143,7 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function applyTransform() {
     const vp = document.getElementById('mmViewport');
-    vp.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    vp.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`;
     document.getElementById('mmZoomLabel').textContent = Math.round(zoom * 100) + '%';
   }
 
@@ -157,41 +161,31 @@ window.FluxoStudio = window.FluxoStudio || {};
     const targetId = selectedNodeId || mm.root.id;
     const found = findNodeAndParent(mm.root, targetId);
     if (!found) return;
-
     const parent = found.node;
     parent.collapsed = false;
     parent.children = parent.children || [];
     const newNode = {
       id: FS.Store.uid('mmn'),
       text: 'Novo tópico',
-      color: parent.id === mm.root.id
-        ? FS.BRANCH_COLORS[parent.children.length % FS.BRANCH_COLORS.length]
-        : undefined,
+      color: parent.id === mm.root.id ? FS.BRANCH_COLORS[parent.children.length % FS.BRANCH_COLORS.length] : undefined,
       children: []
     };
     parent.children.push(newNode);
     selectedNodeId = newNode.id;
     FS.Store.saveState();
     render();
-    FS.Store.toast('Subtópico adicionado');
   }
 
   function addSiblingToSelected() {
     const mm = FS.Store.getActiveMindmap();
-    if (!selectedNodeId || selectedNodeId === mm.root.id) {
-      addChildToSelected();
-      return;
-    }
+    if (!selectedNodeId || selectedNodeId === mm.root.id) { addChildToSelected(); return; }
     const found = findNodeAndParent(mm.root, selectedNodeId);
     if (!found || !found.parent) return;
-
     const idx = found.parent.children.indexOf(found.node);
     const newNode = {
       id: FS.Store.uid('mmn'),
       text: 'Novo tópico',
-      color: found.parent.id === mm.root.id
-        ? FS.BRANCH_COLORS[found.parent.children.length % FS.BRANCH_COLORS.length]
-        : undefined,
+      color: found.parent.id === mm.root.id ? FS.BRANCH_COLORS[found.parent.children.length % FS.BRANCH_COLORS.length] : undefined,
       children: []
     };
     found.parent.children.splice(idx + 1, 0, newNode);
@@ -201,6 +195,7 @@ window.FluxoStudio = window.FluxoStudio || {};
   }
 
   function toggleHighlightSelected() {
+    if (!selectedNodeId) return;
     const mm = FS.Store.getActiveMindmap();
     const found = findNodeAndParent(mm.root, selectedNodeId);
     if (!found) return;
@@ -211,17 +206,13 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function deleteSelected() {
     const mm = FS.Store.getActiveMindmap();
-    if (!selectedNodeId || selectedNodeId === mm.root.id) {
-      FS.Store.toast('O tópico raiz não pode ser removido', 'warning');
-      return;
-    }
+    if (!selectedNodeId || selectedNodeId === mm.root.id) return;
     const found = findNodeAndParent(mm.root, selectedNodeId);
     if (!found || !found.parent) return;
     found.parent.children = found.parent.children.filter(c => c.id !== selectedNodeId);
     selectedNodeId = found.parent.id;
     FS.Store.saveState();
     render();
-    FS.Store.toast('Tópico removido');
   }
 
   function setCollapsedAll(collapsed) {
@@ -248,97 +239,141 @@ window.FluxoStudio = window.FluxoStudio || {};
     fitView();
   }
 
-  // Estimate visual dimensions of a node for clean non-overlapping tree layout
-  function estimateNodeSize(node, depth) {
-    const text = node.text || '';
-    const lines = text.split('\n');
-    const maxCharsPerLine = depth === 0 ? 22 : (depth === 1 ? 26 : 48);
-    let totalLines = 0;
-    let maxLineChars = 0;
-
-    lines.forEach(line => {
-      const wrapped = Math.max(1, Math.ceil(line.length / maxCharsPerLine));
-      totalLines += wrapped;
-      maxLineChars = Math.max(maxLineChars, Math.min(line.length, maxCharsPerLine));
-    });
-
-    const charW = depth === 0 ? 9.4 : (depth === 1 ? 8.2 : 7.1);
-    const padX = depth === 0 ? 48 : 34;
-    const width = Math.min(395, Math.max(depth === 0 ? 190 : 96, Math.round(maxLineChars * charW + padX)));
-    const lineH = depth === 0 ? 24 : 19;
-    const subExtra = node.subtitle ? 24 : 0;
-    const height = Math.max(depth === 0 ? 64 : 32, totalLines * lineH + 18 + subExtra);
-    return { w: width, h: height };
-  }
-
-  // Recursive tidy horizontal tree layout
-  function computeLayout(root) {
-    const nodes = [];
-    const edges = [];
-    const gapX = 56;
-    const gapY = 14;
-
-    function measure(node, depth, branchColor) {
-      const color = depth === 1 ? (node.color || '#3b82f6') : (branchColor || node.color || '#60a5fa');
-      const size = estimateNodeSize(node, depth);
-      const visibleChildren = node.collapsed ? [] : (node.children || []);
-      const childLayouts = visibleChildren.map(c => measure(c, depth + 1, color));
-      const childrenTotalH = childLayouts.length
-        ? childLayouts.reduce((acc, c) => acc + c.subtreeH, 0) + gapY * (childLayouts.length - 1)
-        : 0;
-      const subtreeH = Math.max(size.h, childrenTotalH);
-
-      return {
-        node,
-        depth,
-        color,
-        w: size.w,
-        h: size.h,
-        subtreeH,
-        childLayouts
-      };
-    }
-
-    function place(item, x, topY) {
-      const cy = topY + item.subtreeH / 2;
-      item.x = x;
-      item.y = cy;
-      nodes.push(item);
-
-      if (item.childLayouts.length) {
-        const totalChildrenH = item.childLayouts.reduce((a, c) => a + c.subtreeH, 0) + gapY * (item.childLayouts.length - 1);
-        let cursorY = cy - totalChildrenH / 2;
-        const childX = x + item.w + gapX + ((item.node.children && item.node.children.length) ? 18 : 0);
-
-        item.childLayouts.forEach(cl => {
-          place(cl, childX, cursorY);
-          edges.push({
-            from: item,
-            to: cl,
-            color: cl.color
-          });
-          cursorY += cl.subtreeH + gapY;
-        });
-      }
-    }
-
-    const measured = measure(root, 0, root.color);
-    place(measured, 40, 40);
-    return { nodes, edges };
-  }
-
-  let lastLayout = null;
-
+  // Two-pass DOM measurement: render elements first, measure REAL width/height, then position & draw exact Bezier curves!
   function render() {
     renderBoardSelector();
     const mm = FS.Store.getActiveMindmap();
     if (!mm) return;
 
-    lastLayout = computeLayout(mm.root);
+    const layer = document.getElementById('mmNodesLayer');
+    layer.innerHTML = '';
+
+    const flatItems = [];
+    const frag = document.createDocumentFragment();
+
+    function buildTree(node, depth, branchColor) {
+      const color = depth === 1 ? (node.color || '#3b82f6') : (branchColor || node.color || '#60a5fa');
+      const el = document.createElement('div');
+      el.className = `mm-node depth-${Math.min(depth, 3)}`;
+      el.dataset.mmId = node.id;
+      if (node.id === selectedNodeId) el.classList.add('selected');
+      if (node.highlight) el.classList.add('highlighted');
+
+      const hasChildren = node.children && node.children.length > 0;
+      const countText = node.collapsed ? String(node.children.length) : '−';
+
+      el.innerHTML = `
+        <div class="mm-box">
+          <div class="mm-text">${escapeHtml(node.text)}</div>
+          ${node.subtitle ? `<div class="mm-sub">${escapeHtml(node.subtitle)}</div>` : ''}
+        </div>
+        ${hasChildren && depth > 0 ? `<button class="mm-toggle" style="border-color:${color}" title="${node.collapsed ? 'Expandir' : 'Recolher'}">${countText}</button>` : ''}
+      `;
+
+      const toggleBtn = el.querySelector('.mm-toggle');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('mousedown', e => e.stopPropagation());
+        toggleBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          node.collapsed = !node.collapsed;
+          FS.Store.saveState();
+          render();
+        });
+      }
+
+      el.addEventListener('mousedown', e => e.stopPropagation());
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        selectedNodeId = node.id;
+        updateSelectionStyles();
+        renderInspector();
+      });
+      el.addEventListener('dblclick', e => {
+        e.stopPropagation();
+        const next = prompt('Editar texto do tópico:', node.text);
+        if (next !== null && next.trim()) {
+          node.text = next.trim();
+          FS.Store.saveState();
+          render();
+        }
+      });
+
+      frag.appendChild(el);
+      const visibleChildren = node.collapsed ? [] : (node.children || []);
+      const item = {
+        node,
+        depth,
+        color,
+        el,
+        w: 140,
+        h: 32,
+        subtreeH: 32,
+        childItems: []
+      };
+      flatItems.push(item);
+      item.childItems = visibleChildren.map(c => buildTree(c, depth + 1, color));
+      return item;
+    }
+
+    const rootItem = buildTree(mm.root, 0, mm.root.color);
+    layer.appendChild(frag);
+
+    // Measure REAL unscaled DOM dimensions (offsetWidth / offsetHeight are immune to parent CSS scale!)
+    flatItems.forEach(item => {
+      item.w = Math.max(60, item.el.offsetWidth);
+      item.h = Math.max(28, item.el.offsetHeight);
+    });
+
+    const gapX = 54;
+    const gapY = 14;
+
+    function calcSubtreeH(item) {
+      if (!item.childItems.length) {
+        item.subtreeH = item.h;
+        return item.subtreeH;
+      }
+      let sum = 0;
+      item.childItems.forEach((c, i) => {
+        sum += calcSubtreeH(c);
+        if (i > 0) sum += gapY;
+      });
+      item.subtreeH = Math.max(item.h, sum);
+      return item.subtreeH;
+    }
+    calcSubtreeH(rootItem);
+
+    const edges = [];
+    function position(item, x, topY) {
+      const cy = topY + item.subtreeH / 2;
+      item.x = x;
+      item.y = cy;
+      item.el.style.left = x + 'px';
+      item.el.style.top = cy + 'px';
+
+      if (item.childItems.length) {
+        const totalChildrenH = item.childItems.reduce((a, c) => a + c.subtreeH, 0) + gapY * (item.childItems.length - 1);
+        let cursorY = cy - totalChildrenH / 2;
+        const childX = x + item.w + gapX;
+
+        item.childItems.forEach(cl => {
+          position(cl, childX, cursorY);
+          edges.push({ from: item, to: cl, color: cl.color });
+          cursorY += cl.subtreeH + gapY;
+        });
+      }
+    }
+    position(rootItem, 40, 40);
+
+    lastLayout = { nodes: flatItems, edges };
     renderLines(lastLayout);
-    renderNodes(lastLayout);
     renderInspector();
     applyTransform();
+  }
+
+  function updateSelectionStyles() {
+    document.querySelectorAll('#mmNodesLayer .mm-node').forEach(el => {
+      el.classList.toggle('selected', el.dataset.mmId === selectedNodeId);
+    });
   }
 
   function renderBoardSelector() {
@@ -358,89 +393,23 @@ window.FluxoStudio = window.FluxoStudio || {};
     const svg = document.getElementById('mmLinesSvg');
     let maxX = 1200, maxY = 900;
     layout.nodes.forEach(item => {
-      maxX = Math.max(maxX, item.x + item.w + 200);
-      maxY = Math.max(maxY, item.y + item.h + 200);
+      maxX = Math.max(maxX, item.x + item.w + 150);
+      maxY = Math.max(maxY, item.y + item.h + 150);
     });
     svg.setAttribute('width', maxX);
     svg.setAttribute('height', maxY);
 
     let paths = '';
     layout.edges.forEach(ed => {
-      const sx = ed.from.x + ed.from.w + (ed.from.depth > 0 ? 10 : 0);
+      const sx = ed.from.x + ed.from.w + 2;
       const sy = ed.from.y;
       const tx = ed.to.x;
       const ty = ed.to.y;
       const dx = Math.max(24, (tx - sx) * 0.55);
       const d = `M ${sx} ${sy} C ${sx + dx} ${sy}, ${tx - dx} ${ty}, ${tx} ${ty}`;
-      paths += `<path d="${d}" fill="none" stroke="${ed.color}" stroke-width="${ed.from.depth === 0 ? 2.4 : 1.9}" stroke-opacity="0.92"></path>`;
+      paths += `<path d="${d}" fill="none" stroke="${ed.color}" stroke-width="${ed.from.depth === 0 ? 2.2 : 1.7}" stroke-opacity="0.88"></path>`;
     });
     svg.innerHTML = paths;
-  }
-
-  function renderNodes(layout) {
-    const layer = document.getElementById('mmNodesLayer');
-    layer.innerHTML = '';
-
-    layout.nodes.forEach(item => {
-      const n = item.node;
-      const el = document.createElement('div');
-      el.className = `mm-node depth-${Math.min(item.depth, 3)}`;
-      if (n.id === selectedNodeId) el.classList.add('selected');
-      if (n.highlight) el.classList.add('highlighted');
-      el.style.left = item.x + 'px';
-      el.style.top = item.y + 'px';
-
-      const hasChildren = n.children && n.children.length > 0;
-      const countText = n.collapsed ? String(n.children.length) : '−';
-
-      el.innerHTML = `
-        <div class="mm-node-box" style="${item.depth === 1 ? `border-left: 3px solid ${item.color};` : ''}">
-          <div class="mm-node-text">${escapeHtml(n.text)}</div>
-          ${n.subtitle ? `<div class="mm-node-subtitle">${escapeHtml(n.subtitle)}</div>` : ''}
-        </div>
-        ${n.scriptId ? `<button class="mm-script-badge" title="Abrir script deste ramo">📝</button>` : ''}
-        ${hasChildren && item.depth > 0 ? `<button class="mm-toggle-btn" title="${n.collapsed ? 'Expandir' : 'Recolher'}" style="border-color:${item.color}">${countText}</button>` : ''}
-      `;
-
-      const toggleBtn = el.querySelector('.mm-toggle-btn');
-      if (toggleBtn) {
-        toggleBtn.addEventListener('mousedown', e => e.stopPropagation());
-        toggleBtn.addEventListener('click', e => {
-          e.stopPropagation();
-          n.collapsed = !n.collapsed;
-          FS.Store.saveState();
-          render();
-        });
-      }
-
-      const scriptBadge = el.querySelector('.mm-script-badge');
-      if (scriptBadge) {
-        scriptBadge.addEventListener('mousedown', e => e.stopPropagation());
-        scriptBadge.addEventListener('click', e => {
-          e.stopPropagation();
-          FS.App.openScriptById(n.scriptId);
-        });
-      }
-
-      el.addEventListener('mousedown', e => e.stopPropagation());
-      el.addEventListener('click', e => {
-        e.stopPropagation();
-        selectedNodeId = n.id;
-        render();
-      });
-
-      el.addEventListener('dblclick', e => {
-        e.stopPropagation();
-        const next = prompt('Editar texto do tópico:', n.text);
-        if (next !== null && next.trim()) {
-          n.text = next.trim();
-          FS.Store.saveState();
-          render();
-        }
-      });
-
-      layer.appendChild(el);
-    });
   }
 
   function fitView() {
@@ -451,51 +420,62 @@ window.FluxoStudio = window.FluxoStudio || {};
     lastLayout.nodes.forEach(item => {
       minX = Math.min(minX, item.x - 20);
       minY = Math.min(minY, item.y - item.h / 2 - 20);
-      maxX = Math.max(maxX, item.x + item.w + 40);
+      maxX = Math.max(maxX, item.x + item.w + 30);
       maxY = Math.max(maxY, item.y + item.h / 2 + 20);
     });
 
     const contentW = Math.max(400, maxX - minX);
     const contentH = Math.max(300, maxY - minY);
-    const pad = 38;
-    const scaleX = (stage.clientWidth - pad * 2) / contentW;
-    const scaleY = (stage.clientHeight - pad * 2) / contentH;
-    zoom = Math.min(1.0, Math.max(0.32, Math.min(scaleX, scaleY)));
+    const padX = 48;
+    const padY = 64;
+    const scaleX = (stage.clientWidth - padX * 2) / contentW;
+    const scaleY = (stage.clientHeight - padY * 2) / contentH;
+    zoom = Math.min(0.95, Math.max(0.32, Math.min(scaleX, scaleY)));
     panX = (stage.clientWidth - contentW * zoom) / 2 - minX * zoom;
-    panY = (stage.clientHeight - contentH * zoom) / 2 - minY * zoom;
+    panY = (stage.clientHeight - contentH * zoom) / 2 - minY * zoom - 8;
     applyTransform();
   }
 
   function renderInspector() {
+    const panel = document.getElementById('mmInspector');
     const mm = FS.Store.getActiveMindmap();
-    const body = document.getElementById('mmInspectorBody');
     const found = selectedNodeId ? findNodeAndParent(mm.root, selectedNodeId) : null;
 
     if (!found) {
-      body.innerHTML = `<div class="empty-inspector"><p>Selecione um tópico do mapa mental para editar texto, destaque, cor ou script vinculado.</p></div>`;
+      panel.hidden = true;
       return;
     }
 
+    panel.hidden = false;
+    const body = document.getElementById('mmInspectorBody');
     const node = found.node;
     const isRoot = node.id === mm.root.id;
     const isMainBranch = found.parent && found.parent.id === mm.root.id;
     const scripts = FS.Store.getState().scripts;
-    const linkedScript = scripts.find(sc => sc.id === node.scriptId);
+    const linked = scripts.find(sc => sc.id === node.scriptId);
 
     body.innerHTML = `
+      ${linked ? `
+        <div class="linked-card">
+          <div class="linked-card-title">📝 ${escapeHtml(linked.title)}</div>
+          <div class="linked-card-preview">${escapeHtml(linked.body)}</div>
+          <button class="btn-accent full" id="mmOpenLinkedScriptBtn">Abrir e Moldar Script</button>
+        </div>
+      ` : ''}
+
       <div class="field">
-        <label>Texto do Tópico / Pergunta</label>
-        <textarea id="mmNodeTextInput" rows="4">${escapeHtml(node.text)}</textarea>
+        <label>Texto / Pergunta</label>
+        <textarea id="mmNodeTextInput" class="input-clean" rows="3">${escapeHtml(node.text)}</textarea>
       </div>
 
       <div class="field">
-        <label>Nota / Etiqueta Monospace (opcional)</label>
-        <input type="text" id="mmNodeSubInput" class="text-input sm" value="${escapeHtml(node.subtitle || '')}" placeholder="Ex: (onde está, onde quer chegar)" />
+        <label>Etiqueta (opcional)</label>
+        <input type="text" id="mmNodeSubInput" class="input-clean" value="${escapeHtml(node.subtitle || '')}" />
       </div>
 
-      <label class="checkbox-row">
+      <label class="check-row">
         <input type="checkbox" id="mmHighlightCheck" ${node.highlight ? 'checked' : ''} />
-        <span>Destacar texto (marca-texto amarelo)</span>
+        <span>Destacar texto (marca-texto)</span>
       </label>
 
       ${isMainBranch ? `
@@ -509,39 +489,30 @@ window.FluxoStudio = window.FluxoStudio || {};
 
       <div class="field">
         <label>Script Vinculado</label>
-        <select id="mmNodeScriptSelect" class="select-input sm">
-          <option value="">— Nenhum script vinculado —</option>
+        <select id="mmNodeScriptSelect" class="input-clean">
+          <option value="">Nenhum</option>
           ${scripts.map(sc => `<option value="${sc.id}" ${sc.id === node.scriptId ? 'selected' : ''}>${escapeHtml(sc.title)}</option>`).join('')}
         </select>
       </div>
 
-      ${linkedScript ? `
-        <div class="linked-script-card">
-          <h4>📝 ${escapeHtml(linkedScript.title)}</h4>
-          <div class="linked-script-preview">${escapeHtml(linkedScript.body)}</div>
-          <button class="btn btn-primary btn-xs full-width" id="mmOpenLinkedScriptBtn">Abrir e Moldar Script</button>
-        </div>
-      ` : ''}
-
-      <div class="inspector-actions">
-        <button class="btn btn-primary btn-sm" style="flex:1" id="mmInsAddChild">+ Subtópico</button>
-        ${!isRoot ? `<button class="btn btn-danger btn-sm" style="flex:1" id="mmInsDelete">Excluir</button>` : ''}
+      <div class="ins-row">
+        <button class="btn-accent" style="flex:1" id="mmInsAddChild">+ Subtópico</button>
+        ${!isRoot ? `<button class="btn-danger-sm" style="flex:1" id="mmInsDelete">Excluir</button>` : ''}
       </div>
     `;
+
+    const openBtn = body.querySelector('#mmOpenLinkedScriptBtn');
+    if (openBtn) openBtn.addEventListener('click', () => FS.App.openScriptById(node.scriptId));
 
     body.querySelector('#mmNodeTextInput').addEventListener('input', e => {
       node.text = e.target.value;
       FS.Store.saveState();
-      lastLayout = computeLayout(mm.root);
-      renderLines(lastLayout);
-      renderNodes(lastLayout);
+      render();
     });
     body.querySelector('#mmNodeSubInput').addEventListener('input', e => {
       node.subtitle = e.target.value;
       FS.Store.saveState();
-      lastLayout = computeLayout(mm.root);
-      renderLines(lastLayout);
-      renderNodes(lastLayout);
+      render();
     });
     body.querySelector('#mmHighlightCheck').addEventListener('change', e => {
       node.highlight = e.target.checked;
@@ -558,18 +529,13 @@ window.FluxoStudio = window.FluxoStudio || {};
     body.querySelector('#mmNodeScriptSelect').addEventListener('change', e => {
       node.scriptId = e.target.value;
       FS.Store.saveState();
-      render();
+      renderInspector();
     });
-    const openBtn = body.querySelector('#mmOpenLinkedScriptBtn');
-    if (openBtn) {
-      openBtn.addEventListener('click', () => FS.App.openScriptById(node.scriptId));
-    }
     body.querySelector('#mmInsAddChild').addEventListener('click', addChildToSelected);
     const delBtn = body.querySelector('#mmInsDelete');
     if (delBtn) delBtn.addEventListener('click', deleteSelected);
   }
 
-  // Adapt mindmap niche-specific questions when user molds scripts
   function adaptQuestionsToContext(ctx) {
     const mm = FS.Store.getState().mindmaps.find(m => m.id === 'mm-atendimento');
     if (!mm) return;
@@ -604,49 +570,39 @@ window.FluxoStudio = window.FluxoStudio || {};
     });
     const w = Math.ceil(maxX - minX);
     const h = Math.ceil(maxY - minY);
-    const ox = -minX;
-    const oy = -minY;
-
     let parts = [
       `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`,
-      `<rect width="100%" height="100%" fill="#0e141c"/>`,
-      `<g transform="translate(${ox},${oy})">`
+      `<rect width="100%" height="100%" fill="#0d131b"/>`,
+      `<g transform="translate(${-minX},${-minY})">`
     ];
-
     lastLayout.edges.forEach(ed => {
-      const sx = ed.from.x + ed.from.w;
+      const sx = ed.from.x + ed.from.w + 2;
       const sy = ed.from.y;
       const tx = ed.to.x;
       const ty = ed.to.y;
       const dx = Math.max(24, (tx - sx) * 0.55);
-      parts.push(`<path d="M ${sx} ${sy} C ${sx + dx} ${sy}, ${tx - dx} ${ty}, ${tx} ${ty}" fill="none" stroke="${ed.color}" stroke-width="2"/>`);
+      parts.push(`<path d="M ${sx} ${sy} C ${sx + dx} ${sy}, ${tx - dx} ${ty}, ${tx} ${ty}" fill="none" stroke="${ed.color}" stroke-width="1.8"/>`);
     });
-
     lastLayout.nodes.forEach(item => {
       if (item.depth === 0) {
-        parts.push(`<rect x="${item.x}" y="${item.y - item.h / 2}" width="${item.w}" height="${item.h}" rx="10" fill="#232d3b" stroke="#465870" stroke-width="2"/>`);
+        parts.push(`<rect x="${item.x}" y="${item.y - item.h / 2}" width="${item.w}" height="${item.h}" rx="10" fill="#1f2937" stroke="#374151" stroke-width="1.8"/>`);
       }
       const firstLine = (item.node.text || '').split('\n')[0];
-      parts.push(`<text x="${item.x + 12}" y="${item.y + 4}" fill="${item.node.highlight ? '#fef08a' : '#f1f5f9'}" font-size="${item.depth === 0 ? 16 : 12}" font-weight="${item.depth <= 1 ? '700' : '500'}" font-family="sans-serif">${escapeHtml(firstLine)}</text>`);
+      parts.push(`<text x="${item.x + 10}" y="${item.y + 4}" fill="${item.node.highlight ? '#fef08a' : '#e2e8f0'}" font-size="${item.depth === 0 ? 15 : 12}" font-weight="${item.depth <= 1 ? '700' : '400'}" font-family="sans-serif">${escapeHtml(firstLine)}</text>`);
     });
-
     parts.push('</g></svg>');
     const blob = new Blob([parts.join('')], { type: 'image/svg+xml' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'mapa-mental-atendimento.svg';
+    a.download = 'mapa-mental.svg';
     a.click();
     URL.revokeObjectURL(url);
-    FS.Store.toast('Mapa mental exportado em SVG!', 'success');
+    FS.Store.toast('SVG baixado', 'success');
   }
 
   function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   FS.Mindmap = { init, render, fitView, adaptQuestionsToContext };

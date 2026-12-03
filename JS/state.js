@@ -34,11 +34,11 @@ window.FluxoStudio = window.FluxoStudio || {};
       if (showIndicator) {
         const ind = document.getElementById('saveIndicator');
         if (ind) {
-          ind.innerHTML = '<span class="dot"></span> Salvando...';
+          ind.textContent = 'Salvando...';
           clearTimeout(saveTimer);
           saveTimer = setTimeout(() => {
-            ind.innerHTML = '<span class="dot"></span> Salvo';
-          }, 450);
+            ind.textContent = 'Salvo';
+          }, 420);
         }
       }
     } catch (err) {

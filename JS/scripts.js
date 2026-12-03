@@ -62,9 +62,9 @@ window.FluxoStudio = window.FluxoStudio || {};
       renderList();
     });
 
-    document.querySelectorAll('#scCategoryFilters .pill').forEach(btn => {
+    document.querySelectorAll('#scCategoryFilters .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#scCategoryFilters .pill').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#scCategoryFilters .seg-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         filterCat = btn.dataset.cat;
         renderList();
@@ -164,9 +164,21 @@ window.FluxoStudio = window.FluxoStudio || {};
       FS.Store.toast('Script excluído');
     });
 
+    // Script actions dropdown menu
+    const scMoreBtn = document.getElementById('scMoreBtn');
+    const scMoreMenu = document.getElementById('scMoreMenu');
+    scMoreBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      scMoreMenu.hidden = !scMoreMenu.hidden;
+    });
+    document.addEventListener('click', () => { scMoreMenu.hidden = true; });
+
     // Quick transformations
     document.querySelectorAll('[data-sc-transform]').forEach(btn => {
-      btn.addEventListener('click', () => applyQuickTransform(btn.dataset.scTransform));
+      btn.addEventListener('click', () => {
+        scMoreMenu.hidden = true;
+        applyQuickTransform(btn.dataset.scTransform);
+      });
     });
   }
 
@@ -212,6 +224,23 @@ window.FluxoStudio = window.FluxoStudio || {};
     speechInput.addEventListener('input', () => {
       FS.Store.getState().speechText = speechInput.value;
       FS.Store.saveState(false);
+    });
+
+    // Molder drawer toggle
+    const drawer = document.getElementById('molderDrawer');
+    document.getElementById('btnToggleMolderDrawer').addEventListener('click', () => {
+      drawer.hidden = !drawer.hidden;
+    });
+    document.getElementById('btnCloseMolderDrawer').addEventListener('click', () => {
+      drawer.hidden = true;
+    });
+
+    // Enter inside inline speech input triggers mold
+    speechInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btnAnalyzeAndMoldAll').click();
+      }
     });
 
     // Voice recognition (Web Speech API)
@@ -341,7 +370,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     recognition.onstart = () => {
       isRecording = true;
       btn.classList.add('recording');
-      label.textContent = 'Ouvindo... (Parar)';
+      label.textContent = 'Parar';
       FS.Store.toast('Microfone ativo! Fale sobre seu negócio e oferta.');
     };
 
@@ -366,7 +395,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     recognition.onend = () => {
       isRecording = false;
       btn.classList.remove('recording');
-      label.textContent = 'Falar no Mic';
+      label.textContent = 'Falar';
       FS.Store.saveState();
     };
 
@@ -753,12 +782,10 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
       const div = document.createElement('div');
       div.className = 'script-item' + (sc.id === s.activeScriptId ? ' active' : '');
       div.innerHTML = `
-        <div class="script-item-top">
-          <span class="script-item-title">${escapeHtml(sc.title)}</span>
-        </div>
+        <div class="script-item-title">${escapeHtml(sc.title)}</div>
         <div class="script-item-meta">
-          <span class="channel-tag">${escapeHtml(sc.channel)}</span>
-          ${sc.stageTag ? `<span class="stage-tag">${escapeHtml(sc.stageTag)}</span>` : ''}
+          <span>${escapeHtml(sc.channel)}</span>
+          ${sc.stageTag ? `<span>•</span><span class="tag">${escapeHtml(sc.stageTag)}</span>` : ''}
         </div>
       `;
       div.addEventListener('click', () => {
@@ -804,7 +831,7 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
     if (!exists) return;
     s.activeScriptId = scriptId;
     filterCat = 'all';
-    document.querySelectorAll('#scCategoryFilters .pill').forEach(b => {
+    document.querySelectorAll('#scCategoryFilters .seg-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.cat === 'all');
     });
     render();
