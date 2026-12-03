@@ -581,7 +581,7 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function exportBoard(format) {
     const mm = FS.Store.getActiveMindmap();
-    const svgObj = FS.Exporter.buildMindmapSvg(mm, lastLayout);
+    const svgObj = FS.Exporter.buildMindmapSvg(mm);
     if (!svgObj) return;
     const baseName = mm.name || 'mapa-mental';
     if (format === 'png') FS.Exporter.downloadBoardPng(svgObj, baseName);
