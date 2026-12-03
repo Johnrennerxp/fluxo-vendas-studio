@@ -21,11 +21,112 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function init() {
     renderVarChips();
+    populateNicheSelector();
+    bindIdentityBarEvents();
     bindSidebarEvents();
     bindEditorEvents();
     bindMolderEvents();
     syncContextInputsFromState();
     render();
+  }
+
+  function populateNicheSelector() {
+    const sel = document.getElementById('scNicheSelect');
+    if (!sel || !FS.NichesDB) return;
+    sel.innerHTML = '';
+
+    const groups = {};
+    FS.NichesDB.listNiches().forEach(n => {
+      if (!groups[n.group]) groups[n.group] = [];
+      groups[n.group].push(n);
+    });
+
+    // Ordem amigável: Teses Jurídicas e Agências & B2B
+    ['Teses Jurídicas', 'Agências & B2B'].forEach(groupName => {
+      const items = groups[groupName];
+      if (!items || !items.length) return;
+      const og = document.createElement('optgroup');
+      og.label = groupName;
+      items.forEach(n => {
+        const opt = document.createElement('option');
+        opt.value = n.id;
+        opt.textContent = `${n.emoji} ${n.label}`;
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    });
+  }
+
+  function bindIdentityBarEvents() {
+    const atInput = document.getElementById('scAtendenteInput');
+    const empInput = document.getElementById('scEmpresaInput');
+    const nicheSel = document.getElementById('scNicheSelect');
+
+    function onIdentityTyping() {
+      const s = FS.Store.getState();
+      s.context.seu_nome = atInput.value.trim() || 'Atendente';
+      s.context.sua_empresa = empInput.value.trim() || 'Sua Empresa';
+      document.getElementById('ctxSeuNome').value = atInput.value;
+      document.getElementById('ctxSuaEmpresa').value = empInput.value;
+
+      const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
+      const renderCtx = Object.assign({}, s.context, niche ? {
+        doc_pedir: niche.context.doc_pedir,
+        diagnostico_nome: niche.context.diagnostico_nome
+      } : {});
+
+      s.scripts.forEach(sc => {
+        const tpl = sc.baseBody || sc.body;
+        sc.body = FS.NichesDB
+          ? FS.NichesDB.renderNicheTemplate(applyToneToTemplate(tpl, s.context.tom), renderCtx)
+          : FS.renderBusinessContext(applyToneToTemplate(tpl, s.context.tom), renderCtx);
+      });
+
+      FS.Store.saveState();
+      renderEditor();
+    }
+
+    atInput.addEventListener('input', onIdentityTyping);
+    empInput.addEventListener('input', onIdentityTyping);
+
+    nicheSel.addEventListener('change', () => {
+      switchNicheDatabase(nicheSel.value);
+    });
+  }
+
+  function switchNicheDatabase(nicheId) {
+    if (!FS.NichesDB) return;
+    const s = FS.Store.getState();
+    const niche = FS.NichesDB.getNiche(nicheId);
+    s.activeNicheId = niche.id;
+
+    // Preserva nome do atendente, nome da empresa e lead de exemplo
+    const preserved = {
+      seu_nome: document.getElementById('scAtendenteInput').value.trim() || s.context.seu_nome || 'Rafael',
+      sua_empresa: document.getElementById('scEmpresaInput').value.trim() || s.context.sua_empresa || 'Sua Empresa',
+      nome_lead: s.context.nome_lead || 'Dr. Marcos'
+    };
+
+    s.context = Object.assign({}, niche.context, preserved);
+
+    // Mantém scripts criados pelo usuário ("Meus") e carrega o pacote completo do nicho escolhido
+    const userCustomScripts = s.scripts.filter(sc => sc.category === 'custom');
+    const nicheScripts = FS.NichesDB.buildScriptsForNiche(niche.id, preserved);
+    s.scripts = [...nicheScripts, ...userCustomScripts];
+
+    // Mantém na mesma etapa se existir no novo nicho
+    const sameStage = s.scripts.find(sc => sc.id === s.activeScriptId);
+    if (!sameStage) s.activeScriptId = s.scripts[0].id;
+
+    syncContextInputsFromState();
+
+    if (document.getElementById('chkAlsoAdaptMindmap').checked) {
+      FS.Mindmap.adaptQuestionsToContext(s.context);
+    }
+
+    FS.Store.saveState();
+    render();
+    FS.Store.toast(`Banco de scripts carregado: ${niche.emoji} ${niche.label}`, 'success');
   }
 
   function renderVarChips() {
@@ -598,9 +699,17 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function moldAllScriptsWithContext(ctx) {
     const s = FS.Store.getState();
+    const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
+    const fullCtx = Object.assign({}, ctx, niche ? {
+      doc_pedir: niche.context.doc_pedir,
+      diagnostico_nome: niche.context.diagnostico_nome
+    } : {});
     s.scripts.forEach(sc => {
       const template = sc.baseBody || sc.body;
-      sc.body = FS.renderBusinessContext(applyToneToTemplate(template, ctx.tom), ctx);
+      const toned = applyToneToTemplate(template, ctx.tom);
+      sc.body = FS.NichesDB
+        ? FS.NichesDB.renderNicheTemplate(toned, fullCtx)
+        : FS.renderBusinessContext(toned, fullCtx);
     });
   }
 
@@ -766,7 +875,14 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
   // =========================================================================
   function fillVariables(template, ctx, highlightHtml = false) {
     // 1. Resolve qualquer marcador interno de negócio ({seu_nome}, {nicho}, etc.) preservando as tags #...
-    const resolved = FS.renderBusinessContext(template || '', ctx);
+    const niche = FS.NichesDB ? FS.NichesDB.getNiche(FS.Store.getState().activeNicheId) : null;
+    const fullCtx = Object.assign({}, ctx, niche ? {
+      doc_pedir: niche.context.doc_pedir,
+      diagnostico_nome: niche.context.diagnostico_nome
+    } : {});
+    const resolved = FS.NichesDB
+      ? FS.NichesDB.renderNicheTemplate(template || '', fullCtx)
+      : FS.renderBusinessContext(template || '', fullCtx);
 
     // No modo texto/cópia/exportação (PDF, Word, TXT, PNG), mantém as 6 tags oficiais #... intactas!
     if (!highlightHtml) {
@@ -801,6 +917,13 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
   function syncContextInputsFromState() {
     const s = FS.Store.getState();
     const c = s.context || {};
+    const atEl = document.getElementById('scAtendenteInput');
+    const empEl = document.getElementById('scEmpresaInput');
+    const nicheEl = document.getElementById('scNicheSelect');
+    if (atEl) atEl.value = c.seu_nome || '';
+    if (empEl) empEl.value = c.sua_empresa || '';
+    if (nicheEl && s.activeNicheId) nicheEl.value = s.activeNicheId;
+
     document.getElementById('molderSpeechInput').value = s.speechText || '';
     document.getElementById('ctxSeuNome').value = c.seu_nome || '';
     document.getElementById('ctxSuaEmpresa').value = c.sua_empresa || '';

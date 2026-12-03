@@ -33,6 +33,9 @@ window.FluxoStudio = window.FluxoStudio || {};
             state.version = 2;
             saveState(false);
           }
+          if (!state.activeNicheId) {
+            state.activeNicheId = 'marketing_juridico';
+          }
           return state;
         }
       }

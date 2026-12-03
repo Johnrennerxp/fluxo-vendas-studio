@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="CSS/styles.css?v=10" />
+  <link rel="stylesheet" href="CSS/styles.css?v=11" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -189,6 +189,24 @@
 
           <!-- Main Clean Editor Area -->
           <div class="scripts-main">
+            <!-- Barra Direta: Quem está atendendo, Empresa e Nicho / Tese -->
+            <div class="identity-bar">
+              <div class="identity-bar-inner">
+                <label class="id-field">
+                  <span class="id-label">Atendente</span>
+                  <input type="text" id="scAtendenteInput" class="id-input" placeholder="Quem está atendendo" />
+                </label>
+                <label class="id-field">
+                  <span class="id-label">Empresa / Escritório</span>
+                  <input type="text" id="scEmpresaInput" class="id-input" placeholder="Nome da empresa" />
+                </label>
+                <label class="id-field id-field-niche">
+                  <span class="id-label">Nicho / Tese (Banco de Scripts)</span>
+                  <select id="scNicheSelect" class="id-select" title="Escolha a tese jurídica ou agência"></select>
+                </label>
+              </div>
+            </div>
+
             <!-- Compact Voice/Speech Molder Strip right above the editor -->
             <div class="molder-strip">
               <div class="molder-strip-row">
@@ -361,12 +379,13 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="JS/jspdf.umd.min.js"></script>
-  <script src="JS/data.js?v=10"></script>
-  <script src="JS/state.js?v=10"></script>
-  <script src="JS/exporter.js?v=10"></script>
-  <script src="JS/flowchart.js?v=10"></script>
-  <script src="JS/mindmap.js?v=10"></script>
-  <script src="JS/scripts.js?v=10"></script>
-  <script src="JS/app.js?v=10"></script>
+  <script src="JS/data.js?v=11"></script>
+  <script src="JS/niches-db.js?v=11"></script>
+  <script src="JS/state.js?v=11"></script>
+  <script src="JS/exporter.js?v=11"></script>
+  <script src="JS/flowchart.js?v=11"></script>
+  <script src="JS/mindmap.js?v=11"></script>
+  <script src="JS/scripts.js?v=11"></script>
+  <script src="JS/app.js?v=11"></script>
 </body>
 </html>

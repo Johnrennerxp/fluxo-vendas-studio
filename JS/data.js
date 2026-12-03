@@ -969,6 +969,7 @@ E é exatamente nesse ponto que a {sua_empresa} entra."
     activeFlowchartId: sdrFlowchart.id,
     activeMindmapId: atendimentoMindmap.id,
     activeScriptId: scripts[0].id,
+    activeNicheId: 'marketing_juridico',
     speechText: window.FluxoStudio.PRESETS.advocacia.speech,
     context: defaultContext,
     geminiApiKey: '',
