@@ -83,7 +83,11 @@ window.FluxoStudio = window.FluxoStudio || {};
     });
     document.getElementById('mmExportPdfBtn').addEventListener('click', () => {
       mmExportMenu.hidden = true;
-      exportBoard('pdf');
+      exportBoard('pdf', false);
+    });
+    document.getElementById('mmExportPdfFullBtn').addEventListener('click', () => {
+      mmExportMenu.hidden = true;
+      exportBoard('pdf', true);
     });
     document.getElementById('mmExportSvgBtn').addEventListener('click', () => {
       mmExportMenu.hidden = true;
@@ -579,11 +583,15 @@ window.FluxoStudio = window.FluxoStudio || {};
     render();
   }
 
-  function exportBoard(format) {
+  function exportBoard(format, expandAll = false) {
     const mm = FS.Store.getActiveMindmap();
-    const svgObj = FS.Exporter.buildMindmapSvg(mm);
+    const target = expandAll ? JSON.parse(JSON.stringify(mm)) : mm;
+    if (expandAll && target && target.root) {
+      (function expand(n) { n.collapsed = false; (n.children || []).forEach(expand); })(target.root);
+    }
+    const svgObj = FS.Exporter.buildMindmapSvg(target);
     if (!svgObj) return;
-    const baseName = mm.name || 'mapa-mental';
+    const baseName = (mm.name || 'mapa-mental') + (expandAll ? '-completo' : '');
     if (format === 'png') FS.Exporter.downloadBoardPng(svgObj, baseName);
     else if (format === 'pdf') FS.Exporter.downloadBoardPdf(svgObj, baseName);
     else FS.Exporter.downloadBoardSvg(svgObj, baseName);

@@ -275,7 +275,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       }
 
       if (n.bottomIcon) {
-        parts.push(`<text x="${cx}" y="${n.y + h + 11}" text-anchor="middle" font-size="16" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">${n.bottomIcon}</text>`);
+        parts.push(`<text x="${cx}" y="${n.y + h + 5}" text-anchor="middle" font-size="16" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">${n.bottomIcon}</text>`);
       }
       if (item.subLines.length) {
         item.subLines.forEach((ln, idx) => {
@@ -586,8 +586,16 @@ window.FluxoStudio = window.FluxoStudio || {};
 
       scriptsList.forEach((sc, idx) => {
         const filledBody = cleanPdfText(fillVariablesFn(sc.body, context, false));
-        const bodyLines = pdf.splitTextToSize(filledBody, contentW);
+
+        // Define fonte/tamanho ANTES de splitTextToSize para cálculo exato de largura!
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(12);
         const titleLines = pdf.splitTextToSize(cleanPdfText(sc.title), contentW);
+
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(10);
+        const bodyLines = pdf.splitTextToSize(filledBody, contentW);
+
         const neededH = titleLines.length * 6 + 14 + Math.min(bodyLines.length, 4) * 5.2;
 
         if (idx > 0 && y + neededH > pageH - 18) {
@@ -608,6 +616,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         y += 6.5;
 
         pdf.setTextColor(30, 41, 59);
+        pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(10);
         bodyLines.forEach(line => {
           if (y > pageH - 16) {
@@ -773,10 +782,17 @@ window.FluxoStudio = window.FluxoStudio || {};
       .replace(/4️⃣/g, '4.')
       .replace(/▶/g, '>')
       .replace(/→/g, '->')
+      .replace(/—/g, '-')
+      .replace(/–/g, '-')
+      .replace(/[“”]/g, '"')
+      .replace(/[‘’]/g, "'")
+      .replace(/•/g, '-')
       .replace(/×/g, 'x')
       .replace(/⭐/g, '*')
-      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
-      .replace(/  +/g, ' ');
+      .replace(/[\uFE0E\uFE0F\u200D]/g, '')
+      .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '')
+      .replace(/  +/g, ' ')
+      .trim();
   }
 
   function openPrintPdfFallback(title, innerHtml, bg, pageSize = 'auto') {

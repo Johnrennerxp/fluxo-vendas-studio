@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="CSS/styles.css" />
+  <link rel="stylesheet" href="CSS/styles.css?v=8" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -121,7 +121,8 @@
             <div class="menu-wrap">
               <button class="mini-text-btn" id="mmExportMenuBtn" title="Baixar PDF ou Imagem HD">↓ Baixar</button>
               <div class="dropdown-menu align-left" id="mmExportMenu" hidden>
-                <button class="dropdown-item" id="mmExportPdfBtn">📄 PDF Alta Resolução (Folha do Quadro)</button>
+                <button class="dropdown-item" id="mmExportPdfBtn">📄 PDF Alta Resolução (Como está na tela)</button>
+                <button class="dropdown-item" id="mmExportPdfFullBtn">📄 PDF Completo (Tudo Expandido)</button>
                 <button class="dropdown-item" id="mmExportPngBtn">🖼 Imagem Ultra HD (PNG 4x)</button>
                 <button class="dropdown-item" id="mmExportSvgBtn">✦ Vetor Editável (SVG)</button>
               </div>
@@ -357,12 +358,12 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="JS/data.js"></script>
-  <script src="JS/state.js"></script>
-  <script src="JS/exporter.js"></script>
-  <script src="JS/flowchart.js"></script>
-  <script src="JS/mindmap.js"></script>
-  <script src="JS/scripts.js"></script>
-  <script src="JS/app.js"></script>
+  <script src="JS/data.js?v=8"></script>
+  <script src="JS/state.js?v=8"></script>
+  <script src="JS/exporter.js?v=8"></script>
+  <script src="JS/flowchart.js?v=8"></script>
+  <script src="JS/mindmap.js?v=8"></script>
+  <script src="JS/scripts.js?v=8"></script>
+  <script src="JS/app.js?v=8"></script>
 </body>
 </html>

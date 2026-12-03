@@ -621,7 +621,7 @@ Me responde só com o número (1, 2 ou 3) pra eu saber como te ajudar melhor!`,
       stageTag: 'Follow Up • DIA 7',
       baseBody: `{nome_lead}, tudo bem? Vou encerrar meu acompanhamento ativo por aqui para não lotar o seu WhatsApp.
 
-Fica com meu contato salvo — quando decidir virar a chave no seu {nicho} e buscar {objetivo} com previsibilidade, é só me chamar. Sucesso por aí! 🤝`,
+Fica com meu contato salvo — quando decidir virar a chave no seu {nicho} e buscar {objetivo}, é só me chamar. Sucesso por aí! 🤝`,
       body: ''
     },
     // Reunião Marcada / No-Show & Remarcação
