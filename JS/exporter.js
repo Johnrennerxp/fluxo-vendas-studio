@@ -266,13 +266,15 @@ window.FluxoStudio = window.FluxoStudio || {};
   }
 
   // =========================================================================
-  // 3. RASTERIZAÇÃO PNG ALTA RESOLUÇÃO (3x / 4K-8K)
+  // 3. RASTERIZAÇÃO ALTA RESOLUÇÃO (ATÉ 4x / ~384 DPI SEM PERDA)
   // =========================================================================
-  function svgToHighResCanvas(svgObj, preferredScale = 3) {
+  function svgToHighResCanvas(svgObj, preferredScale = 4) {
     return new Promise((resolve, reject) => {
-      const maxDim = 8192; // Safe max browser canvas dimension
-      const scale = Math.min(preferredScale, maxDim / svgObj.width, maxDim / svgObj.height);
-      const finalScale = Math.max(1.5, scale);
+      const maxDim = 12000;
+      const maxArea = 95000000; // ~95 MP safe limit across Chrome/Edge/Firefox
+      const areaScale = Math.sqrt(maxArea / (svgObj.width * svgObj.height));
+      const dimScale = Math.min(maxDim / svgObj.width, maxDim / svgObj.height);
+      const finalScale = Math.max(2, Math.min(preferredScale, dimScale, areaScale));
 
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(svgObj.width * finalScale);
@@ -309,9 +311,9 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   async function downloadBoardPng(svgObj, filenameBase) {
     if (!svgObj) return;
-    FS.Store.toast('Gerando imagem em alta resolução...');
+    FS.Store.toast('Gerando imagem Ultra HD...');
     try {
-      const { canvas } = await svgToHighResCanvas(svgObj, 3);
+      const { canvas } = await svgToHighResCanvas(svgObj, 4);
       canvas.toBlob(blob => {
         if (!blob) {
           FS.Store.toast('Erro ao gerar PNG.', 'warning');
@@ -328,39 +330,45 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   async function downloadBoardPdf(svgObj, filenameBase) {
     if (!svgObj) return;
-    FS.Store.toast('Gerando PDF em alta resolução...');
+    FS.Store.toast('Gerando PDF em folha personalizada (Ultra HD)...');
     try {
-      const { canvas } = await svgToHighResCanvas(svgObj, 3);
+      const { canvas } = await svgToHighResCanvas(svgObj, 4);
       const imgData = canvas.toDataURL('image/png', 1.0);
 
-      if (window.jspdf && window.jspdf.jsPDF) {
-        const orientation = svgObj.width >= svgObj.height ? 'landscape' : 'portrait';
-        // Convert px to mm keeping crisp aspect ratio (fits nicely on wide/tall PDF sheet without cropping)
-        const baseLongMm = 420; // A3 scale for sharp readable diagrams
-        const ratio = svgObj.width / svgObj.height;
-        let pdfW, pdfH;
-        if (orientation === 'landscape') {
-          pdfW = baseLongMm;
-          pdfH = Math.max(180, Math.round(baseLongMm / ratio));
-        } else {
-          pdfH = baseLongMm;
-          pdfW = Math.max(180, Math.round(baseLongMm * ratio));
-        }
+      // Tamanho de folha personalizado EXATAMENTE do tamanho da página/quadro (1px = 0.75pt)
+      let pdfW = svgObj.width * 0.75;
+      let pdfH = svgObj.height * 0.75;
+      const maxPdfPt = 14000; // Limite máximo oficial do formato PDF (200 polegadas)
+      if (pdfW > maxPdfPt || pdfH > maxPdfPt) {
+        const shrink = Math.min(maxPdfPt / pdfW, maxPdfPt / pdfH);
+        pdfW *= shrink;
+        pdfH *= shrink;
+      }
 
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const orientation = pdfW >= pdfH ? 'landscape' : 'portrait';
         const pdf = new window.jspdf.jsPDF({
           orientation,
-          unit: 'mm',
+          unit: 'pt',
           format: [pdfW, pdfH],
           compress: true
         });
-        pdf.setFillColor(svgObj.bg === '#0d131b' ? 13 : 27, svgObj.bg === '#0d131b' ? 19 : 36, svgObj.bg === '#0d131b' ? 27 : 47);
+        const isDarkMm = svgObj.bg === '#0d131b';
+        pdf.setFillColor(isDarkMm ? 13 : 27, isDarkMm ? 19 : 36, isDarkMm ? 27 : 47);
         pdf.rect(0, 0, pdfW, pdfH, 'F');
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfW, pdfH, undefined, 'FAST');
-        pdf.save(sanitizeFilename(filenameBase) + '.pdf');
-        FS.Store.toast('PDF em alta resolução baixado!', 'success');
+        // Sem compressão destrutiva para máxima nitidez ao dar zoom no PDF
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfW, pdfH);
+        pdf.save(sanitizeFilename(filenameBase) + '-hd.pdf');
+        const mmW = Math.round(pdfW * 0.3528);
+        const mmH = Math.round(pdfH * 0.3528);
+        FS.Store.toast(`PDF Ultra HD baixado (${mmW}×${mmH}mm • ${canvas.width}×${canvas.height}px)!`, 'success');
       } else {
-        // Offline fallback: print-to-PDF clean window
-        openPrintPdfFallback(filenameBase, `<img src="${imgData}" style="width:100%;height:auto;display:block;"/>`, svgObj.bg);
+        openPrintPdfFallback(
+          filenameBase,
+          `<img src="${imgData}" style="width:100%;height:auto;display:block;"/>`,
+          svgObj.bg,
+          `${Math.ceil(pdfW)}pt ${Math.ceil(pdfH)}pt`
+        );
       }
     } catch (err) {
       console.error(err);
@@ -593,14 +601,14 @@ window.FluxoStudio = window.FluxoStudio || {};
       .replace(/  +/g, ' ');
   }
 
-  function openPrintPdfFallback(title, innerHtml, bg) {
+  function openPrintPdfFallback(title, innerHtml, bg, pageSize = 'auto') {
     const win = window.open('', '_blank');
     if (!win) {
       FS.Store.toast('Permita pop-ups para gerar PDF offline.', 'warning');
       return;
     }
     win.document.write(`<!DOCTYPE html><html><head><title>${escapeXml(title)}</title>
-      <style>@page{margin:0;}body{margin:0;background:${bg};-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style>
+      <style>@page{size:${pageSize};margin:0;}body{margin:0;background:${bg};-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style>
       </head><body>${innerHtml}<script>window.onload=()=>{window.print();};<\/script></body></html>`);
     win.document.close();
   }
