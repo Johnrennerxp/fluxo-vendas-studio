@@ -220,6 +220,11 @@ window.FluxoStudio = window.FluxoStudio || {};
       FS.Exporter.exportScriptsPdf(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts');
     });
 
+    document.getElementById('scQuickDownloadAllPdfBtn').addEventListener('click', () => {
+      const s = FS.Store.getState();
+      FS.Exporter.exportScriptsPdf(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts');
+    });
+
     document.getElementById('scExportAllDocBtn').addEventListener('click', () => {
       scDownloadMenu.hidden = true;
       const s = FS.Store.getState();

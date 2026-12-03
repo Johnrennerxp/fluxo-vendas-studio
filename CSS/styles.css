@@ -553,6 +553,7 @@ textarea.input-clean { resize: vertical; line-height: 1.45; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  width: max-content;
   cursor: pointer;
   transform: translateY(-50%);
 }
@@ -694,6 +695,14 @@ textarea.input-clean { resize: vertical; line-height: 1.45; }
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+
+.scripts-nav-footer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .script-item {
@@ -1038,12 +1047,14 @@ textarea.input-clean { resize: vertical; line-height: 1.45; }
 /* Toasts */
 .toast-container {
   position: fixed;
-  bottom: 18px;
-  left: 18px;
+  bottom: 60px;
+  right: 18px;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 6px;
   z-index: 999;
+  pointer-events: none;
 }
 .toast {
   background: var(--elevated);
