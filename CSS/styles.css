@@ -740,33 +740,64 @@ textarea.input-clean { resize: vertical; line-height: 1.45; }
   overflow: hidden;
 }
 
-/* Barra Direta de Atendente, Empresa e Nicho */
+/* Barra Direta de Personalização e Filtro de Teses */
 .identity-bar {
-  padding: 9px 18px;
+  padding: 10px 18px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.identity-bar-inner {
+.identity-bar-row {
   display: grid;
-  grid-template-columns: 1fr 1.15fr 1.65fr;
+  grid-template-columns: 1fr 1.2fr auto auto auto;
   gap: 10px;
-  max-width: 1060px;
+  align-items: end;
+  max-width: 1120px;
+  width: 100%;
   margin: 0 auto;
+}
+
+.niche-filter-row {
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr 1.5fr;
+  gap: 10px;
+  align-items: end;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .id-field {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-width: 0;
 }
 
 .id-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-3);
+}
+
+.niche-count-pill {
+  background: rgba(59, 130, 246, 0.16);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 9.5px;
+  line-height: 1.5;
 }
 
 .id-input, .id-select {
@@ -780,73 +811,153 @@ textarea.input-clean { resize: vertical; line-height: 1.45; }
   font-weight: 500;
   padding: 6px 10px;
   outline: none;
+  height: 32px;
 }
 .id-input:focus, .id-select:focus { border-color: var(--accent); }
 .id-select option, .id-select optgroup { background: var(--surface); color: var(--text); }
 
-/* Faixa compacta de orientação B2B / B2C da tese ativa */
-.niche-comm-strip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 1060px;
-  margin: 7px auto 0;
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  font-size: 11.5px;
-  color: var(--text-2);
-  overflow: hidden;
-}
-
-.comm-badge {
+/* Alternador Escritório / Empresa */
+.biz-toggle {
   display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.comm-badge.b2b {
-  background: rgba(59, 130, 246, 0.16);
-  border: 1px solid rgba(59, 130, 246, 0.45);
-  color: #93c5fd;
-}
-.comm-badge.b2c {
-  background: rgba(16, 185, 129, 0.16);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  color: #6ee7b7;
-}
-
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 600;
-  white-space: nowrap;
-  flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bg);
   border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 2px;
+  height: 32px;
+  align-items: center;
+}
+.biz-opt {
+  background: transparent;
+  border: none;
   color: var(--text-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  height: 26px;
 }
-.status-badge.validada {
-  background: rgba(34, 197, 94, 0.12);
-  border-color: rgba(34, 197, 94, 0.35);
-  color: #86efac;
-}
-.status-badge.validacao {
-  background: rgba(234, 179, 8, 0.12);
-  border-color: rgba(234, 179, 8, 0.35);
-  color: #fde047;
+.biz-opt.active {
+  background: var(--accent);
+  color: #fff;
 }
 
-.comm-guidance-text {
+/* Alternador Nome do Lead */
+.lead-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 0 10px;
+  height: 32px;
+  cursor: pointer;
+  user-select: none;
+}
+.lead-switch input { display: none; }
+.lead-switch-track {
+  width: 30px;
+  height: 17px;
+  border-radius: 999px;
+  background: #334155;
+  position: relative;
+  transition: background 0.18s ease;
+  flex-shrink: 0;
+}
+.lead-switch-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.18s ease;
+}
+.lead-switch input:checked + .lead-switch-track {
+  background: #10b981;
+}
+.lead-switch input:checked + .lead-switch-track .lead-switch-thumb {
+  transform: translateX(13px);
+}
+.lead-switch-text {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* Upload de Logo Opcional */
+.logo-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+}
+.logo-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
   color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+.logo-upload-btn:hover {
+  border-color: var(--accent);
+  color: #fff;
+}
+.logo-preview-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+}
+.logo-preview-wrap[hidden] { display: none; }
+.logo-thumb {
+  max-height: 22px;
+  max-width: 72px;
+  object-fit: contain;
+  display: block;
+}
+.logo-remove-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-3);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.logo-remove-btn:hover {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.meta-select-tese {
+  max-width: 240px;
+  border-color: rgba(59, 130, 246, 0.45);
+  color: #bfdbfe;
+}
+
+.script-item-niche {
+  font-size: 10.5px;
+  color: #93c5fd;
+  margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1180,3 +1291,25 @@ textarea.input-clean { resize: vertical; line-height: 1.45; }
 }
 .toast.success { border-color: var(--success); }
 .toast.warning { border-color: #f59e0b; }
+
+/* Responsividade da barra de personalização e filtros */
+.editor-meta { flex-wrap: wrap; }
+
+@media (max-width: 1120px) {
+  .identity-bar-row {
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .niche-filter-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .id-field-niche {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 780px) {
+  .identity-bar-row,
+  .niche-filter-row {
+    grid-template-columns: 1fr;
+  }
+}

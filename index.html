@@ -6,8 +6,8 @@
   <title>FluxoVendas Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="CSS/styles.css?v=12" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="CSS/styles.css?v=13" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -189,26 +189,60 @@
 
           <!-- Main Clean Editor Area -->
           <div class="scripts-main">
-            <!-- Barra Direta: Quem está atendendo, Empresa e Nicho / Tese -->
+            <!-- Barra de Personalização e Filtros de Teses -->
             <div class="identity-bar">
-              <div class="identity-bar-inner">
+              <div class="identity-bar-row">
                 <label class="id-field">
                   <span class="id-label">Atendente</span>
-                  <input type="text" id="scAtendenteInput" class="id-input" placeholder="Quem está atendendo" />
+                  <input type="text" id="scAtendenteInput" class="id-input" placeholder="Seu nome" />
                 </label>
                 <label class="id-field">
-                  <span class="id-label">Empresa / Escritório</span>
-                  <input type="text" id="scEmpresaInput" class="id-input" placeholder="Nome da empresa" />
+                  <span class="id-label" id="scEmpresaFieldLabel">Nome do Escritório</span>
+                  <input type="text" id="scEmpresaInput" class="id-input" placeholder="Nome do negócio" />
+                </label>
+                <div class="id-field id-field-compact">
+                  <span class="id-label">Referir-se como</span>
+                  <div class="biz-toggle" role="group" aria-label="Tipo de negócio">
+                    <button type="button" class="biz-opt active" id="btnBizEscritorio" data-biz="escritorio">Escritório</button>
+                    <button type="button" class="biz-opt" id="btnBizEmpresa" data-biz="empresa">Empresa</button>
+                  </div>
+                </div>
+                <div class="id-field id-field-compact">
+                  <span class="id-label">Nome do Lead</span>
+                  <label class="lead-switch" title="Incluir ou omitir o nome do lead nos scripts">
+                    <input type="checkbox" id="chkIncludeLeadName" checked />
+                    <span class="lead-switch-track"><span class="lead-switch-thumb"></span></span>
+                    <span class="lead-switch-text" id="leadSwitchLabel">Ativo</span>
+                  </label>
+                </div>
+                <div class="id-field id-field-logo">
+                  <span class="id-label">Logo (opcional)</span>
+                  <div class="logo-control">
+                    <div class="logo-preview-wrap" id="agencyLogoPreviewWrap" hidden>
+                      <img id="agencyLogoPreview" class="logo-thumb" alt="Logo" />
+                      <button type="button" class="logo-remove-btn" id="btnRemoveAgencyLogo" title="Remover logo">✕</button>
+                    </div>
+                    <label class="logo-upload-btn" id="agencyLogoUploadLabel" title="Enviar logo opcional para capa do PDF">
+                      <span>+ Logo</span>
+                      <input type="file" id="inputAgencyLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="niche-filter-row">
+                <div class="id-field id-field-search">
+                  <span class="id-label">Pesquisar Área ou Tese</span>
+                  <input type="search" id="scNicheSearchInput" class="id-input" placeholder="Ex: vínculo, horas extras, Pix, CNH, BPC, juros..." />
+                </div>
+                <label class="id-field id-field-area">
+                  <span class="id-label">Filtrar por Área</span>
+                  <select id="scAreaFilterSelect" class="id-select" title="Filtrar teses por área"></select>
                 </label>
                 <label class="id-field id-field-niche">
-                  <span class="id-label">Nicho / Tese (Banco de Scripts B2B &amp; B2C)</span>
-                  <select id="scNicheSelect" class="id-select" title="Escolha a tese jurídica (B2C) ou frente empresarial/agência (B2B)"></select>
+                  <span class="id-label">Tese Ativa <span class="niche-count-pill" id="nicheCountPill">62</span></span>
+                  <select id="scNicheSelect" class="id-select" title="Aplicar tese ao conjunto de scripts"></select>
                 </label>
-              </div>
-              <div class="niche-comm-strip" id="nicheCommStrip">
-                <span class="comm-badge b2b" id="nicheCommBadge">🏢 B2B</span>
-                <span class="status-badge" id="nicheStatusBadge">Validada</span>
-                <span class="comm-guidance-text" id="nicheCommGuidance"></span>
               </div>
             </div>
 
@@ -269,6 +303,7 @@
               </div>
 
               <div class="editor-meta">
+                <select id="scScriptNicheSelect" class="meta-select meta-select-tese" title="Escolher uma tese específica apenas para este script"></select>
                 <select id="scCategorySelect" class="meta-select">
                   <option value="sdr">Fluxograma SDR</option>
                   <option value="atendimento">Atendimento / Call</option>
@@ -282,7 +317,7 @@
                   <option value="Reunião">Reunião</option>
                   <option value="Documento / PDF">Documento / Case</option>
                 </select>
-                <input type="text" id="scStageTagInput" class="meta-input" placeholder="Etapa (ex: DIA 1)" />
+                <input type="text" id="scStageTagInput" class="meta-input" placeholder="Etapa (ex: Dia 1)" />
                 <span class="meta-spacer"></span>
                 <span class="meta-stats" id="scStats">0 palavras</span>
               </div>
@@ -330,18 +365,9 @@
                   <label for="ctxSuaEmpresa">Sua Empresa</label>
                   <input type="text" id="ctxSuaEmpresa" class="input-clean" />
                 </div>
-                <div class="field">
-                  <label for="ctxNomeLead">Nome do Lead</label>
+                <div class="field full">
+                  <label for="ctxNomeLead">Nome de Exemplo (Prévia)</label>
                   <input type="text" id="ctxNomeLead" class="input-clean" />
-                </div>
-                <div class="field">
-                  <label for="ctxTom">Tom de Voz</label>
-                  <select id="ctxTom" class="input-clean">
-                    <option value="consultivo">Consultivo</option>
-                    <option value="direto">Direto</option>
-                    <option value="amigavel">Amigável</option>
-                    <option value="executivo">Executivo</option>
-                  </select>
                 </div>
                 <div class="field full">
                   <label for="ctxNicho">Nicho do Cliente</label>
@@ -384,13 +410,13 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="JS/jspdf.umd.min.js"></script>
-  <script src="JS/data.js?v=12"></script>
-  <script src="JS/niches-db.js?v=12"></script>
-  <script src="JS/state.js?v=12"></script>
-  <script src="JS/exporter.js?v=12"></script>
-  <script src="JS/flowchart.js?v=12"></script>
-  <script src="JS/mindmap.js?v=12"></script>
-  <script src="JS/scripts.js?v=12"></script>
-  <script src="JS/app.js?v=12"></script>
+  <script src="JS/data.js?v=13"></script>
+  <script src="JS/niches-db.js?v=13"></script>
+  <script src="JS/state.js?v=13"></script>
+  <script src="JS/exporter.js?v=13"></script>
+  <script src="JS/flowchart.js?v=13"></script>
+  <script src="JS/mindmap.js?v=13"></script>
+  <script src="JS/scripts.js?v=13"></script>
+  <script src="JS/app.js?v=13"></script>
 </body>
 </html>

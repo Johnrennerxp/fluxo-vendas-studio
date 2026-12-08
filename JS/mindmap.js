@@ -566,26 +566,28 @@ window.FluxoStudio = window.FluxoStudio || {};
     const nicho = ctx.nicho || 'escritório';
     const nichoPlural = ctx.nicho_plural || (nicho + 's');
     const isB2B = ctx.isB2B !== false;
+    const p1 = ctx.p1 || ctx.pergunta_situacao_1;
+    const p2 = ctx.p2 || ctx.pergunta_situacao_2;
 
     function walk(node) {
       if (node.adaptable === 'sit_tempo') {
-        node.text = ctx.pergunta_situacao_1
+        node.text = p1
           || (isB2B
-            ? `Me explica hoje há quanto tempo você atua e como funciona a estrutura do teu ${nicho}?`
-            : `Me conta rapidinho como começou a sua situação em relação a ${nicho}?`);
+            ? `Me explica hoje como funciona a estrutura do teu negócio em relação a ${nicho}?`
+            : `Me conta como começou a sua situação em relação a ${nicho}?`);
       } else if (node.adaptable === 'sit_area') {
-        node.text = ctx.pergunta_situacao_2
+        node.text = p2
           || (isB2B
-            ? `Quais serviços ou frentes principais do teu ${nicho} hoje são prioridade?`
-            : `Quais documentos ou informações sobre ${nicho} você já conseguiu separar até aqui?`);
+            ? `Quais pontos de ${nicho} hoje são sua principal prioridade?`
+            : `Quais documentos sobre ${nicho} você já conseguiu separar até agora?`);
       } else if (node.adaptable === 'consciencia') {
         node.text = isB2B
-          ? `CONSCIÊNCIA (B2B — abre a mente)\nHoje a maior parte dos ${nichoPlural} que protegem caixa e crescem já tratam ${nicho} de forma estruturada...\nvocê já chegou a avaliar isso tecnicamente ou ainda não?`
-          : `CONSCIÊNCIA (B2C — acolhimento e clareza)\nMuita gente que passa por ${ctx.dor_principal || nicho} acaba esperando demais e perdendo direitos ou prazos importantes...\nvocê já chegou a buscar orientação especializada antes?`;
+          ? `CONSCIÊNCIA\nHoje a maior parte dos ${nichoPlural} já trata ${nicho} de forma estruturada.\nVocê já avaliou isso mais a fundo ou ainda não?`
+          : `CONSCIÊNCIA\nMuita gente que passa por ${ctx.dor_principal || nicho} acaba adiando e perde prazos importantes.\nVocê já buscou orientação especializada antes?`;
       } else if (node.adaptable === 'consequencia') {
         node.text = isB2B
-          ? `CONSEQUÊNCIA (B2B — caixa e risco)\nE isso hoje pesa mais na margem financeira do negócio...\nou já expõe também a tranquilidade dos sócios?`
-          : `CONSEQUÊNCIA (B2C — impacto na vida/família)\nE deixar essa situação de ${nicho} sem resolver hoje pesa mais no seu bolso...\nou na sua paz e da sua família no dia a dia?`;
+          ? `CONSEQUÊNCIA\nIsso hoje pesa mais no caixa do negócio ou na tranquilidade da gestão?`
+          : `CONSEQUÊNCIA\nDeixar essa situação de ${nicho} parada pesa mais no seu bolso ou na sua tranquilidade no dia a dia?`;
       }
       (node.children || []).forEach(walk);
     }

@@ -1,2470 +1,2127 @@
 /* ==========================================================================
-   FluxoVendas Studio — Banco Completo de Nichos e Teses (B2B & B2C)
-   42 Nichos/Teses analisados do acervo oficial + Agência de Marketing Jurídico
-   Motor Duplo de Comunicação: B2B (Executivo/Decisor) e B2C (Humano/Direito PF)
-   Tags oficiais preservadas: #nome #primeiroNome #numero #periodo-dia #saudação #mencionar-todos
+   FluxoVendas Studio | Banco de 62 Teses Puras (B2B e B2C)
+   Regras aplicadas:
+   - Linguagem natural e humana de WhatsApp/conversa real
+   - Zero travessões em todo o banco
+   - Scripts curtos e objetivos (2 a 3 linhas)
+   - Zero metadados ou instruções internas nos textos
+   - Uma única tese por script
+   - Suporte dinâmico: Empresa/Escritório e Nome do Lead (liga/desliga)
+   - Tags oficiais preservadas: #nome #primeiroNome #numero #periodo-dia #saudação #mencionar-todos
    ========================================================================== */
 window.FluxoStudio = window.FluxoStudio || {};
 
 (function (FS) {
-  const GROUP_ORDER = [
-    '🏢 Agências & Advocacia Empresarial (B2B)',
-    '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-    '👷 Trabalhista — Reclamante (B2C)',
-    '🏦 Bancário & Financeiro PF (B2C)',
-    '🏠 Imobiliário (B2C)',
-    '🏥 Saúde & Planos (B2C)',
-    '🚗 Trânsito & CNH (B2C)',
-    '👨‍👩‍👧 Família & Sucessões (B2C)',
-    '🧾 Tributário PF, Consumidor & Outros (B2C)'
+  const AREAS = [
+    { id: 'all', label: 'Todas as Áreas' },
+    { id: 'empresarial_b2b', label: 'Agências e Empresarial (B2B)' },
+    { id: 'trabalhista', label: 'Direito Trabalhista' },
+    { id: 'bancario', label: 'Direito Bancário' },
+    { id: 'previdenciario', label: 'Direito Previdenciário' },
+    { id: 'imobiliario', label: 'Direito Imobiliário' },
+    { id: 'saude', label: 'Direito à Saúde' },
+    { id: 'transito', label: 'Direito de Trânsito' },
+    { id: 'familia', label: 'Direito de Família' },
+    { id: 'tributario', label: 'Direito Tributário PF' },
+    { id: 'consumidor', label: 'Direito do Consumidor' },
+    { id: 'admin_criminal', label: 'Administrativo e Criminal' }
   ];
+
+  const AREA_LABELS = {};
+  AREAS.forEach(a => { AREA_LABELS[a.id] = a.label; });
+
+  const GROUP_ORDER = AREAS.filter(a => a.id !== 'all').map(a => a.label);
 
   // Compatibilidade com IDs antigos salvos no localStorage
   const LEGACY_ALIASES = {
     previdenciario: 'prev_aposentadoria',
     trabalhista: 'trab_vinculo_geral',
-    aereo: 'consumidor_geral',
+    aereo: 'consumidor_aereo',
     bancario: 'bancario_rmc',
     familia: 'familia_divorcio',
     saude: 'saude_medicamento_alto_custo',
     imobiliario: 'imob_distrato',
     tributario: 'tributario_execucao_fiscal',
-    transito: 'transito_lei_seca'
+    transito: 'transito_lei_seca',
+    trab_insalubridade_periculosidade: 'trab_insalubridade',
+    bancario_revisional_crefisa: 'bancario_juros_abusivos',
+    consumidor_geral: 'consumidor_aereo'
   };
 
-  const NICHES_DB = {
+  // Helper compacto para definir cada tese pura com campos padronizados
+  function defTese(cfg) {
+    return {
+      id: cfg.id,
+      areaId: cfg.areaId,
+      group: AREA_LABELS[cfg.areaId] || cfg.areaId,
+      label: cfg.label,
+      isB2B: Boolean(cfg.isB2B),
+      commType: cfg.isB2B ? 'B2B' : 'B2C',
+      defaultBusinessType: cfg.defaultBusinessType || (cfg.id === 'marketing_juridico' ? 'empresa' : 'escritorio'),
+      leadExample: cfg.leadExample || (cfg.isB2B ? 'Carlos Eduardo' : 'Maria Aparecida'),
+      keywords: (cfg.keywords || '') + ' ' + cfg.label + ' ' + (AREA_LABELS[cfg.areaId] || ''),
+      context: {
+        nicho: cfg.nicho,
+        nicho_plural: cfg.nicho_plural || (cfg.nicho + 's'),
+        oferta: cfg.oferta,
+        dor_principal: cfg.dor_principal,
+        objetivo: cfg.objetivo,
+        prova_social: cfg.prova_social,
+        doc_pedir: cfg.doc_pedir,
+        prazo_urgencia: cfg.prazo_urgencia,
+        condicao_clara: cfg.condicao_clara,
+        p1: cfg.p1,
+        p2: cfg.p2,
+        p3: cfg.p3,
+        obj_especifica: cfg.obj_especifica,
+        tom: cfg.isB2B ? 'executivo' : 'amigavel'
+      },
+      customScripts: cfg.customScripts || {}
+    };
+  }
+
+  const NICHES_LIST = [
     // =========================================================================
-    // 1. AGÊNCIAS & ADVOCACIA EMPRESARIAL (B2B — 4 NICHOS)
+    // 1. AGÊNCIAS E EMPRESARIAL (B2B - 4 TESES PURAS)
     // =========================================================================
-    marketing_juridico: {
+    defTese({
       id: 'marketing_juridico',
-      group: '🏢 Agências & Advocacia Empresarial (B2B)',
+      areaId: 'empresarial_b2b',
       label: 'Agência de Marketing Jurídico',
-      emoji: '🚀',
       isB2B: true,
-      commType: 'B2B',
-      status: 'Validada',
+      defaultBusinessType: 'empresa',
       leadExample: 'Dr. Marcos Silva',
-      commGuidance: 'Comunicação B2B para advogados/sócios: consultiva, OAB-compliant, foco em previsibilidade de contratos, custo por lead, funil SDR e retorno sobre investimento.',
-      context: {
-        nicho: 'escritório de advocacia',
-        nicho_plural: 'escritórios de advocacia',
-        oferta: 'estruturação de marketing jurídico (OAB-compliant) e processo comercial previsível',
-        dor_principal: 'depender apenas de indicações e ter o faturamento do escritório oscilando sem previsibilidade',
-        objetivo: 'fechar contratos qualificados toda semana com previsibilidade e escala nas teses certas',
-        prova_social: 'ajudamos escritórios parceiros a saírem da dependência de indicação e triplicarem reuniões qualificadas em 60 dias com teses validadas',
-        doc_pedir: 'link do site/Instagram, principais teses trabalhadas e meta mensal de novos contratos',
-        diagnostico_nome: 'diagnóstico executivo de aquisição e comercial jurídico',
-        prazo_urgencia: 'cada mês sem estrutura previsível é carteira de clientes qualificados indo para escritórios concorrentes que já anunciam',
-        modelo_honorarios: 'investimento planejado de acordo com o momento do escritório, desenhado para se pagar já nos primeiros contratos fechados',
-        pergunta_situacao_1: 'Me explica hoje quanto tempo você advoga e como funciona a estrutura comercial do teu escritório?',
-        pergunta_situacao_2: 'Quais teses são hoje o carro-chefe aí (previdenciário, trabalhista, bancário, família, tributário...)?',
-        pergunta_dor: 'Hoje a entrada de novos clientes depende mais de indicação ou vocês já rodam tráfego pago com cadência comercial?',
-        objecao_especifica: '4️⃣ "Já contratei agência antes e só veio lead curioso / desqualificado":\n"Faz total sentido seu pé atrás, #primeiroNome. Na maioria das vezes a agência antiga só jogava anúncio genérico sem alinhar tese validada, qualificação SDR e script de fechamento. Aqui na {sua_empresa} nós estruturamos da segmentação da tese até o roteiro da equipe comercial."',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
+      keywords: 'agencia marketing juridico advocacia leads trafego oab captacao clientes b2b',
+      nicho: 'captação de clientes para advocacia',
+      nicho_plural: 'escritórios de advocacia',
+      oferta: 'estruturação de marketing jurídico dentro das normas da OAB e processo comercial previsível',
+      dor_principal: 'depender só de indicações e ter o faturamento oscilando todo mês',
+      objetivo: 'fechar contratos qualificados toda semana com previsibilidade',
+      prova_social: 'ajudamos escritórios parceiros a triplicarem reuniões qualificadas em 60 dias',
+      doc_pedir: 'seu site ou Instagram e a principal área que você quer escalar',
+      prazo_urgencia: 'cada mês sem processo comercial previsível deixa clientes qualificados irem para a concorrência',
+      condicao_clara: 'desenhamos um plano compatível com o momento do seu negócio e focado em retorno rápido',
+      p1: 'Hoje a entrada de clientes no seu escritório depende mais de indicação ou vocês já anunciam no digital?',
+      p2: 'O atendimento inicial dos leads fica com você mesmo ou já tem equipe comercial?',
+      p3: 'Qual área jurídica você mais quer escalar nos próximos meses?',
+      obj_especifica: 'Antes o tráfego falhava porque faltava alinhar anúncio, qualificação e script comercial. Aqui estruturamos a ponta inteira.'
+    }),
 
-Vi que você atua na advocacia e demonstrou interesse em estruturar {oferta}.
-
-Antes de te mandar qualquer apresentação genérica, me conta rapidinho: quais teses são o carro-chefe aí do teu escritório hoje e qual o maior gargalo para conseguir {objetivo}?`,
-        'sc-qualificacao': `Perfeito, #primeiroNome! Para montarmos um plano realista para {objetivo}, me diz só 2 pontos rápidos:
-
-1) Hoje o atendimento dos leads e o fechamento ficam centralizados em você ou você já conta com SDR / equipe comercial?
-2) Vocês já investem em anúncios (Meta/Google) hoje ou ainda dependem principalmente de indicações?`,
-        'sc-oferta-convite': `#primeiroNome, pelo cenário que você trouxe, encaixa exatamente com o que estruturamos aqui na {sua_empresa}. Inclusive, {prova_social}.
-
-Em vez de te mandar um textão no WhatsApp, o ideal é fazermos um {diagnostico_nome} de 25 minutos por vídeo para te mostrar o mapa completo (teses validadas + tráfego + cadência SDR + scripts de fechamento) adaptado ao teu escritório.
-
-Fica melhor pra você amanhã às 10h ou às 15h?`
-      }
-    },
-
-    bancario_revisional_pj: {
+    defTese({
       id: 'bancario_revisional_pj',
-      group: '🏢 Agências & Advocacia Empresarial (B2B)',
-      label: 'Revisional de Dívidas Bancárias (Empresas / PJ)',
-      emoji: '🏢',
+      areaId: 'empresarial_b2b',
+      label: 'Revisional de Dívidas Bancárias (Empresas)',
       isB2B: true,
-      commType: 'B2B',
-      status: 'Validada',
       leadExample: 'Carlos Eduardo',
-      commGuidance: 'Comunicação B2B para empresários/diretores financeiros: linguagem executiva, foco em fluxo de caixa, redução de juros/capitalização abusiva, fôlego financeiro e proteção do CNPJ.',
-      context: {
-        nicho: 'revisional de dívidas bancárias empresariais',
-        nicho_plural: 'empresas com passivo bancário',
-        oferta: 'auditoria pericial e ação revisional de contratos bancários empresariais (capital de giro, financiamentos e crédito PJ)',
-        dor_principal: 'ver juros abusivos, capitalização irregular e parcelas bancárias sufocando o fluxo de caixa e a margem de lucro da empresa',
-        objetivo: 'revisar cláusulas abusivas, recalcular o saldo devedor real, suspender cobranças indevidas e devolver fôlego ao caixa da empresa',
-        prova_social: 'auditamos contratos de capital de giro e financiamentos PJ com reduções expressivas de saldo devedor e renegociações em condições sustentáveis para o caixa',
-        doc_pedir: 'contratos bancários/CCBs (capital de giro, Pronampe, financiamentos), extratos de parcelas pagas e CNPJ da empresa',
-        diagnostico_nome: 'diagnóstico técnico-financeiro do passivo bancário da empresa',
-        prazo_urgencia: 'cada mês pagando parcelas com encargos abusivos drena capital de giro e aumenta o risco de execução, protesto ou bloqueio de contas da empresa',
-        modelo_honorarios: 'proposta transparente estruturada após auditoria prévia do contrato, para que a economia gerada no passivo supere com folga o investimento jurídico',
-        pergunta_situacao_1: 'Com quais bancos a empresa possui hoje os contratos de capital de giro, empréstimos ou financiamentos mais pesados?',
-        pergunta_situacao_2: 'Qual o volume aproximado do passivo bancário atual e os contratos ainda estão em dia ou já houve atraso/renegociação?',
-        pergunta_dor: 'O quanto essas parcelas bancárias estão comprimindo hoje o fluxo de caixa e a capacidade operacional da empresa?',
-        objecao_especifica: '4️⃣ "Tenho receio de perder crédito ou ficar travado com o banco":\n"Essa preocupação é muito legítima, #primeiroNome. Justamente por isso nossa atuação não é brigar por impulso: fazemos primeiro o cálculo pericial para identificar abusos reais e usar a via judicial ou negocial estratégica para proteger o caixa e o patrimônio dos sócios sem expor a operação."',
-        tom: 'executivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação, #primeiroNome. Aqui é {seu_nome}, da {sua_empresa}.
+      keywords: 'revisional dividas bancarias empresas pj capital de giro juros ccb b2b',
+      nicho: 'revisão de dívidas bancárias empresariais',
+      nicho_plural: 'empresas com contratos bancários',
+      oferta: 'auditoria pericial e revisão de contratos bancários empresariais com juros excessivos',
+      dor_principal: 'ver parcelas de capital de giro e financiamentos sufocando o caixa da empresa',
+      objetivo: 'recalcular a dívida, derrubar cláusulas abusivas e devolver fôlego ao fluxo de caixa',
+      prova_social: 'reduzimos saldos devedores de contratos PJ e renegociamos passivos em condições sustentáveis',
+      doc_pedir: 'os contratos bancários (CCBs) e o extrato das parcelas pagas',
+      prazo_urgencia: 'cada parcela paga com juros abusivos drena o caixa e aumenta o risco de execução',
+      condicao_clara: 'fazemos primeiro a auditoria técnica para você enxergar a economia real antes de decidir',
+      p1: 'Com quais bancos estão hoje os contratos mais pesados da empresa?',
+      p2: 'Qual o valor aproximado desse passivo e as parcelas ainda estão em dia ou em atraso?',
+      p3: 'O quanto essas parcelas estão apertando o capital de giro da operação hoje?',
+      obj_especifica: 'A revisão não busca brigar com o banco sem critério, mas usar o cálculo pericial para negociar e proteger o caixa da empresa.'
+    }),
 
-Recebi o seu contato sobre {nicho}. Atuamos junto a empresários e diretores financeiros na revisão de contratos bancários com juros excessivos e cláusulas abusivas.
-
-Para direcionarmos uma análise objetiva para a sua operação: com quais bancos estão os contratos hoje e qual o perfil da dívida (capital de giro, financiamento ou refinanciamento)?`,
-        'sc-qualificacao': `Perfeito, #primeiroNome. Para nossa equipe técnica e pericial avaliar a real margem de redução e buscar {objetivo}, consegue me confirmar 2 pontos?
-
-1) Qual o valor aproximado do passivo bancário envolvido e as parcelas estão em dia ou em atraso?
-2) Vocês já têm fácil os contratos/CCBs e extratos ({doc_pedir}) para a auditoria preliminar?`
-      }
-    },
-
-    tributario_execucao_fiscal: {
+    defTese({
       id: 'tributario_execucao_fiscal',
-      group: '🏢 Agências & Advocacia Empresarial (B2B)',
-      label: 'Execução Fiscal & Defesa Tributária (Empresas)',
-      emoji: '📊',
+      areaId: 'empresarial_b2b',
+      label: 'Defesa em Execução Fiscal (Empresas)',
       isB2B: true,
-      commType: 'B2B',
-      status: 'Em validação',
       leadExample: 'Roberto Mendes',
-      commGuidance: 'Comunicação B2B de urgência estratégica para empresários/sócios: executiva e segura, foco em bloqueio de contas (SISBAJUD), penhora/leilão de bens, nulidades na CDA e embargos.',
-      context: {
-        nicho: 'defesa em execução fiscal e dívida ativa',
-        nicho_plural: 'empresas em execução fiscal',
-        oferta: 'defesa técnica tributária (embargos, exceção de pré-executividade e revisão de dívida ativa) para blindar o caixa e o patrimônio da empresa',
-        dor_principal: 'sofrer cobrança judicial da Fazenda Pública com risco real de bloqueio bancário (SISBAJUD), penhora de bens, leilão e redirecionamento aos sócios',
-        objetivo: 'contestar ilegalidades ou prescrições na dívida ativa, evitar bloqueios e leilões e estruturar a defesa tributária mais segura para o negócio',
-        prova_social: 'reduzimos passivos inscritos em dívida ativa, desconstituímos cobranças com vícios formais e protegemos o patrimônio operacional de empresas e sócios',
-        doc_pedir: 'CNPJ, número do processo de execução fiscal / CDA (Certidão de Dívida Ativa) e regime tributário atual',
-        diagnostico_nome: 'diagnóstico executivo da execução fiscal e risco patrimonial',
-        prazo_urgencia: 'após a citação na execução fiscal, o prazo processual corre rápido para evitar bloqueio online de contas bancárias e penhora de bens da empresa',
-        modelo_honorarios: 'planejamento honorário transparente e compatível com a complexidade da defesa e o patrimônio protegido',
-        pergunta_situacao_1: 'A empresa já recebeu citação judicial da execução fiscal ou ainda está na fase de inscrição em dívida ativa / notificação da Fazenda?',
-        pergunta_situacao_2: 'Qual o tributo e o valor aproximado cobrado (Federal/PGFN, Estadual/ICMS ou Municipal/ISS) e qual o regime da empresa hoje?',
-        pergunta_dor: 'Já houve algum bloqueio em conta bancária, restrição de veículo/imóvel ou risco de redirecionamento para o CPF dos sócios?',
-        objecao_especifica: '4️⃣ "Meu contador já está olhando parcelamento na Receita/Fazenda":\n"O contador é fundamental na rotina fiscal, #primeiroNome, mas na execução fiscal existe um processo judicial correndo com prazos de defesa técnica (embargos, prescrição, nulidade da CDA e proteção dos bens dos sócios). Muitas empresas parcelam dívidas que já estavam prescritas ou com juros ilegais por falta de auditoria jurídica antes."',
-        tom: 'executivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação, #primeiroNome. Aqui é {seu_nome}, da {sua_empresa}.
+      keywords: 'execucao fiscal divida ativa cda penhora sisbajud bloqueio tributario empresas b2b',
+      nicho: 'defesa em execução fiscal empresarial',
+      nicho_plural: 'empresas em execução fiscal',
+      oferta: 'defesa técnica em execução fiscal para contestar nulidades e proteger o caixa e os sócios',
+      dor_principal: 'correr risco de bloqueio bancário, penhora de bens ou leilão por dívida ativa',
+      objetivo: 'contestar cobranças irregulares ou prescritas e blindar o patrimônio da empresa',
+      prova_social: 'desconstituímos cobranças fiscais com vícios formais e evitamos bloqueios de contas de empresas',
+      doc_pedir: 'o CNPJ e o número do processo ou da Certidão de Dívida Ativa',
+      prazo_urgencia: 'após a citação fiscal o prazo corre rápido para evitar bloqueio online nas contas',
+      condicao_clara: 'avaliamos o processo primeiro para identificar prescrições e nulidades antes de montar a estratégia',
+      p1: 'A empresa já recebeu citação judicial ou ainda está na fase de inscrição em dívida ativa?',
+      p2: 'A cobrança é federal, estadual ou municipal, e qual o valor aproximado?',
+      p3: 'Já houve algum bloqueio em conta ou risco de atingir bens dos sócios?',
+      obj_especifica: 'Mesmo com contador acompanhando, muitas empresas parcelam dívidas prescritas ou nulas por falta de defesa jurídica na execução.'
+    }),
 
-Recebi sua solicitação sobre {nicho}. Em casos de dívida ativa e execução fiscal, a agilidade na análise técnica faz toda a diferença para evitar bloqueio de contas e penhora de bens.
-
-A empresa já recebeu citação judicial de execução fiscal ou está em fase de notificação/inscrição em dívida ativa?`,
-        'sc-qualificacao': `Entendi o cenário, #primeiroNome. Para nossa equipe tributária mapear nulidades, prescrição e a estratégia para {objetivo}, me confirma 2 pontos:
-
-1) A cobrança é federal (PGFN/Receita), estadual ou municipal, e qual o valor aproximado envolvido?
-2) Você tem em mãos o número do processo ou a CDA ({doc_pedir}) para fazermos o levantamento antes da nossa reunião?`
-      }
-    },
-
-    empresarial_registro_marca: {
+    defTese({
       id: 'empresarial_registro_marca',
-      group: '🏢 Agências & Advocacia Empresarial (B2B)',
-      label: 'Registro de Marca no INPI (Empresarial)',
-      emoji: '™️',
+      areaId: 'empresarial_b2b',
+      label: 'Registro de Marca no INPI',
       isB2B: true,
-      commType: 'B2B',
-      status: 'Não validada',
       leadExample: 'Thiago Almeida',
-      commGuidance: 'Comunicação B2B para donos de negócios e criadores de marca: consultiva e patrimonial, foco em exclusividade nacional por 10 anos, risco de perder o nome/fachada/Instagram e valorização do negócio.',
-      context: {
-        nicho: 'registro de marca no INPI',
-        nicho_plural: 'empresas e marcas',
-        oferta: 'busca de anterioridade, protocolo técnico no INPI e proteção jurídica completa da marca em todo o território nacional',
-        dor_principal: 'investir anos construindo nome, logotipo e reputação sem registro no INPI e correr o risco de um concorrente registrar antes e proibir o uso da marca',
-        objetivo: 'garantir a propriedade exclusiva da marca no INPI por 10 anos renováveis, valorizar o ativo da empresa e blindar contra cópias e concorrência desleal',
-        prova_social: 'realizamos buscas técnicas de anterioridade e conduzimos processos de registro no INPI protegendo nomes e logotipos de empresas contra cópias e notificações',
-        doc_pedir: 'nome da marca, logotipo (se houver), ramo de atuação/produtos e CNPJ (ou CPF)',
-        diagnostico_nome: 'consulta de viabilidade e busca de anterioridade no INPI',
-        prazo_urgencia: 'no Brasil vale a regra de quem protocola primeiro no INPI — adiar o registro deixa o nome da sua empresa vulnerável a concorrentes ou notificações extrajudiciais',
-        modelo_honorarios: 'investimento claro e previsível com acompanhamento completo do protocolo até a concessão do certificado no INPI',
-        pergunta_situacao_1: 'Qual é o nome da marca que você quer proteger e há quanto tempo ela já está sendo usada no mercado?',
-        pergunta_situacao_2: 'Em qual segmento/ramo sua empresa atua e você já chegou a fazer alguma busca de anterioridade no INPI?',
-        pergunta_dor: 'Você já imaginou o prejuízo se outra empresa registrar esse nome antes e exigir a troca de fachada, domínio, embalagens e redes sociais?',
-        objecao_especifica: '4️⃣ "Mas eu já tenho CNPJ / domínio .com.br / Instagram registrado":\n"Esse é o erro mais comum entre empresários, #primeiroNome! O CNPJ na Junta Comercial e o domínio não dão propriedade sobre a marca. Apenas o certificado do INPI garante exclusividade nacional e impede que terceiros registrem o seu nome e te obriguem a parar de usar."',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}!
-
-Vi seu interesse em proteger a marca da sua empresa através do {nicho}. Como no Brasil o direito é de quem protocola primeiro, o primeiro passo é checar a disponibilidade real nas classes certas do INPI.
-
-Qual é o nome da sua marca e em qual segmento de mercado você atua hoje?`,
-        'sc-qualificacao': `Excelente, #primeiroNome! Para realizarmos a {diagnostico_nome} e garantir {objetivo}, me confirma só 2 detalhes:
-
-1) A marca tem logotipo definido ou você quer registrar apenas o nome (nominativa) ou nome + logo (mista)?
-2) O registro será feito no CNPJ (MEI/ME/EPP/LTDA) ou no CPF? ({doc_pedir})`
-      }
-    },
+      keywords: 'registro de marca inpi nome logotipo propriedade industrial patente b2b',
+      nicho: 'registro de marca no INPI',
+      nicho_plural: 'empresas que precisam proteger a marca',
+      oferta: 'busca de anterioridade e registro completo da marca no INPI em todo o Brasil',
+      dor_principal: 'construir uma marca forte sem registro e correr o risco de outro empresário registrá-la antes',
+      objetivo: 'garantir o uso exclusivo da marca por 10 anos renováveis e valorizar o negócio',
+      prova_social: 'protegemos nomes e logotipos no INPI evitando cópias e notificações de concorrentes',
+      doc_pedir: 'o nome da marca, o ramo de atuação e o CNPJ ou CPF do titular',
+      prazo_urgencia: 'no INPI a prioridade é de quem protocola primeiro, então esperar deixa a marca exposta',
+      condicao_clara: 'fazemos a busca de viabilidade primeiro e apresentamos um valor fechado com acompanhamento completo',
+      p1: 'Qual é o nome da marca que você quer proteger e há quanto tempo ela já é usada?',
+      p2: 'Em qual segmento sua empresa atua hoje e você já fez alguma consulta no INPI?',
+      p3: 'Você pretende registrar apenas o nome ou o nome junto com o logotipo?',
+      obj_especifica: 'Ter CNPJ, domínio ou Instagram não garante a propriedade da marca. Apenas o registro no INPI dá exclusividade legal.'
+    }),
 
     // =========================================================================
-    // 2. PREVIDENCIÁRIO — INSS & BENEFÍCIOS (B2C — 11 TESES)
+    // 2. DIREITO TRABALHISTA (B2C - 14 TESES PURAS)
     // =========================================================================
-    prev_bpc_autismo_tdah: {
-      id: 'prev_bpc_autismo_tdah',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'BPC / LOAS — Autismo (TEA) e TDAH',
-      emoji: '🧩',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Mariana Souza',
-      commGuidance: 'Comunicação B2C sensível e acolhedora para mães/pais/responsáveis: linguagem simples, foco no amparo financeiro mensal (1 salário mínimo) para terapias e cuidados, sem medo de custos iniciais.',
-      context: {
-        nicho: 'BPC/LOAS para Autismo (TEA) ou TDAH',
-        nicho_plural: 'famílias buscando BPC/LOAS (TEA/TDAH)',
-        oferta: 'orientação completa e acompanhamento para conseguir o BPC/LOAS (1 salário mínimo mensal) para pessoas com Autismo (TEA) ou TDAH',
-        dor_principal: 'arcar sozinho(a) com terapias, medicamentos e cuidados sem o apoio do benefício assistencial ou ter o pedido negado injustamente pelo INSS',
-        objetivo: 'garantir o benefício mensal de 1 salário mínimo no INSS (mesmo sem nunca ter contribuído) para dar mais dignidade e suporte ao tratamento',
-        prova_social: 'já ajudamos dezenas de famílias de crianças e adultos com TEA e TDAH a conquistarem o BPC/LOAS, inclusive após negativas injustas no INSS',
-        doc_pedir: 'laudo médico com CID (TEA/TDAH), relatórios de terapias/escola, RG/CPF da família e comprovante do CadÚnico',
-        diagnostico_nome: 'análise gratuita dos requisitos do BPC/LOAS',
-        prazo_urgencia: 'quanto antes o pedido correto for protocolado, mais cedo começa a contar a data de direito ao benefício e aos atrasados',
-        modelo_honorarios: 'análise inicial transparente e sem surpresas — explicamos tudo com calma antes de qualquer passo, pensado para a realidade da família',
-        pergunta_situacao_1: 'Esse benefício é para o seu filho(a) ou outro familiar? Qual a idade e já possui laudo médico com o diagnóstico (TEA ou TDAH)?',
-        pergunta_situacao_2: 'Vocês já têm inscrição atualizada no CadÚnico (CRAS) e quantas pessoas moram na mesma casa hoje?',
-        pergunta_dor: 'Você já chegou a dar entrada no INSS e recebeu uma negativa, ou seria o primeiro pedido?',
-        objecao_especifica: '4️⃣ "Me disseram que a renda da minha família passa um pouco de 1/4 do salário mínimo":\n"Muitas famílias desistem por causa disso, #primeiroNome, mas na Justiça é possível descontar gastos comprovados com saúde, terapias, fraldas e medicamentos — e o juiz analisa a realidade da família, não só a conta seca do INSS. Por isso fazemos a análise completa do seu caso!"',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da equipe de atendimento da {sua_empresa}! 👋
-
-Vi que você procurou informações sobre o {nicho} (benefício de 1 salário mínimo mensal pelo INSS).
-
-Pode ficar tranquilo(a), vou te explicar tudo de forma bem simples. Me conta rapidinho: o benefício seria para seu filho(a) ou outro familiar, e vocês já têm o laudo médico em mãos?`,
-        'sc-qualificacao': `Obrigado por compartilhar, #primeiroNome! Sei o quanto a rotina de cuidados e terapias exige dedicação.
-
-Para nossa equipe verificar direitinho se a família já preenche os requisitos do BPC/LOAS, me confirma só 2 coisas:
-1) Vocês já estão inscritos no CadÚnico (no CRAS) e quantas pessoas moram na casa?
-2) Já chegou a fazer algum pedido no Meu INSS antes ou seria a primeira vez?`
-      }
-    },
-
-    prev_bpc_idoso: {
-      id: 'prev_bpc_idoso',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'BPC / LOAS — Idoso (65+ anos)',
-      emoji: '👴',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Não validada',
-      leadExample: 'Sr. Antônio Carlos',
-      commGuidance: 'Comunicação B2C muito simples, respeitosa e paciente (muitas vezes falada com o idoso ou filho/neto): frases curtas, áudio claro, foco em garantir 1 salário mínimo mensal sem precisar de contribuição ao INSS.',
-      context: {
-        nicho: 'BPC/LOAS para Idoso (65 anos ou mais)',
-        nicho_plural: 'idosos buscando BPC/LOAS',
-        oferta: 'assessoria jurídica para conquistar o BPC/LOAS do Idoso (1 salário mínimo mensal sem precisar ter contribuído ao INSS)',
-        dor_principal: 'chegar aos 65 anos sem renda própria para remédios e despesas básicas ou enfrentar negativa burocrática do INSS por erro no CadÚnico',
-        objetivo: 'garantir 1 salário mínimo todo mês com segurança para dar tranquilidade e independência ao idoso',
-        prova_social: 'ajudamos idosos em todo o país a destravarem o BPC/LOAS no INSS e na Justiça, mesmo quando o pedido inicial foi negado por cálculo de renda',
-        doc_pedir: 'RG e CPF do idoso e de quem mora na casa, comprovante atualizado do CadÚnico e comprovantes de renda/gastos com remédios',
-        diagnostico_nome: 'verificação gratuita de direito ao BPC/LOAS Idoso',
-        prazo_urgencia: 'cada mês sem protocolar o pedido corretamente é um salário mínimo mensal que o idoso deixa de receber',
-        modelo_honorarios: 'atendimento humano e transparente, sem burocracia e explicado com clareza antes de qualquer assinatura',
-        pergunta_situacao_1: 'O benefício é para você mesmo(a) ou para um familiar (pai, mãe, avô/avó)? A pessoa já completou 65 anos de idade?',
-        pergunta_situacao_2: 'Quem mora na mesma casa hoje e já existe cadastro atualizado no CadÚnico (CRAS)?',
-        pergunta_dor: 'Vocês já tentaram pedir no INSS antes e foi negado, ou ainda vão fazer o primeiro pedido?',
-        objecao_especifica: '4️⃣ "O idoso nunca pagou INSS, tem direito mesmo?":\n"Sim, #primeiroNome! O BPC/LOAS é um benefício assistencial previsto em lei justamente para quem tem 65 anos ou mais e não tem renda suficiente — não precisa ter contribuído nenhum mês para o INSS."',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
-
-Vi seu contato sobre o {nicho}, que garante 1 salário mínimo por mês mesmo para quem nunca pagou INSS.
-
-Me conta rapidinho: esse atendimento é para você ou para algum familiar, e a pessoa já tem 65 anos ou mais?`
-      }
-    },
-
-    prev_aposentadoria: {
-      id: 'prev_aposentadoria',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'Aposentadoria Geral (Idade & Regras de Transição)',
-      emoji: '⚖️',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'José Roberto',
-      commGuidance: 'Comunicação B2C consultiva e segura: foco em não perder dinheiro na regra errada após a Reforma da Previdência (EC 103/2019), verificar CNIS e garantir o maior benefício possível.',
-      context: {
-        nicho: 'aposentadoria no INSS',
-        nicho_plural: 'segurados próximos da aposentadoria',
-        oferta: 'análise completa de aposentadoria (idade, pontos, idade progressiva e pedágios 50%/100%) e encaminhamento seguro no INSS',
-        dor_principal: 'dar entrada sozinho no Meu INSS e acabar tendo o pedido negado ou receber um valor muito menor do que teria direito pela regra certa',
-        objetivo: 'conquistar a aposentadoria na melhor regra de transição da Reforma da Previdência e com o maior valor possível',
-        prova_social: 'ajudamos centenas de trabalhadores a descobrirem tempo de contribuição esquecido no CNIS e conquistarem aposentadorias com valores mais altos e sem erros',
-        doc_pedir: 'RG/CPF, extrato do CNIS (Meu INSS), Carteiras de Trabalho (CTPS) e carnês pagos',
-        diagnostico_nome: 'análise completa do seu tempo e regras de aposentadoria',
-        prazo_urgencia: 'as regras de transição da Reforma mudam todo ano (pontos e idade mínima sobem) — deixar para depois pode atrasar ou reduzir o valor da sua aposentadoria',
-        modelo_honorarios: 'começamos sempre com uma análise clara do seu histórico no INSS para você saber exatamente quanto tempo tem e qual o melhor caminho antes de decidir',
-        pergunta_situacao_1: 'Qual a sua idade hoje e aproximadamente quantos anos de carteira assinada ou contribuição ao INSS você já soma?',
-        pergunta_situacao_2: 'Você chegou a trabalhar em algum período rural, insalubre/perigoso ou sem registro que não aparece direito no INSS?',
-        pergunta_dor: 'Você já chegou a fazer algum pedido ou simulação no Meu INSS que foi negado ou deu um valor abaixo do que você esperava?',
-        objecao_especifica: '4️⃣ "Eu mesmo posso pedir pelo aplicativo Meu INSS":\n"Pode sim, #primeiroNome, mas o simulador do Meu INSS erra muito: ele costuma ignorar períodos antigos, tempo especial/rural e vínculos com indicador pendente — o que faz muita gente ter o pedido negado ou aceitar um valor menor para o resto da vida. A análise técnica garante que nenhum mês ou real fique para trás."',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da equipe da {sua_empresa}! 👋
-
-Vi seu interesse em orientação sobre {nicho}. Depois da Reforma da Previdência existem várias regras de transição (idade, pontos, pedágio), e escolher o caminho certo faz toda a diferença no valor do benefício.
-
-Me conta rapidinho: qual a sua idade hoje e há mais ou menos quantos anos você contribui com o INSS?`
-      }
-    },
-
-    prev_aposentadoria_rural: {
-      id: 'prev_aposentadoria_rural',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'Aposentadoria Rural (Homem 60a / Mulher 55a)',
-      emoji: '🌾',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Não validada',
-      leadExample: 'Dona Francisca',
-      commGuidance: 'Comunicação B2C muito simples, acolhedora e respeitosa: foco na redução de 5 anos na idade (55 mulher / 60 homem), sem precisar ter pago carnê para quem trabalhou na roça em economia familiar.',
-      context: {
-        nicho: 'aposentadoria rural',
-        nicho_plural: 'trabalhadores rurais',
-        oferta: 'organização de provas rurais e encaminhamento completo da aposentadoria rural (55 anos mulher / 60 anos homem)',
-        dor_principal: 'ter trabalhado uma vida inteira na roça e ter o pedido negado pelo INSS por falta de organização dos documentos rurais',
-        objetivo: 'garantir a aposentadoria rural 5 anos mais cedo (mesmo sem contribuições diretas em economia familiar) com segurança',
-        prova_social: 'conseguimos aposentadorias rurais para trabalhadores e famílias do campo que tiveram o pedido travado ou negado pelo INSS',
-        doc_pedir: 'RG/CPF, documentos que provem a atividade na roça (notas de produtor, contrato de arrendamento, declaração de sindicato rural, ITR/CCIR, certidões antigas) e CNIS',
-        diagnostico_nome: 'avaliação gratuita dos seus documentos rurais',
-        prazo_urgencia: 'quem já atingiu 55 anos (mulher) ou 60 anos (homem) com 15 anos de lida rural já pode dar entrada — cada mês parado é um benefício que deixa de entrar',
-        modelo_honorarios: 'atendimento simples, próximo e explicado com total clareza — sem complicação para quem é do campo',
-        pergunta_situacao_1: 'Qual a sua idade hoje (ou do familiar) e há quantos anos trabalha ou trabalhou na roça/atividade rural?',
-        pergunta_situacao_2: 'O trabalho sempre foi em regime de economia familiar (roça própria/arrendada/meia) ou também teve períodos de carteira assinada na cidade?',
-        pergunta_dor: 'Vocês já tentaram pedir no INSS antes ou ainda têm dúvida de quais papéis servem para provar o tempo na roça?',
-        objecao_especifica: '4️⃣ "Eu não tenho quase nenhum papel da roça no meu nome":\n"Fica tranquilo(a), #primeiroNome! Muita gente não sabe, mas certidão de casamento, nascimento dos filhos, histórico escolar, documento de terra dos pais ou declaração do sindicato servem como início de prova material. Na análise a gente ajuda você a levantar tudo o que vale!"',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
-
-Vi que você procurou ajuda sobre {nicho} (55 anos para mulher e 60 anos para homem, com 15 anos de atividade no campo).
-
-Me conta rapidinho: esse pedido é para você ou para um familiar, e qual a idade hoje?`
-      }
-    },
-
-    prev_aposentadoria_esp_industria: {
-      id: 'prev_aposentadoria_esp_industria',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'Aposentadoria Especial — Indústria (Agentes Nocivos)',
-      emoji: '🏭',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Marcos Vinícius',
-      commGuidance: 'Comunicação B2C direta e técnica na medida certa: foco em quem trabalhou exposto a ruído, calor, químicos ou poeira na indústria — valorizar o direito ao tempo reduzido (25 anos) e conversão do tempo especial com PPP/LTCAT.',
-      context: {
-        nicho: 'aposentadoria especial na indústria',
-        nicho_plural: 'trabalhadores industriais',
-        oferta: 'revisão de PPP/LTCAT e encaminhamento de aposentadoria especial (ou conversão de tempo insalubre) para trabalhadores da indústria',
-        dor_principal: 'trabalhar décadas exposto a ruído intenso, calor ou produtos químicos e ver o INSS recusar o tempo especial por erros no PPP da empresa',
-        objetivo: 'reconhecer cada ano trabalhado em ambiente nocivo (25 anos ou conversão) para se aposentar mais cedo e com valor melhor',
-        prova_social: 'reconhecemos tempo especial de metalúrgicos, operadores industriais e técnicos mesmo quando o INSS havia negado por conta de EPI no PPP',
-        doc_pedir: 'RG/CPF, Carteiras de Trabalho, CNIS e os PPPs (Perfil Profissiográfico Previdenciário) ou LTCAT das empresas',
-        diagnostico_nome: 'auditoria técnica do seu tempo especial e PPPs',
-        prazo_urgencia: 'quanto mais o tempo passa, mais difícil fica conseguir PPP corrigido se a fábrica fechar ou mudar de razão social',
-        modelo_honorarios: 'análise inicial técnica para conferir se os seus PPPs e períodos realmente fecham o direito antes de qualquer decisão',
-        pergunta_situacao_1: 'Qual a sua idade hoje, em qual setor/função da indústria você trabalha(ou) e a quais agentes ficava exposto (ruído, calor, químicos, óleo/graxa)?',
-        pergunta_situacao_2: 'Ao todo, quantos anos você já trabalhou nesse tipo de ambiente e você já tem os PPPs emitidos pelas empresas?',
-        pergunta_dor: 'Você já chegou a pedir a aposentadoria especial no INSS e eles desconsideraram o tempo insalubre por causa de EPI ou falta de documento?',
-        objecao_especifica: '4️⃣ "A empresa disse que fornecia protetor auricular/EPI, então não dá direito":\n"O INSS usa muito essa desculpa, #primeiroNome, mas o STF já decidiu que no caso de ruído acima do limite legal, o EPI não retira o direito à aposentadoria especial! Por isso é essencial analisar o seu PPP tecnicamente."',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
-
-Vi seu contato sobre {nicho} para quem trabalhou exposto a ruído, calor ou produtos químicos.
-
-Me conta rapidinho: qual é (ou era) a sua função na indústria e há mais ou menos quantos anos você trabalha exposto a esses agentes?`
-      }
-    },
-
-    prev_aposentadoria_esp_caminhoneiros: {
-      id: 'prev_aposentadoria_esp_caminhoneiros',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'Aposentadoria Especial — Caminhoneiros',
-      emoji: '🚛',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Sérgio Rodrigues',
-      commGuidance: 'Comunicação B2C prática, respeitosa e direta (caminhoneiro muitas vezes está na estrada — prefira áudios curtos e ligação rápida): foco nos 25 anos de estrada, CLT ou autônomo, sem enrolação.',
-      context: {
-        nicho: 'aposentadoria especial para caminhoneiros',
-        nicho_plural: 'motoristas de caminhão',
-        oferta: 'reconhecimento dos 25 anos de estrada (CLT ou autônomo) para aposentadoria especial de caminhoneiro',
-        dor_principal: 'rodar décadas na estrada enfrentando vibração, ruído e carga pesada/perigosa e o INSS não reconhecer o tempo especial de caminhoneiro',
-        objetivo: 'comprovar o tempo especial na boleia (CLT ou autônomo) e garantir a aposentadoria mais cedo e com o valor justo',
-        prova_social: 'ajudamos motoristas de caminhão empregados e autônomos a comprovarem os 25 anos de atividade especial e destravarem a aposentadoria no INSS',
-        doc_pedir: 'RG/CPF, CNH (categorias C/D/E), CNIS, PPP/LTCAT (se CLT) ou notas fiscais/contratos de frete/recibos e carnês INSS (se autônomo)',
-        diagnostico_nome: 'análise rápida do seu tempo de estrada no INSS',
-        prazo_urgencia: 'reunir provas de tempo na estrada (PPPs de transportadoras antigas ou notas de frete) fica mais difícil com o tempo — além de cada mês adiado atrasar seu benefício',
-        modelo_honorarios: 'atendimento direto e transparente pensado para quem vive na estrada — tudo pode ser resolvido 100% pelo WhatsApp',
-        pergunta_situacao_1: 'Qual a sua idade hoje e há quantos anos você dirige caminhão (como registrado em transportadora ou como autônomo)?',
-        pergunta_situacao_2: 'Você transportava carga geral, carga perigosa/inflamável ou caminhão pesado/carreta, e mantinha as contribuições do INSS em dia?',
-        pergunta_dor: 'Você já chegou a pedir a aposentadoria no INSS e teve o tempo de caminhoneiro cortado ou negado?',
-        objecao_especifica: '4️⃣ "Eu sou caminhoneiro autônomo e não tenho PPP":\n"Muita gente acha que autônomo não consegue, #primeiroNome, mas é possível comprovar a atividade especial com contratos de frete, notas fiscais, recibos, CNH e laudo técnico (LTCAT) feito por engenheiro do trabalho. Nós orientamos esse passo a passo completo!"',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo certo na estrada? Aqui é {seu_nome}, da {sua_empresa}! 🚛
-
-Vi seu contato sobre {nicho} (25 anos na profissão). Sei que o seu tempo é corrido, então vou ser bem direto:
-
-Hoje qual é a sua idade e há quantos anos você trabalha como motorista de caminhão (CLT ou autônomo)?`
-      }
-    },
-
-    prev_auxilio_doenca: {
-      id: 'prev_auxilio_doenca',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'Auxílio-Doença (Incapacidade) & Auxílio-Acidente',
-      emoji: '🩺',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Cláudio Ferreira',
-      commGuidance: 'Comunicação B2C extremamente acolhedora e urgente: o lead está doente ou com sequela, sem trabalhar e sem renda (muitas vezes após perícia injusta do INSS). Foco em laudos/CID, destravar benefício e receber retroativos.',
-      context: {
-        nicho: 'auxílio-doença ou auxílio-acidente no INSS',
-        nicho_plural: 'segurados afastados por doença ou acidente',
-        oferta: 'recurso e ação judicial para conceder ou restabelecer auxílio-doença (incapacidade temporária), aposentadoria por invalidez ou auxílio-acidente',
-        dor_principal: 'estar sem condições de trabalhar por doença ou acidente e ver o INSS negar ou cortar o benefício na perícia, ficando sem renda para o sustento',
-        objetivo: 'garantir a concessão ou volta do benefício do INSS com perícia judicial justa e recebimento dos valores atrasados',
-        prova_social: 'revertemos dezenas de perícias injustas do INSS, garantindo auxílio-doença, auxílio-acidente e atrasados para trabalhadores afastados',
-        doc_pedir: 'RG/CPF, laudos e atestados médicos recentes com CID, exames, CNIS e carta de indeferimento/alta do INSS (se já passou por perícia)',
-        diagnostico_nome: 'análise urgente dos seus laudos e da situação no INSS',
-        prazo_urgencia: 'ficar meses sem recorrer ou sem manter a qualidade de segurado pode fazer você perder atrasados e até o direito ao benefício',
-        modelo_honorarios: 'sabemos que quem está afastado está com o orçamento apertado — por isso trabalhamos com transparência total e condições pensadas para essa fase',
-        pergunta_situacao_1: 'Qual problema de saúde ou acidente está te impedindo de trabalhar hoje e há quanto tempo você está afastado(a)?',
-        pergunta_situacao_2: 'Você já passou por perícia no INSS e o benefício foi negado/cortado, ou ainda vai fazer o primeiro pedido?',
-        pergunta_dor: 'Você tem laudo médico recente indicando o CID e a necessidade de afastamento (ou sequela permanente)?',
-        objecao_especifica: '4️⃣ "O perito do INSS olhou por 2 minutos e disse que estou apto":\n"Infelizmente isso acontece todos os dias no INSS, #primeiroNome! Na Justiça, você passa por um médico perito imparcial nomeado pelo juiz — que analisa seus exames e laudos com calma — e ainda podemos cobrar os valores desde a data em que o INSS cortou indevidamente."',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.
-
-Vi que você entrou em contato buscando ajuda com {nicho}. Sei o quanto é difícil estar enfrentando um problema de saúde e ainda ter que lidar com a burocracia do INSS.
-
-Me conta rapidinho: qual é o problema de saúde/acidente hoje e o INSS já chegou a negar ou cortar o seu benefício na perícia?`
-      }
-    },
-
-    prev_salario_maternidade: {
-      id: 'prev_salario_maternidade',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'Salário-Maternidade (Geral / Desempregada / MEI)',
-      emoji: '🤱',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Juliana Oliveira',
-      commGuidance: 'Comunicação B2C carinhosa, leve e rápida: mães recém-paridas ou gestantes têm pouco tempo e precisam de clareza (120 dias de benefício, inclusive para quem está desempregada no período de graça ou MEI).',
-      context: {
-        nicho: 'salário-maternidade pelo INSS',
-        nicho_plural: 'mães seguradas do INSS',
-        oferta: 'verificação de direito e pedido completo de salário-maternidade (120 dias de benefício por parto, adoção ou guarda)',
-        dor_principal: 'estar cuidando do bebê sem saber que tem direito ao salário-maternidade (mesmo desempregada ou MEI) ou ter o pedido negado pelo INSS',
-        objetivo: 'receber integralmente os 120 dias de salário-maternidade no INSS (ou valores retroativos se o bebê já nasceu há até 5 anos)',
-        prova_social: 'ajudamos dezenas de mães (desempregadas, MEIs e autônomas) a receberem o salário-maternidade no INSS de forma rápida e sem dor de cabeça',
-        doc_pedir: 'RG/CPF, certidão de nascimento do bebê (ou termo de adoção/guarda), Carteira de Trabalho e extrato CNIS',
-        diagnostico_nome: 'consulta gratuita de direito ao salário-maternidade',
-        prazo_urgencia: 'o salário-maternidade pode ser pedido até 5 anos após o parto, mas quanto antes verificarmos seu CNIS, mais rápido o valor cai na sua conta',
-        modelo_honorarios: 'sem custo para verificar o seu direito — explicamos tudo com total transparência pelo WhatsApp mesmo',
-        pergunta_situacao_1: 'Parabéns pelo bebê! Ele(a) já nasceu (ou está previsto para quando)? Se já nasceu, qual a data de nascimento?',
-        pergunta_situacao_2: 'Antes do parto você trabalhava de carteira assinada, pagava MEI/autônoma ou estava desempregada após ter trabalhado registrada?',
-        pergunta_dor: 'Você já chegou a dar entrada no Meu INSS e foi negado, ou ainda não fez o pedido?',
-        objecao_especifica: '4️⃣ "Eu saí do emprego antes de engravidar, será que tenho direito mesmo?":\n"Muitas mães acham que perderam o direito, #primeiroNome, mas quem trabalhou registrada mantém o chamado período de graça no INSS (de 12 a 36 meses!). Por isso vale muito a pena checarmos o seu extrato CNIS agora."',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 😊
-
-Vi que você procurou informações sobre o {nicho} (benefício de 120 dias pelo INSS).
-
-Me conta rapidinho: o seu bebê já nasceu ou você está gestante? E você trabalhava registrada, como MEI/autônoma ou estava desempregada recentemente?`
-      }
-    },
-
-    prev_salario_maternidade_pescadoras: {
-      id: 'prev_salario_maternidade_pescadoras',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'Salário-Maternidade — Pescadoras Artesanais',
-      emoji: '🎣',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Raimunda Nonata',
-      commGuidance: 'Comunicação B2C muito simples, acolhedora e regionalmente respeitosa: explicar sem juridiquês que a pescadora artesanal é segurada especial (120 dias de benefício sem carência de contribuições, bastando comprovar a pesca nos 12 meses anteriores).',
-      context: {
-        nicho: 'salário-maternidade para pescadora artesanal',
-        nicho_plural: 'pescadoras artesanais',
-        oferta: 'encaminhamento completo do salário-maternidade (120 dias) para pescadoras artesanais como seguradas especiais do INSS',
-        dor_principal: 'ter o salário-maternidade negado pelo INSS por burocracia no registro de pescadora ou não saber que tem direito mesmo sem pagar carnê',
-        objetivo: 'receber os 4 meses (120 dias) de salário-maternidade no INSS para cuidar do bebê com tranquilidade',
-        prova_social: 'garantimos o salário-maternidade para dezenas de pescadoras artesanais que tiveram dificuldade com a papelada ou negativa do INSS',
-        doc_pedir: 'RG/CPF, certidão de nascimento do bebê e comprovantes da pesca artesanal (RGP, declaração da colônia de pescadores ou autodeclaração)',
-        diagnostico_nome: 'análise gratuita dos seus documentos da pesca para o salário-maternidade',
-        prazo_urgencia: 'se o seu bebê nasceu nos últimos 5 anos e você não recebeu, ainda dá tempo de buscar esse valor no INSS',
-        modelo_honorarios: 'atendimento simples pelo WhatsApp, sem você precisar sair de casa, com tudo explicado antes de qualquer passo',
-        pergunta_situacao_1: 'Seu bebê já nasceu ou você está grávida agora? Se já nasceu, qual a idade dele(a)?',
-        pergunta_situacao_2: 'Você tem carteirinha/registro de pescadora (RGP) ou ligação com colônia de pescadores nos 12 meses antes do parto?',
-        pergunta_dor: 'Você já chegou a tentar pedir no INSS antes e foi negado, ou seria a primeira vez?',
-        objecao_especifica: '4️⃣ "Meu registro na colônia/RGP está atrasado ou incompleto":\n"Fica tranquila, #primeiroNome! Mesmo quando o RGP está em processo ou faltando algum papel, existem outras formas de comprovar a pesca artesanal junto ao INSS e na Justiça. Vamos olhar o que você tem hoje!"',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 😊
-
-Vi seu contato sobre o {nicho} (benefício de 120 dias para mães pescadoras).
-
-Me conta rapidinho: seu bebê já nasceu ou você está gestante? Você tem registro na colônia de pescadores ou RGP?`
-      }
-    },
-
-    prev_planejamento: {
-      id: 'prev_planejamento',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'Planejamento Previdenciário (Simulação & CNIS)',
-      emoji: '🗓️',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Dr. Ricardo Nogueira',
-      commGuidance: 'Comunicação B2C consultiva e de alto valor (público geralmente autônomo, empresário PF, servidor ou profissional liberal de renda média/alta): foco em matemática previdenciária, evitar jogar dinheiro fora pagando INSS errado e maximizar o benefício futuro.',
-      context: {
-        nicho: 'planejamento previdenciário completo',
-        nicho_plural: 'segurados planejando a aposentadoria',
-        oferta: 'estudo técnico e simulações de planejamento previdenciário (auditoria de CNIS, correção de lacunas e cálculo do melhor cenário de aposentadoria)',
-        dor_principal: 'pagar INSS sem estratégia (no valor ou código errado) e descobrir tarde demais que vai receber bem menos do que poderia ou ter que trabalhar anos a mais',
-        objetivo: 'descobrir a data exata, a melhor regra e o valor ideal de contribuição para conquistar a maior aposentadoria possível com segurança matemática',
-        prova_social: 'através do planejamento previdenciário, clientes aumentaram significativamente o valor vitalício da aposentadoria e economizaram milhares de reais em contribuições desnecessárias',
-        doc_pedir: 'RG/CPF, extrato CNIS completo (Meu INSS), Carteiras de Trabalho, carnês pagos e PPPs (se houver atividade especial)',
-        diagnostico_nome: 'reunião de avaliação para o seu planejamento previdenciário',
-        prazo_urgencia: 'cada mês contribuindo sem cálculo pode significar dinheiro jogado fora no INSS ou perder uma regra de transição mais vantajosa',
-        modelo_honorarios: 'investimento único e transparente em um estudo personalizado que se paga rapidamente com a economia de contribuições ou aumento do benefício vitalício',
-        pergunta_situacao_1: 'Qual a sua idade hoje e como você contribui atualmente para o INSS (CLT, autônomo/empresário, MEI ou servidor)?',
-        pergunta_situacao_2: 'Em quantos anos você imagina se aposentar e qual é sua principal dúvida hoje: valor do benefício, tempo faltante ou quanto deve contribuir?',
-        pergunta_dor: 'Você já chegou a puxar o seu CNIS no Meu INSS para ver se existem períodos faltando ou contribuições abaixo do mínimo?',
-        objecao_especifica: '4️⃣ "Ainda faltam alguns anos pra eu me aposentar, não é cedo demais?":\n"Pelo contrário, #primeiroNome! O melhor momento para planejar é exatamente de 2 a 10 anos antes, porque ainda dá tempo de corrigir falhas no CNIS, ajustar o valor das contribuições e aproveitar a regra de transição que rende mais dinheiro no futuro."',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}!
-
-Vi seu interesse em {nicho}. Hoje, com as regras da Reforma, quem contribui sem cálculo corre o risco de pagar a mais à toa ou se aposentar com valor reduzido.
-
-Pra eu te direcionar direitinho: qual a sua idade hoje e você contribui como CLT, autônomo/empresário ou servidor público?`
-      }
-    },
-
-    prev_revisao_vida_toda: {
-      id: 'prev_revisao_vida_toda',
-      group: '⚖️ Previdenciário — INSS & Benefícios (B2C)',
-      label: 'Revisão da Vida Toda & Revisões de Benefício',
-      emoji: '📈',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Não validada',
-      leadExample: 'Sr. Paulo Henrique',
-      commGuidance: 'Comunicação B2C transparente, técnica e ética: verificar se o aposentado recebeu há menos de 10 anos, teve salários altos antes de julho/1994 e SEMPRE destacar cálculo prévio e análise jurídica atualizada (inclusive outras revisões de fato/erro do INSS).',
-      context: {
-        nicho: 'revisão de benefício do INSS (Vida Toda / cálculo)',
-        nicho_plural: 'aposentados buscando revisão do benefício',
-        oferta: 'auditoria previdenciária e cálculo de revisão de aposentadoria para verificar se há erro no cálculo do INSS ou tese revisional aplicável',
-        dor_principal: 'ter contribuído com salários altos antes de julho de 1994 ou durante a vida toda e receber uma aposentadoria muito abaixo do esperado',
-        objetivo: 'verificar com cálculo matemático exato se existe direito a revisão de fato ou de direito para aumentar o valor mensal e recuperar diferenças',
-        prova_social: 'realizamos auditorias previdenciárias rigorosas que evitam ações sem chance e identificam erros reais de cálculo no benefício dos aposentados',
-        doc_pedir: 'RG/CPF, carta de concessão do benefício, CNIS completo e comprovantes de salários/carteiras anteriores a julho de 1994',
-        diagnostico_nome: 'cálculo prévio e análise de viabilidade revisional',
-        prazo_urgencia: 'existe o prazo legal de decadência de 10 anos a contar do primeiro pagamento do benefício — após 10 anos, o direito de revisar pode prescrever',
-        modelo_honorarios: 'nunca prometemos ganho antes do cálculo — primeiro fazemos a análise documental e matemática para só avançar se realmente for vantajoso pra você',
-        pergunta_situacao_1: 'Em qual ano você começou a receber a sua aposentadoria do INSS (para checarmos o prazo de 10 anos)?',
-        pergunta_situacao_2: 'Antes de julho de 1994 você teve salários mais altos do que depois, ou desconfia de algum período que o INSS deixou de fora na conta?',
-        pergunta_dor: 'Você ainda tem a carta de concessão ou acesso ao aplicativo Meu INSS para nossa equipe conferir o cálculo?',
-        objecao_especifica: '4️⃣ "Ouvi falar que a Revisão da Vida Toda mudou no STF":\n"Excelente pergunta, #primeiroNome — e faço questão de ser 100% transparente contigo! Houve sim decisões recentes no STF restringindo a Revisão da Vida Toda, mas justamente por isso nossa equipe não olha só uma tese: fazemos a auditoria completa da sua carta de concessão para checar também erros de cálculo, tempo especial ou contribuições ignoradas pelo INSS."',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.
-
-Vi seu contato sobre {nicho}. Antes de qualquer coisa, sempre trabalhamos com cálculo real e transparência total sobre o cenário jurídico atual.
-
-Me conta rapidinho: em que ano você começou a receber sua aposentadoria e você teve contribuições altas antes de julho de 1994?`
-      }
-    },
-
-    // =========================================================================
-    // 3. TRABALHISTA — RECLAMANTE (B2C — 6 TESES)
-    // =========================================================================
-    trab_vinculo_geral: {
+    defTese({
       id: 'trab_vinculo_geral',
-      group: '👷 Trabalhista — Reclamante (B2C)',
-      label: 'Reconhecimento de Vínculo (Geral — Sem Carteira / PJ)',
-      emoji: '👷',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'trabalhista',
+      label: 'Reconhecimento de Vínculo Empregatício',
       leadExample: 'Lucas Pereira',
-      commGuidance: 'Comunicação B2C acolhedora, sigilosa e focada nos 4 requisitos da CLT (subordinação, pessoalidade, salário e rotina fixa) + inversão de risco (êxito). Perguntas abertas conforme Manual 4juris.',
-      context: {
-        nicho: 'reconhecimento de vínculo empregatício (sem carteira assinada)',
-        nicho_plural: 'trabalhadores sem registro em carteira',
-        oferta: 'cálculo trabalhista e ação de reconhecimento de vínculo CLT para receber FGTS, 13º, férias, aviso prévio e direitos retroativos',
-        dor_principal: 'trabalhar cumprindo horário e ordens como funcionário fixo, mas sem carteira assinada, perdendo FGTS, férias, 13º, INSS e seguro-desemprego',
-        objetivo: 'reconhecer o vínculo na Justiça do Trabalho e receber integralmente todas as verbas que a empresa deixou de pagar',
-        prova_social: 'recuperamos FGTS, 13º, férias, seguro-desemprego e indenizações para centenas de trabalhadores que atuaram sem registro ou como falso PJ',
-        doc_pedir: 'prints de conversas/ordens no WhatsApp, comprovantes de pagamento/Pix, escalas de horário, fotos no local e nomes de colegas/testemunhas',
-        diagnostico_nome: 'avaliação trabalhista gratuita e sigilosa do seu caso',
-        prazo_urgencia: 'na Justiça do Trabalho existe prazo de até 2 anos após a saída da empresa — e cada mês que passa pode fazer você perder um mês de direitos dos últimos 5 anos',
-        modelo_honorarios: 'você não precisa pagar nada para dar entrada: analisamos seu caso e atuamos no modelo de êxito (só pagamos os honorários sobre o que você receber)',
-        pergunta_situacao_1: 'Você ainda está trabalhando nessa empresa hoje ou já saiu? Se saiu, há mais ou menos quanto tempo foi?',
-        pergunta_situacao_2: 'Há quanto tempo você trabalha (ou trabalhou) sem carteira assinada e qual era a sua função e salário aproximado?',
-        pergunta_dor: 'Durante esse período você cumpria horários/ordens fixas e ficou sem receber férias, 13º salário e FGTS?',
-        objecao_especifica: '4️⃣ "Mas eu não tenho contrato assinado, era tudo combinado de boca":\n"Na Justiça do Trabalho o que vale é a realidade do dia a dia, #primeiroNome! Prints de WhatsApp recebendo ordens/escala, comprovantes de Pix do pagamento, fotos no local e testemunhas já provam o vínculo perfeitamente."',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
+      keywords: 'trabalhista vinculo empregaticio sem carteira assinada pj registro clt',
+      nicho: 'reconhecimento de vínculo empregatício',
+      nicho_plural: 'trabalhadores sem carteira assinada',
+      oferta: 'ação de reconhecimento de vínculo para receber FGTS, férias, décimo terceiro e aviso prévio',
+      dor_principal: 'trabalhar cumprindo horário e ordens sem carteira assinada e ficar sem seus direitos',
+      objetivo: 'reconhecer o vínculo na Justiça do Trabalho e receber todas as verbas atrasadas',
+      prova_social: 'ajudamos trabalhadores sem registro a recuperarem FGTS, férias e décimo terceiro',
+      doc_pedir: 'prints de conversas no WhatsApp, comprovantes de pagamento e escalas',
+      prazo_urgencia: 'quem já saiu da empresa tem até 2 anos para cobrar, e cada mês que passa reduz o retroativo',
+      condicao_clara: 'analisamos seu caso sem custo e trabalhamos no êxito, recebendo só no final se você ganhar',
+      p1: 'Você ainda está trabalhando nessa empresa ou já saiu?',
+      p2: 'Há quanto tempo você trabalhou sem carteira assinada e qual era a sua função?',
+      p3: 'Você cumpria horário fixo e recebia ordens diretas do chefe?',
+      obj_especifica: 'Mesmo sem contrato no papel, prints de WhatsApp, Pix de pagamento e testemunhas já provam o vínculo na Justiça.'
+    }),
 
-Recebi seu contato sobre {nicho}. Tudo o que conversarmos aqui é 100% sigiloso.
-
-Pra eu entender o seu cenário nessa #periodo-dia: você ainda está trabalhando na empresa ou já saiu? E qual era a sua função lá?`,
-        'sc-qualificacao': `Entendi perfeitamente, #primeiroNome! Quando há horário, ordens e pagamento fixo, a lei garante todos os direitos da CLT (FGTS, férias, 13º e seguro-desemprego).
-
-Pra nossa equipe estimar o que ficou para trás, me responde só 2 detalhes:
-1) Há quanto tempo você ficou (ou está) sem registro e qual era a sua média de salário?
-2) Você consegue reunir provas simples como {doc_pedir}?`
-      }
-    },
-
-    trab_vinculo_garcons: {
+    defTese({
       id: 'trab_vinculo_garcons',
-      group: '👷 Trabalhista — Reclamante (B2C)',
-      label: 'Reconhecimento de Vínculo — Garçons & Restaurantes',
-      emoji: '🍽️',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'trabalhista',
+      label: 'Reconhecimento de Vínculo para Garçons',
       leadExample: 'Diego Nascimento',
-      commGuidance: 'Comunicação B2C informal na medida certa, empática e direta para trabalhadores de bares/restaurantes/eventos: foco em "freela fixo" sem CLT, viradas de madrugada, falta de FGTS/férias/13º e adicional noturno.',
-      context: {
-        nicho: 'reconhecimento de vínculo para garçom',
-        nicho_plural: 'garçons e trabalhadores de bares/restaurantes',
-        oferta: 'ação trabalhista para reconhecer vínculo de garçom/atendente sem carteira assinada e cobrar FGTS, 13º, férias, horas extras e adicional noturno',
-        dor_principal: 'trabalhar toda semana em bar ou restaurante como "freelancer fixo", virando noite e feriados sem carteira assinada, sem FGTS, sem férias e sem 13º',
-        objetivo: 'receber todas as verbas trabalhistas atrasadas, registro do período na carteira e seus direitos completos na Justiça',
-        prova_social: 'ajudamos dezenas de garçons e atendentes de bares e restaurantes a receberem FGTS, férias, 13º e horas extras que os estabelecimentos negavam pagar',
-        doc_pedir: 'prints de escalas/grupos de WhatsApp do restaurante, comprovantes de Pix das diárias/semanas, fotos de uniforme e colegas que trabalharam juntos',
-        diagnostico_nome: 'cálculo trabalhista gratuito do seu período como garçom',
-        prazo_urgencia: 'quem já saiu tem até 2 anos para cobrar, e a cada mês que passa a prescrição de 5 anos apaga direitos lá de trás',
-        modelo_honorarios: 'atendimento sigiloso e no êxito — você não desembolsa nada na entrada para cobrar o que suou para ganhar',
-        pergunta_situacao_1: 'Você ainda está trabalhando nesse bar/restaurante ou já saiu? Quantos dias por semana você costumava fazer lá?',
-        pergunta_situacao_2: 'Há quanto tempo você trabalha (ou trabalhou) lá sem registro e quanto tirava em média por diária/semana (incluindo gorjetas/10%)?',
-        pergunta_dor: 'Você cumpria escala fixa definida pelo gerente e ficava sem receber férias, 13º, FGTS e adicional noturno?',
-        objecao_especifica: '4️⃣ "O dono dizia que eu era freelancer / diarista":\n"Esse é o argumento mais usado por bares e restaurantes, #primeiroNome! Mas se você ia toda semana (3 ou mais dias fixos), recebia ordens do gerente e não podia mandar outra pessoa no seu lugar, a Justiça reconhece vínculo de emprego e manda pagar tudo!"',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
+      keywords: 'trabalhista vinculo garcom garcons bar restaurante freelancer diarista',
+      nicho: 'reconhecimento de vínculo para garçom',
+      nicho_plural: 'garçons sem registro',
+      oferta: 'ação trabalhista para garçons que trabalham fixo sem carteira assinada receberem seus direitos',
+      dor_principal: 'trabalhar toda semana em bar ou restaurante como freelancer fixo sem FGTS, férias nem décimo terceiro',
+      objetivo: 'registrar o período trabalhado e receber todas as verbas e adicionais atrasados',
+      prova_social: 'recuperamos FGTS, férias e décimo terceiro para garçons que trabalhavam sem registro',
+      doc_pedir: 'prints de escalas no WhatsApp, comprovantes de Pix das diárias e fotos no trabalho',
+      prazo_urgencia: 'o prazo após sair do restaurante é de 2 anos e cada mês parado faz perder valores antigos',
+      condicao_clara: 'você não paga nada na entrada, pois atuamos no modelo de êxito',
+      p1: 'Você ainda trabalha nesse bar ou restaurante ou já saiu?',
+      p2: 'Quantos dias por semana você fazia lá e há quanto tempo?',
+      p3: 'O gerente definia sua escala fixa e você precisava avisar caso não pudesse ir?',
+      obj_especifica: 'Chamar de freelancer não tira o direito. Se você ia toda semana com escala e ordens fixas, a Justiça reconhece o vínculo.'
+    }),
 
-Vi que você procurou orientação sobre {nicho}. Conversa 100% sigilosa por aqui!
-
-Me conta rapidinho: você ainda está trabalhando no bar/restaurante ou já saiu? E quantos dias por semana você costumava trabalhar lá sem carteira assinada?`
-      }
-    },
-
-    trab_vinculo_motoboys: {
+    defTese({
       id: 'trab_vinculo_motoboys',
-      group: '👷 Trabalhista — Reclamante (B2C)',
-      label: 'Reconhecimento de Vínculo — Motoboys & Entregadores',
-      emoji: '🏍️',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'trabalhista',
+      label: 'Reconhecimento de Vínculo para Motoboys',
       leadExample: 'Bruno Henrique',
-      commGuidance: 'Comunicação B2C ágil, direta e respeitosa (motoboy lê rápido entre corridas — mensagens curtas e áudios objetivos): foco em entregador fixo de loja/restaurante/farmácia sem CLT, periculosidade de 30% da moto, FGTS e amparo em caso de acidente.',
-      context: {
-        nicho: 'reconhecimento de vínculo para motoboy',
-        nicho_plural: 'motoboys e entregadores fixos',
-        oferta: 'ação trabalhista para motoboys sem registro em loja/restaurante/distribuidora (vínculo CLT + FGTS + 13º + férias + periculosidade 30%)',
-        dor_principal: 'colocar a vida em risco todo dia no trânsito trabalhando fixo para um estabelecimento, sem carteira assinada, sem adicional de periculosidade (30%) e sem amparo',
-        objetivo: 'reconhecer o vínculo CLT e receber FGTS, férias, 13º, adicional de periculosidade e todas as verbas atrasadas',
-        prova_social: 'recuperamos valores altos de vínculo, FGTS e adicional de periculosidade (30%) para motoboys que trabalhavam fixos sem registro',
-        doc_pedir: 'prints de escalas/pedidos no WhatsApp, comprovantes de Pix das diárias/entregas, fotos da bag/uniforme e testemunhas',
-        diagnostico_nome: 'avaliação rápida e gratuita dos seus direitos como motoboy',
-        prazo_urgencia: 'se você já saiu, o prazo é de 2 anos — e cada mês que passa faz sumir um mês do seu retroativo de 5 anos (incluindo periculosidade de 30%)',
-        modelo_honorarios: 'você não paga nada para entrar — trabalhamos no êxito junto com você',
-        pergunta_situacao_1: 'Você fazia entregas fixas para algum restaurante, farmácia, distribuidora ou transportadora específica (fora só aplicativo)? Ainda está lá ou já saiu?',
-        pergunta_situacao_2: 'Há quanto tempo você trabalha(ou) lá, quantos dias por semana e qual era o valor médio da sua diária/ganho mensal?',
-        pergunta_dor: 'Além de trabalhar sem carteira assinada, você também não recebia o adicional de periculosidade de 30% por trabalhar de moto?',
-        objecao_especifica: '4️⃣ "Eu usava minha própria moto e recebia por entrega/diária":\n"Usar a própria moto não tira o seu direito, #primeiroNome — na verdade pode até gerar direito a reembolso de despesas/desgaste! O que define o vínculo é trabalhar de forma fixa, cumprindo horário e ordens da loja."',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo certo? Aqui é {seu_nome}, da {sua_empresa}! 🏍️
+      keywords: 'trabalhista vinculo motoboy entregador moto delivery restaurante farmacia',
+      nicho: 'reconhecimento de vínculo para motoboy',
+      nicho_plural: 'motoboys sem registro',
+      oferta: 'ação trabalhista para motoboys fixos sem carteira receberem vínculo, FGTS e verbas atrasadas',
+      dor_principal: 'trabalhar fixo para um estabelecimento de moto sem registro, sem FGTS e sem amparo',
+      objetivo: 'reconhecer o vínculo de emprego e receber todos os direitos trabalhistas devidos',
+      prova_social: 'conquistamos reconhecimento de vínculo e verbas atrasadas para motoboys fixos de entregas',
+      doc_pedir: 'prints de escalas, comprovantes de pagamento das diárias e conversas com a loja',
+      prazo_urgencia: 'depois que sai da empresa o prazo é de 2 anos e cada mês que passa reduz o retroativo',
+      condicao_clara: 'não cobramos entrada para analisar nem para dar andamento no seu caso',
+      p1: 'Você fazia entregas fixas para qual tipo de estabelecimento e ainda está lá?',
+      p2: 'Há quanto tempo trabalhou lá e quantos dias por semana cumpria escala?',
+      p3: 'Você recebia valor fixo por diária ou semana direto da empresa?',
+      obj_especifica: 'Usar a própria moto não impede o vínculo. O que vale é trabalhar de forma fixa cumprindo horário e ordens da loja.'
+    }),
 
-Vi seu contato sobre {nicho}. Conversa 100% sigilosa e direta:
+    defTese({
+      id: 'trab_horas_extras',
+      areaId: 'trabalhista',
+      label: 'Horas Extras e Banco de Horas Não Pagos',
+      leadExample: 'Rafael Oliveira',
+      keywords: 'trabalhista horas extras banco de horas intervalo almoco ponto britanico',
+      nicho: 'cobrança de horas extras não pagas',
+      nicho_plural: 'trabalhadores com horas extras em aberto',
+      oferta: 'cálculo e cobrança judicial de horas extras, intervalo suprimido e reflexos no FGTS e férias',
+      dor_principal: 'trabalhar além do horário todo dia ou sem intervalo completo e não receber o valor correto no holerite',
+      objetivo: 'receber todas as horas extras dos últimos 5 anos com os reflexos em férias, décimo terceiro e FGTS',
+      prova_social: 'recuperamos valores expressivos de horas extras e intervalos não pagos para trabalhadores',
+      doc_pedir: 'holerites, espelhos de ponto, prints de mensagens fora do horário e carteira de trabalho',
+      prazo_urgencia: 'a cada mês que passa, um mês de horas extras lá de trás prescreve e não pode mais ser cobrado',
+      condicao_clara: 'fazemos o levantamento inicial sem custo e trabalhamos no êxito',
+      p1: 'Qual era seu horário real de entrada, almoço e saída na empresa?',
+      p2: 'Você ainda está trabalhando lá ou já saiu? Há quanto tempo fazia essas horas extras?',
+      p3: 'A empresa batia ponto certinho ou pedia para continuar trabalhando fora do ponto?',
+      obj_especifica: 'Mesmo quando a empresa não libera a folha de ponto, mensagens fora do horário e testemunhas comprovam a jornada real.'
+    }),
 
-Você trabalhava (ou trabalha) fixo para algum restaurante, farmácia ou empresa sem carteira assinada? Há quanto tempo?`
-      }
-    },
+    defTese({
+      id: 'trab_rescisao_indireta',
+      areaId: 'trabalhista',
+      label: 'Rescisão Indireta (Falta Grave da Empresa)',
+      leadExample: 'Camila Santos',
+      keywords: 'trabalhista rescisao indireta justa causa empregador fgts atrasado salario atrasado',
+      nicho: 'rescisão indireta do contrato de trabalho',
+      nicho_plural: 'trabalhadores buscando rescisão indireta',
+      oferta: 'pedido de rescisão indireta para sair da empresa recebendo todos os direitos de demissão sem justa causa',
+      dor_principal: 'querer sair de um emprego onde a empresa atrasa salário ou não deposita FGTS, mas ter medo de pedir demissão e perder tudo',
+      objetivo: 'encerrar o contrato pela Justiça recebendo FGTS com multa de 40%, aviso prévio e seguro-desemprego',
+      prova_social: 'garantimos rescisões indiretas para trabalhadores saírem sem perder FGTS nem seguro-desemprego',
+      doc_pedir: 'extrato do FGTS, holerites, carteira de trabalho e provas das falhas da empresa',
+      prazo_urgencia: 'nunca peça demissão antes de analisar a rescisão indireta, porque o pedido de demissão faz perder a multa de 40% e o seguro',
+      condicao_clara: 'avaliamos suas provas antes de qualquer passo e trabalhamos com total sigilo',
+      p1: 'O que a empresa está deixando de cumprir hoje com você, como FGTS, salário atrasado ou outra irregularidade?',
+      p2: 'Há quanto tempo você trabalha lá e ainda está ativo na empresa?',
+      p3: 'Você já chegou a puxar o extrato do seu FGTS pelo aplicativo da Caixa?',
+      obj_especifica: 'Você não precisa pedir demissão e abrir mão do que é seu. Quando a empresa descumpre a lei, a Justiça garante sua saída com todos os direitos.'
+    }),
 
-    trab_insalubridade_periculosidade: {
-      id: 'trab_insalubridade_periculosidade',
-      group: '👷 Trabalhista — Reclamante (B2C)',
-      label: 'Adicional de Insalubridade & Periculosidade',
-      emoji: '☢️',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Fabiano Costa',
-      commGuidance: 'Comunicação B2C de alta conversão (baseada na Tese Oficial Insalubridade & Periculosidade): apertar a ferida do desgaste físico/risco de vida, retroativo de 5 anos, prescrição mensal, risco zero (êxito puro) e quebra de objeção do EPI/medo de ficar queimado.',
-      context: {
-        nicho: 'adicional de insalubridade ou periculosidade',
-        nicho_plural: 'trabalhadores expostos a risco à saúde ou vida',
-        oferta: 'ação trabalhista para cobrar o adicional de insalubridade (10%, 20% ou 40% — NR-15) ou periculosidade (30%) dos últimos 5 anos com reflexos',
-        dor_principal: 'colocar a saúde ou a própria vida em risco todo dia no trabalho enquanto a empresa economiza deixando de pagar o adicional devido por lei',
-        objetivo: 'resgatar todo o retroativo acumulado dos últimos 5 anos (com reflexos em férias, 13º e FGTS) no modelo de risco zero (êxito puro)',
-        prova_social: 'conquistamos condenações com pagamento de retroativos de 5 anos de insalubridade e periculosidade, com juros e correção, para trabalhadores de diversas funções',
-        doc_pedir: 'Carteira de Trabalho (digital ou física), holerites e fotos/informações do ambiente e função exercida',
-        diagnostico_nome: 'cálculo gratuito do retroativo da sua insalubridade/periculosidade',
-        prazo_urgencia: 'na Justiça do Trabalho, cada mês que você demora para cobrar a empresa, você perde um mês de direitos do passado que prescrevem (somem)',
-        modelo_honorarios: 'trabalhamos no contrato de êxito puro: você não paga absolutamente nada agora — só recebe a nossa porcentagem combinada depois que você ganhar e o dinheiro cair na sua conta',
-        pergunta_situacao_1: 'Qual é (ou era) a sua profissão/função na empresa e a quais riscos você ficava exposto (ruído, calor, produtos químicos, lixo/hospitalar, eletricidade, inflamáveis ou moto)?',
-        pergunta_situacao_2: 'Você ainda está trabalhando nessa empresa ou já saiu? E quanto tempo trabalhou exposto a essas condições sem receber o adicional no holerite?',
-        pergunta_dor: 'Durante o tempo em que trabalhou lá, você sentia desgaste físico, cansaço extremo, dor ou medo constante de acidente enquanto a empresa não pagava o adicional?',
-        objecao_especifica: '4️⃣ "Mas a empresa dava EPI (bota, luva, máscara, protetor)...":\n"Que bom que eles davam, #primeiroNome — isso prova que eles sabiam perfeitamente que o ambiente era arriscado! Mas a lei exige muito mais que entregar EPI: eles trocavam no prazo certo e tinham laudo provando que o risco sumiu 100%? Na maioria das vezes o EPI não elimina o risco e a empresa continua devendo o adicional. Quem decide isso é o perito do juiz!"\n\n5️⃣ "Tenho medo de ficar queimado no mercado":\n"Hoje os processos são digitais e empresas de fora não ficam caçando isso. O que queima um profissional é ser desonesto, nunca exigir o salário que a lei manda pagar. Você prefere abrir mão de milhares de reais que são seus por medo de um patrão que te pagou errado?"',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome! Tudo bem? Sou {seu_nome}, da {sua_empresa}.
+    defTese({
+      id: 'trab_verbas_rescisorias',
+      areaId: 'trabalhista',
+      label: 'Verbas Rescisórias e FGTS Não Depositado',
+      leadExample: 'Marcelo Gomes',
+      keywords: 'trabalhista verbas rescisorias acerto demissao fgts multa 40 atraso pagamento',
+      nicho: 'cobrança de verbas rescisórias e FGTS',
+      nicho_plural: 'trabalhadores sem receber acerto rescisório',
+      oferta: 'ação rápida para cobrar acerto rescisório, FGTS atrasado e multas por atraso no pagamento',
+      dor_principal: 'ser demitido e a empresa atrasar o acerto, parcelar sem acordo ou deixar meses de FGTS sem depositar',
+      objetivo: 'receber integralmente o acerto rescisório, o FGTS com multa de 40% e a multa por atraso',
+      prova_social: 'cobramos acertos rescisórios e depósitos de FGTS em atraso com todas as multas previstas em lei',
+      doc_pedir: 'termo de rescisão, carteira de trabalho, extrato do FGTS e últimos holerites',
+      prazo_urgencia: 'a empresa tem apenas 10 dias após o fim do contrato para pagar o acerto, e o prazo judicial é de 2 anos',
+      condicao_clara: 'conferimos o seu cálculo rescisório sem custo e atuamos no êxito',
+      p1: 'Em qual data você saiu da empresa e qual foi o motivo da demissão?',
+      p2: 'A empresa deixou de pagar o acerto inteiro, pagou valor menor ou não depositou seu FGTS?',
+      p3: 'Você chegou a assinar o termo de rescisão ou ainda não recebeu nada?',
+      obj_especifica: 'Mesmo tendo assinado o papel da rescisão, se o valor não caiu na conta ou o FGTS estava faltando, você pode cobrar a diferença e a multa.'
+    }),
 
-Vi que você entrou em contato para avaliar seus direitos sobre Insalubridade ou Periculosidade (risco à saúde ou de vida). Para eu te direcionar corretamente:
-
-Qual era (ou é) a sua profissão/função na empresa e a qual tipo de risco você ficava exposto(a)?`,
-        'sc-fu-d1': `#saudação #primeiroNome! Passando para te lembrar que quem trabalhou exposto a riscos tem direito a um adicional em dinheiro (insalubridade ou periculosidade) que acumula pelos últimos 5 anos de serviço.
-
-É um valor alto que muitas empresas costumam "esconder" para economizar. Vamos dar uma olhada nos seus papéis hoje na {sua_empresa} para calcular o quanto ficou para trás?`,
-        'sc-fu-d2': `#saudação #primeiroNome! Veja só: a Justiça tem dado ganho de causa para trabalhadores que colocaram a saúde ou a vida em risco sem receber o adicional correto — obrigando a empresa a pagar tudo o que devia dos últimos 5 anos com juros e correção.
-
-A lei protege quem coloca a integridade em jogo. O seu caso pode ter direito ao mesmo resgate financeiro. Consegue falar 5 minutinhos por ligação nessa #periodo-dia?`,
-        'sc-fu-d3': `#primeiroNome, uma pergunta bem séria: durante o tempo em que você trabalhou lá, você sentia desgaste físico, cansaço, dor de cabeça, falta de ar ou medo constante de sofrer um acidente?
-
-Esses adicionais existem justamente para compensar esse desgaste que você levava para casa. Deixar isso para lá é dar dinheiro de presente para o patrão. Podemos conversar agora?`,
-        'sc-fu-d5': `#saudação #primeiroNome! Quero deixar duas coisas bem claras pra você:
-1️⃣ Aqui na {sua_empresa} você não paga absolutamente nada para analisar e entrar com a ação — trabalhamos no êxito puro (risco zero: se você não receber, nós também não recebemos).
-2️⃣ Na Justiça do Trabalho, cada mês que você espera, você perde um mês de direitos do passado que prescrevem (somem).
-
-Minha equipe tem uma vaga na pauta de análises de hoje. Vamos fechar os detalhes para não deixar seu dinheiro sumir?`,
-        'sc-fu-d7': `#primeiroNome, como não tive seu retorno, entendo que por enquanto você preferiu não resgatar esse valor da sua insalubridade/periculosidade.
-
-Estou encerrando seu atendimento ativo aqui na {sua_empresa} para priorizar quem quer correr atrás dos seus direitos. Se mudar de ideia e decidir buscar o que é seu por suor, meu contato continua salvo aqui. Sucesso!`
-      }
-    },
-
-    trab_acidente_trabalho: {
+    defTese({
       id: 'trab_acidente_trabalho',
-      group: '👷 Trabalhista — Reclamante (B2C)',
-      label: 'Acidente de Trabalho (Indenização, CAT & Estabilidade)',
-      emoji: '🩹',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'trabalhista',
+      label: 'Acidente de Trabalho',
       leadExample: 'Anderson Silva',
-      commGuidance: 'Comunicação B2C humana, protetiva e firme: o trabalhador se machucou a serviço da empresa (ou no trajeto) e teme demissão ou ficar sem renda. Foco em CAT, estabilidade de 12 meses, benefícios do INSS e indenização (moral, material, estética).',
-      context: {
-        nicho: 'acidente de trabalho',
-        nicho_plural: 'vítimas de acidente de trabalho',
-        oferta: 'defesa completa em acidente de trabalho (emissão de CAT, estabilidade de 12 meses, auxílio acidentário/auxílio-acidente e indenizações por danos morais, materiais e estéticos)',
-        dor_principal: 'sofrer uma lesão trabalhando para a empresa, ficar com sequela ou gastos médicos e a empresa omitir a CAT ou tentar demitir sem indenizar',
-        objetivo: 'garantir todos os direitos previdenciários e trabalhistas: estabilidade, benefícios do INSS e indenização justa pelos danos sofridos',
-        prova_social: 'garantimos indenizações por danos morais/materiais, pensão por redução de capacidade e benefícios acidentários para trabalhadores que sofreram acidentes no serviço',
-        doc_pedir: 'atestados e laudos médicos, exames, prontuários hospitalares, CAT (se a empresa emitiu), B.O. (se houve) e CTPS',
-        diagnostico_nome: 'análise gratuita e sigilosa do seu acidente de trabalho',
-        prazo_urgencia: 'registrar provas médicas e a CAT logo após o acidente (e respeitar o prazo trabalhista de 2 anos após demissão) é decisivo para comprovar o nexo causal',
-        modelo_honorarios: 'atendimento sigiloso e no êxito — você não precisa tirar dinheiro do bolso agora em um momento tão delicado',
-        pergunta_situacao_1: 'Sinto muito pelo que aconteceu. Como foi o acidente no trabalho, quando ocorreu e qual lesão você sofreu?',
-        pergunta_situacao_2: 'A empresa chegou a emitir a CAT (Comunicação de Acidente de Trabalho) e você precisou se afastar pelo INSS?',
-        pergunta_dor: 'Você ficou com alguma sequela/limitação física, teve gastos com remédios ou foi demitido(a) após voltar do afastamento?',
-        objecao_especifica: '4️⃣ "A empresa se recusou a abrir a CAT / disse que a culpa foi minha":\n"A empresa quase sempre tenta se esquivar, #primeiroNome! Mas a CAT pode ser aberta até mesmo pelo sindicato, médico ou pelo próprio trabalhador, e a falta de treinamento/segurança pesa contra a empresa na Justiça. Não aceite essa pressão sem orientação."',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.
+      keywords: 'trabalhista acidente de trabalho cat estabilidade indenizacao sequela lesao',
+      nicho: 'acidente de trabalho',
+      nicho_plural: 'vítimas de acidente de trabalho',
+      oferta: 'ação por acidente de trabalho para garantir CAT, estabilidade, benefícios e indenização',
+      dor_principal: 'se machucar trabalhando para a empresa e ficar sem suporte, sem CAT ou com medo de demissão',
+      objetivo: 'garantir estabilidade, cobertura médica e indenização justa pelos danos sofridos',
+      prova_social: 'garantimos indenizações e estabilidade para trabalhadores que sofreram acidentes em serviço',
+      doc_pedir: 'atestados, exames, prontuário médico, CAT se houver e carteira de trabalho',
+      prazo_urgencia: 'reunir os documentos médicos logo após o acidente fortalece muito a comprovação do direito',
+      condicao_clara: 'atendimento sigiloso e no êxito, sem cobrança de entrada',
+      p1: 'Quando aconteceu o acidente no trabalho e qual lesão você sofreu?',
+      p2: 'A empresa chegou a emitir a CAT e você precisou se afastar pelo INSS?',
+      p3: 'Você ficou com alguma limitação ou teve gastos com remédios e tratamento?',
+      obj_especifica: 'Mesmo se a empresa se recusou a abrir a CAT, conseguimos comprovar o acidente com prontuários, exames e testemunhas.'
+    }),
 
-Recebi seu contato sobre {nicho}. Primeiro, espero que você esteja se recuperando bem — tudo o que conversarmos aqui é 100% sigiloso.
-
-Me conta rapidinho: quando aconteceu o acidente, o que houve e se a empresa chegou a emitir a CAT?`
-      }
-    },
-
-    trab_doenca_ocupacional: {
+    defTese({
       id: 'trab_doenca_ocupacional',
-      group: '👷 Trabalhista — Reclamante (B2C)',
-      label: 'Doença Ocupacional (Coluna, LER/DORT, Burnout)',
-      emoji: '🏥',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'trabalhista',
+      label: 'Doença Ocupacional (LER, Coluna, Burnout)',
       leadExample: 'Sandra Regina',
-      commGuidance: 'Comunicação B2C empática e esclarecedora: o trabalhador adoeceu por esforço repetitivo, peso, ruído ou pressão psicológica (Burnout) e muitas vezes nem sabe que tem os mesmos direitos de um acidente de trabalho.',
-      context: {
-        nicho: 'doença ocupacional (adquirida ou agravada no trabalho)',
-        nicho_plural: 'trabalhadores com doença ocupacional',
-        oferta: 'ação de reconhecimento de doença ocupacional (nexo causal/concausal), CAT, estabilidade, benefício acidentário e indenização/pensão',
-        dor_principal: 'desenvolver hérnia de disco, tendinite/LER/DORT, perda auditiva ou Burnout por causa das condições de trabalho e ser descartado(a) pela empresa sem amparo',
-        objetivo: 'comprovar na perícia judicial a ligação da doença com o trabalho e garantir indenização, pensão por redução de capacidade e direitos no INSS',
-        prova_social: 'reconhecemos doenças ocupacionais (coluna, ombro, LER/DORT e saúde mental) garantindo indenizações expressivas e estabilidade para trabalhadores',
-        doc_pedir: 'laudos médicos com CID, exames (ressonância, ultrassom, audiometria), receitas, histórico de atestados, CAT (se houver) e CTPS',
-        diagnostico_nome: 'análise gratuita e sigilosa do seu caso de doença ocupacional',
-        prazo_urgencia: 'reunir os exames atuais e agir dentro do prazo trabalhista (até 2 anos da saída) é fundamental para a perícia médica comprovar o nexo com o trabalho',
-        modelo_honorarios: 'atuação transparente no modelo de êxito — sem cobrança de entrada para você buscar sua reparação',
-        pergunta_situacao_1: 'Qual doença ou lesão você desenvolveu (coluna, ombro/LER, audição, psicológica/Burnout) e qual era a sua atividade diária na empresa?',
-        pergunta_situacao_2: 'Você ainda está trabalhando, está afastado(a) pelo INSS ou já foi demitido(a) da empresa?',
-        pergunta_dor: 'Você já tem exames e laudos médicos apontando essa condição, e a empresa já te ofereceu algum suporte ou abriu CAT?',
-        objecao_especifica: '4️⃣ "O médico disse que minha doença também pode ter fator genético/idade":\n"Mesmo quando o trabalho não foi a única causa, se o esforço repetitivo, peso ou estresse agravaram o problema (o que chamamos de concausa), a empresa continua responsável na Justiça do Trabalho! Por isso a análise dos seus exames é tão importante."',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.
+      keywords: 'trabalhista doenca ocupacional ler dort coluna hernia burnout depressao trabalho',
+      nicho: 'doença ocupacional',
+      nicho_plural: 'trabalhadores com doença ocupacional',
+      oferta: 'reconhecimento de doença ocupacional para garantir estabilidade, benefício e indenização',
+      dor_principal: 'desenvolver problema de coluna, tendinite ou esgotamento por causa do trabalho e ser descartado sem amparo',
+      objetivo: 'comprovar a relação da doença com o trabalho e garantir indenização e estabilidade',
+      prova_social: 'reconhecemos doenças ocupacionais na Justiça garantindo indenizações e estabilidade',
+      doc_pedir: 'laudos médicos com CID, exames recentes, receitas e carteira de trabalho',
+      prazo_urgencia: 'manter os exames atualizados e agir dentro do prazo de 2 anos da saída é essencial para a perícia',
+      condicao_clara: 'analisamos seus laudos sem custo e atuamos no modelo de êxito',
+      p1: 'Qual problema de saúde você desenvolveu e qual era a sua atividade diária na empresa?',
+      p2: 'Você ainda está trabalhando, afastado pelo INSS ou já saiu da empresa?',
+      p3: 'Você já tem exames e laudos médicos apontando esse diagnóstico?',
+      obj_especifica: 'Mesmo que a doença tenha outras causas, se o trabalho agravou o problema, a empresa continua responsável na Justiça.'
+    }),
 
-Vi seu contato sobre {nicho}. Muita gente não sabe, mas quando o trabalho causa ou agrava uma doença (como coluna, LER/DORT ou Burnout), a lei garante os mesmos direitos de um acidente de trabalho.
+    defTese({
+      id: 'trab_insalubridade',
+      areaId: 'trabalhista',
+      label: 'Adicional de Insalubridade',
+      leadExample: 'Fabiano Costa',
+      keywords: 'trabalhista adicional de insalubridade nr15 ruido calor quimico hospitalar limpeza epi',
+      nicho: 'adicional de insalubridade',
+      nicho_plural: 'trabalhadores em ambiente insalubre',
+      oferta: 'cobrança do adicional de insalubridade dos últimos 5 anos com todos os reflexos',
+      dor_principal: 'trabalhar exposto a ruído, calor, produtos químicos ou agentes biológicos sem receber o adicional devido',
+      objetivo: 'resgatar o retroativo dos últimos 5 anos da insalubridade com reflexos em férias, décimo terceiro e FGTS',
+      prova_social: 'conquistamos condenações de insalubridade com pagamento de 5 anos de retroativo corrigido',
+      doc_pedir: 'carteira de trabalho, holerites e informações da sua função no local',
+      prazo_urgencia: 'cada mês que você espera para cobrar faz um mês do passado prescrever e sumir',
+      condicao_clara: 'você não paga nada na entrada, trabalhamos no êxito puro e só recebemos se você ganhar',
+      p1: 'Qual é ou era a sua função na empresa e a quais agentes nocivos você ficava exposto?',
+      p2: 'Quanto tempo você trabalhou nessas condições sem receber insalubridade no holerite?',
+      p3: 'A empresa fornecia EPIs com troca regular ou era insuficiente para eliminar o risco?',
+      obj_especifica: 'Entregar EPI não elimina automaticamente o adicional. Se o equipamento não zera o risco ou não tinha troca correta, a empresa continua devendo.'
+    }),
 
-Me conta rapidinho: qual problema de saúde você desenvolveu e qual era sua função na empresa?`
-      }
-    },
+    defTese({
+      id: 'trab_periculosidade',
+      areaId: 'trabalhista',
+      label: 'Adicional de Periculosidade (30%)',
+      leadExample: 'Wellington Souza',
+      keywords: 'trabalhista adicional de periculosidade 30 eletricidade inflamaveis moto vigilancia seguranca',
+      nicho: 'adicional de periculosidade de 30%',
+      nicho_plural: 'trabalhadores em atividade perigosa',
+      oferta: 'ação para cobrar o adicional de periculosidade de 30% sobre o salário base dos últimos 5 anos',
+      dor_principal: 'colocar a vida em risco com eletricidade, inflamáveis, moto ou vigilância sem receber os 30% por lei',
+      objetivo: 'receber os 30% de periculosidade retroativos dos últimos 5 anos com reflexos completos',
+      prova_social: 'garantimos o pagamento dos 30% de periculosidade retroativos para trabalhadores de área de risco',
+      doc_pedir: 'carteira de trabalho, holerites e detalhes da atividade exercida',
+      prazo_urgencia: 'cada mês sem cobrar faz um mês do retroativo de 5 anos prescrever na Justiça do Trabalho',
+      condicao_clara: 'atuamos no êxito puro, sem custo inicial para analisar ou dar entrada',
+      p1: 'Qual era a sua função e qual risco de vida você enfrentava no trabalho (moto, eletricidade, inflamáveis ou segurança)?',
+      p2: 'Você ainda está na empresa ou já saiu? Há quanto tempo exercia essa atividade?',
+      p3: 'No seu holerite nunca veio o adicional de 30% de periculosidade?',
+      obj_especifica: 'Na periculosidade não depende de tempo integral no risco. A exposição habitual, mesmo que por parte do dia, já garante os 30%.'
+    }),
+
+    defTese({
+      id: 'trab_assedio_moral',
+      areaId: 'trabalhista',
+      label: 'Assédio Moral no Trabalho',
+      leadExample: 'Patrícia Moura',
+      keywords: 'trabalhista assedio moral humilhacao perseguicao chefia danos morais',
+      nicho: 'assédio moral no trabalho',
+      nicho_plural: 'trabalhadores vítimas de assédio moral',
+      oferta: 'ação trabalhista sigilosa de indenização por assédio moral e reparação de danos',
+      dor_principal: 'sofrer humilhações, cobranças abusivas ou perseguição constante da chefia que afetam sua saúde emocional',
+      objetivo: 'responsabilizar a empresa e buscar indenização justa pelos danos sofridos com total sigilo',
+      prova_social: 'garantimos indenizações por danos morais para trabalhadores que sofreram perseguição e humilhações',
+      doc_pedir: 'prints de mensagens, áudios, e-mails, atestados médicos se houver e nomes de testemunhas',
+      prazo_urgencia: 'guardar as provas agora e respeitar o prazo de 2 anos após a saída é fundamental',
+      condicao_clara: 'conversa 100% sigilosa e atuação no modelo de êxito',
+      p1: 'O que vem acontecendo no seu ambiente de trabalho e há quanto tempo isso ocorre?',
+      p2: 'Você ainda está trabalhando lá ou já saiu da empresa?',
+      p3: 'Você tem prints, áudios ou colegas que presenciaram essas situações?',
+      obj_especifica: 'Tudo é conduzido com total discrição, e mensagens em grupos, e-mails e testemunhas de colegas têm grande peso na Justiça.'
+    }),
+
+    defTese({
+      id: 'trab_estabilidade_gestante',
+      areaId: 'trabalhista',
+      label: 'Estabilidade da Gestante (Demissão Grávida)',
+      leadExample: 'Amanda Ribeiro',
+      keywords: 'trabalhista estabilidade gestante gravida demitida demissao gravidez indenizacao',
+      nicho: 'estabilidade da gestante',
+      nicho_plural: 'gestantes demitidas sem justa causa',
+      oferta: 'ação para reintegração ou indenização de todos os salários da gestação até 5 meses após o parto',
+      dor_principal: 'ser demitida grávida e ficar sem salário justamente no momento em que mais precisa de segurança',
+      objetivo: 'receber todos os salários, férias, décimo terceiro e FGTS desde a demissão até 5 meses após o parto',
+      prova_social: 'garantimos indenizações completas de estabilidade para mães demitidas durante a gestação',
+      doc_pedir: 'exame de gravidez ou ultrassom com a data provável da concepção e termo de rescisão',
+      prazo_urgencia: 'quanto antes analisarmos o exame e a data da demissão, mais rápido garantimos seus direitos',
+      condicao_clara: 'análise inicial gratuita e atuação no êxito, sem você precisar pagar entrada',
+      p1: 'Em qual data você foi demitida e de quantas semanas você estava ou descobriu a gravidez?',
+      p2: 'A empresa sabia da gravidez na hora da demissão ou você só descobriu depois?',
+      p3: 'Você estava em contrato efetivo, experiência ou aviso prévio?',
+      obj_especifica: 'Mesmo se você nem sabia que estava grávida no dia da demissão, ou se estava na experiência, a Justiça garante a estabilidade.'
+    }),
+
+    defTese({
+      id: 'trab_desvio_funcao',
+      areaId: 'trabalhista',
+      label: 'Desvio e Acúmulo de Função',
+      leadExample: 'Renato Lima',
+      keywords: 'trabalhista desvio de funcao acumulo diferenca salarial cargo salario',
+      nicho: 'desvio ou acúmulo de função',
+      nicho_plural: 'trabalhadores em desvio de função',
+      oferta: 'ação trabalhista para cobrar diferenças salariais por exercer função superior ou acumular cargos sem aumento',
+      dor_principal: 'ser contratado para um cargo, fazer trabalho de outro mais pesado ou de dois funcionários e receber o mesmo salário',
+      objetivo: 'receber o acréscimo salarial devido de todo o período com reflexos em férias, décimo terceiro e FGTS',
+      prova_social: 'recuperamos diferenças salariais de anos para trabalhadores que acumularam cargos sem remuneração',
+      doc_pedir: 'carteira de trabalho, holerites, prints de tarefas cobradas e testemunhas',
+      prazo_urgencia: 'o direito retroage aos últimos 5 anos, então cada mês de espera reduz o valor a receber',
+      condicao_clara: 'fazemos a avaliação inicial sem custo e trabalhamos no êxito',
+      p1: 'Para qual cargo você foi registrado e quais atividades extras a empresa passou a cobrar de você?',
+      p2: 'Há quanto tempo você faz essas funções extras e ainda está trabalhando lá?',
+      p3: 'Outros colegas que faziam essa mesma função recebiam um salário maior que o seu?',
+      obj_especifica: 'Provar o acúmulo é simples quando temos conversas cobrando as tarefas extras e colegas que confirmam sua rotina diária.'
+    }),
+
+    defTese({
+      id: 'trab_reversao_justa_causa',
+      areaId: 'trabalhista',
+      label: 'Reversão de Demissão por Justa Causa',
+      leadExample: 'Fábio Teixeira',
+      keywords: 'trabalhista reversao justa causa demissao indevida fgts seguro desemprego',
+      nicho: 'reversão de justa causa',
+      nicho_plural: 'trabalhadores demitidos por justa causa indevida',
+      oferta: 'ação para anular justa causa abusiva e liberar FGTS, multa de 40%, aviso prévio e seguro-desemprego',
+      dor_principal: 'ser mandado embora por justa causa sem motivo real e sair de mãos vazias sem sacar o FGTS',
+      objetivo: 'converter a demissão para sem justa causa e receber todas as verbas rescisórias retidas',
+      prova_social: 'revertemos demissões por justa causa sem provas liberando FGTS e seguro-desemprego dos clientes',
+      doc_pedir: 'carta de demissão por justa causa, carteira de trabalho, advertências se houver e prints',
+      prazo_urgencia: 'o prazo judicial é de 2 anos da saída, mas agir rápido facilita muito reunir provas e testemunhas',
+      condicao_clara: 'analisamos o motivo alegado pela empresa sem custo e atuamos no êxito',
+      p1: 'Qual motivo a empresa colocou para aplicar a justa causa e em que data aconteceu?',
+      p2: 'Você já tinha recebido advertências ou suspensões antes disso ou foi direto para a justa causa?',
+      p3: 'Quanto tempo você tinha de empresa e quanto aproximadamente ficou travado no seu FGTS?',
+      obj_especifica: 'A justa causa é a punição mais grave da CLT e exige prova firme da empresa. Quando há exagero ou falta de prova, a Justiça anula.'
+    }),
 
     // =========================================================================
-    // 4. BANCÁRIO & FINANCEIRO PF (B2C — 6 TESES)
+    // 3. DIREITO BANCÁRIO (B2C - 12 TESES PURAS)
     // =========================================================================
-    bancario_rmc: {
-      id: 'bancario_rmc',
-      group: '🏦 Bancário & Financeiro PF (B2C)',
-      label: 'Ação de RMC / RCC (Cartão Consignado & Margem)',
-      emoji: '💳',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Dona Maria Helena',
-      commGuidance: 'Comunicação B2C acolhedora e didática para aposentados, pensionistas e servidores: explicar sem juridiquês a "dívida infinita" da Reserva de Margem Consignável (RMC/RCC), cancelamento do desconto e devolução em dobro.',
-      context: {
-        nicho: 'ação de RMC / cartão consignado no benefício ou contracheque',
-        nicho_plural: 'aposentados e servidores com desconto de RMC',
-        oferta: 'cancelamento do desconto abusivo de RMC/RCC, revisão de margem consignável (limite legal de 30% + 5%), devolução em dobro e indenização',
-        dor_principal: 'ter um desconto "infinito" de cartão consignado (RMC/RCC) todo mês no benefício do INSS ou contracheque sem nunca diminuir a dívida',
-        objetivo: 'encerrar esse desconto abusivo na folha, recuperar em dobro o que foi descontado indevidamente e buscar indenização por danos morais',
-        prova_social: 'cancelamos descontos intermináveis de RMC/RCC contra grandes bancos e recuperamos valores em dobro para centenas de aposentados e servidores',
-        doc_pedir: 'RG/CPF, extrato de empréstimos consignados (HISCON no Meu INSS) ou contracheque/holerite e extratos bancários',
-        diagnostico_nome: 'análise gratuita do seu extrato de consignados (HISCON/contracheque)',
-        prazo_urgencia: 'cada mês que passa com o desconto de RMC ativo é mais dinheiro saindo da sua aposentadoria ou salário sem quitar o valor principal',
-        modelo_honorarios: 'fazemos primeiro a análise gratuita do seu extrato para confirmar se realmente existe abuso de RMC antes de qualquer compromisso',
-        pergunta_situacao_1: 'Você é aposentado(a)/pensionista do INSS ou servidor público? Aparece no seu extrato um desconto chamado RMC, RCC ou "Cartão Consignado"?',
-        pergunta_situacao_2: 'Há mais ou menos quanto tempo esse valor está sendo descontado todo mês e qual o banco que faz a cobrança?',
-        pergunta_dor: 'Você pediu um empréstimo consignado normal e só depois percebeu que colocaram um cartão que nunca termina de pagar?',
-        objecao_especifica: '4️⃣ "Mas eu cheguei a receber um valor na conta / saquei no banco":\n"Mesmo quando você recebeu o dinheiro, #primeiroNome, se o banco te vendeu um cartão consignado (RMC) escondido achando que era empréstimo normal, a Justiça manda transformar em empréstimo comum com juros normais e devolver tudo o que você pagou a mais!"',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
-
-Vi que você entrou em contato sobre {nicho} (aquele desconto de cartão consignado que não acaba nunca no benefício ou holerite).
-
-Pra eu te ajudar rapidinho: você é aposentado(a)/pensionista do INSS ou servidor público? E já identificou qual banco está fazendo esse desconto?`
-      }
-    },
-
-    bancario_superendividamento_servidores: {
-      id: 'bancario_superendividamento_servidores',
-      group: '🏦 Bancário & Financeiro PF (B2C)',
-      label: 'Superendividamento — Servidores Públicos',
-      emoji: '🏛️',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Prof. Marcelo Tavares',
-      commGuidance: 'Comunicação B2C consultiva, respeitosa e sem julgamento (servidores sentem vergonha das dívidas): foco na Lei do Superendividamento (proteção do mínimo existencial, plano único de até 5 anos e fôlego no contracheque).',
-      context: {
-        nicho: 'Lei do Superendividamento para servidores públicos',
-        nicho_plural: 'servidores públicos superendividados',
-        oferta: 'ação de repactuação global de dívidas pela Lei do Superendividamento para limitar descontos e preservar o sustento da família',
-        dor_principal: 'receber o contracheque praticamente zerado por causa da bola de neve de consignados e empréstimos bancários, comprometendo o sustento básico da casa',
-        objetivo: 'reunir todos os credores em um plano judicial justo de pagamento (até 5 anos), reduzir descontos sufocantes e recuperar sua paz financeira',
-        prova_social: 'ajudamos servidores públicos municipais, estaduais e federais a limitarem descontos abusivos no contracheque e reorganizarem suas dívidas pela Lei do Superendividamento',
-        doc_pedir: 'RG/CPF, últimos 3 contracheques/holerites, lista dos bancos/empréstimos e comprovantes das despesas essenciais da família',
-        diagnostico_nome: 'análise sigilosa do seu contracheque e enquadramento na Lei do Superendividamento',
-        prazo_urgencia: 'continuar fazendo novos refinanciamentos para tapar buraco só aumenta a dívida — agir logo trava o sangramento no seu salário',
-        modelo_honorarios: 'sabemos exatamente o aperto no seu orçamento hoje — por isso nossa proposta é estruturada para caber na sua realidade e não criar mais uma dívida',
-        pergunta_situacao_1: 'Você é servidor público municipal, estadual ou federal? Hoje aproximadamente qual porcentagem do seu salário está indo para consignados e bancos?',
-        pergunta_situacao_2: 'Os descontos hoje são apenas direto na folha (consignado) ou também estão comendo o salário na conta corrente/cartões?',
-        pergunta_dor: 'Esse nível de descontos já está comprometendo despesas básicas da casa como alimentação, aluguel, escola ou saúde?',
-        objecao_especifica: '4️⃣ "Tenho medo de sujar meu nome ou isso me prejudicar no órgão público":\n"Fica tranquilo(a), #primeiroNome! A Lei do Superendividamento (Lei 14.181/21) é um direito federal criado justamente para proteger o consumidor de boa-fé que quer pagar, mas precisa preservar o sustento da família — e não traz nenhum prejuízo ao seu cargo público."',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.
-
-Vi seu contato sobre {nicho}. Tudo o que conversarmos aqui é 100% sigiloso e sem nenhum julgamento — nossa missão é devolver fôlego ao seu salário dentro da lei.
-
-Hoje você é servidor municipal, estadual ou federal, e mais ou menos quanto do seu contracheque está comprometido com empréstimos?`
-      }
-    },
-
-    bancario_busca_apreensao: {
-      id: 'bancario_busca_apreensao',
-      group: '🏦 Bancário & Financeiro PF (B2C)',
-      label: 'Defesa em Busca e Apreensão de Veículo',
-      emoji: '🚘',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Rodrigo Santana',
-      commGuidance: 'Comunicação B2C de URGÊNCIA IMEDIATA e firmeza tranquilizadora: o cliente está em pânico de perder o carro/moto (muitas vezes instrumento de trabalho). Foco no prazo crítico do Decreto-Lei 911/69 (5 dias/15 dias), nulidades da notificação e defesa imediata.',
-      context: {
-        nicho: 'defesa em busca e apreensão de veículo',
-        nicho_plural: 'motoristas com risco de busca e apreensão',
-        oferta: 'defesa jurídica urgente contra busca e apreensão de veículo (análise de nulidades, revisão de juros abusivos e negociação segura com o banco)',
-        dor_principal: 'viver com medo de o oficial de justiça levar o veículo a qualquer momento (ou já ter tido o carro apreendido) por causa de parcelas em atraso',
-        objetivo: 'contestar irregularidades do banco, impedir ou reverter a apreensão do veículo e negociar a quitação/parcelas em valor justo',
-        prova_social: 'defendemos motoristas em todo o país, anulando buscas e apreensões irregulares por falha de notificação ou juros abusivos e recuperando veículos apreendidos',
-        doc_pedir: 'contrato do financiamento, notificação do banco/cartório ou mandado judicial, CRLV do veículo e comprovantes de parcelas pagas',
-        diagnostico_nome: 'análise urgente do seu processo/contrato de financiamento',
-        prazo_urgencia: 'no Decreto-Lei 911/69 os prazos são curtíssimos (5 dias após apreensão para purgar/reagir e 15 dias para contestação) — cada hora conta para proteger seu veículo',
-        modelo_honorarios: 'atendimento prioritário e condições claras — primeiro verificamos imediatamente se já existe processo aberto no seu nome',
-        pergunta_situacao_1: 'Qual a situação exata hoje: você está com parcelas em atraso recebendo cobranças, já recebeu notificação de cartório/banco ou o oficial já apreendeu o veículo?',
-        pergunta_situacao_2: 'Qual é o banco financiador, quantas parcelas estão em atraso e quantas você já pagou do total?',
-        pergunta_dor: 'Você utiliza esse veículo no dia a dia para trabalhar ou para a rotina da sua família?',
-        objecao_especifica: '4️⃣ "Se eu atrasar e não tiver o valor total à vista, eu perco o carro de certeza?":\n"Não necessariamente, #primeiroNome! Os bancos cometem muitos erros formais na notificação prévia e cobram juros/tarifas abusivas que podem anular a busca e apreensão ou abrir espaço real para um acordo com grande desconto. Mas precisamos agir antes que o prazo vença!"',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome! Aqui é {seu_nome}, da {sua_empresa} — atendimento prioritário em {nicho}.
-
-Como esses casos têm prazo curto na Justiça, vou ser bem objetivo para te ajudar rápido: hoje você está com parcelas em atraso, já recebeu notificação/processo ou o veículo já foi apreendido?`,
-        'sc-qualificacao': `Entendi, #primeiroNome! Fica calmo(a) que vamos checar a situação legal agora mesmo para buscar {objetivo}.
-
-Me confirma só 2 pontos rápidos:
-1) Qual é o banco, quantas parcelas estão atrasadas e quantas você já pagou no total?
-2) Você tem fácil o contrato/notificação ({doc_pedir}) para nossa equipe consultar o processo agora?`
-      }
-    },
-
-    bancario_revisional_crefisa: {
-      id: 'bancario_revisional_crefisa',
-      group: '🏦 Bancário & Financeiro PF (B2C)',
-      label: 'Revisional PF — Foco CREFISA & Juros Abusivos',
-      emoji: '🏦',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+    defTese({
+      id: 'bancario_juros_abusivos',
+      areaId: 'bancario',
+      label: 'Revisão de Juros Abusivos (Empréstimo Pessoal / CREFISA)',
       leadExample: 'Sra. Terezinha Lima',
-      commGuidance: 'Comunicação B2C muito clara e acolhedora (especialmente para aposentados, servidores e negativados que pegaram empréstimo pessoal na CREFISA/financeiras com juros acima de 900% ao ano): foco em limitar juros à taxa do BACEN e devolver o excesso.',
-      context: {
-        nicho: 'revisional de juros abusivos (CREFISA / financeiras / cartão / veículo)',
-        nicho_plural: 'consumidores pagando juros abusivos',
-        oferta: 'ação revisional de empréstimo pessoal (foco CREFISA e financeiras) para derrubar juros abusivos, recalcular a dívida e suspender cobranças indevidas',
-        dor_principal: 'pegar um empréstimo pequeno na hora do aperto (como na CREFISA) e acabar pagando 3x, 4x ou até 10x o valor pego em juros estratosféricos',
-        objetivo: 'limitar os juros à taxa média de mercado do Banco Central, reduzir drasticamente a dívida e buscar a devolução do que já foi pago a mais',
-        prova_social: 'revisamos contratos com taxas abusivas da CREFISA e outras financeiras, derrubando juros exorbitantes e devolvendo valores pagos indevidamente',
-        doc_pedir: 'RG/CPF, contrato do empréstimo (ou extratos bancários mostrando os débitos em conta/parcelas pagas) e comprovante de renda',
-        diagnostico_nome: 'cálculo revisional gratuito dos juros do seu contrato',
-        prazo_urgencia: 'a cada parcela debitada direto na sua conta com juros abusivos, mais dinheiro do seu benefício ou salário vai embora',
-        modelo_honorarios: 'começamos conferindo a taxa de juros do seu contrato sem compromisso, e explicamos todas as condições com total transparência',
-        pergunta_situacao_1: 'Seu empréstimo é na CREFISA ou em outra financeira/banco (empréstimo pessoal, financiamento de veículo ou cartão)?',
-        pergunta_situacao_2: 'Mais ou menos quanto você pegou emprestado, qual o valor da parcela e quantas parcelas colocaram pra você pagar?',
-        pergunta_dor: 'Essas parcelas estão sendo descontadas direto da sua conta bancária no dia em que o pagamento cai?',
-        objecao_especifica: '4️⃣ "Eu não tenho a cópia do contrato em papel da CREFISA":\n"Não tem problema nenhum, #primeiroNome! Quase ninguém recebe a cópia física. Pelo extrato da sua conta mostrando os descontos ou pedindo a segunda via (e até dentro do próprio processo judicial), nossa equipe consegue calcular o abuso certinho!"',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
+      keywords: 'bancario revisional juros abusivos emprestimo pessoal crefisa financeira banco',
+      nicho: 'revisão de juros abusivos em empréstimo pessoal',
+      nicho_plural: 'clientes com empréstimo pessoal abusivo',
+      oferta: 'ação revisional para limitar os juros à média do Banco Central e devolver o que foi pago a mais',
+      dor_principal: 'pegar um empréstimo pessoal e ver a dívida multiplicar por três ou quatro vezes por juros abusivos',
+      objetivo: 'reduzir a taxa para a média de mercado do Banco Central e recuperar os valores cobrados em excesso',
+      prova_social: 'derrubamos juros abusivos da CREFISA e outras financeiras reduzindo drasticamente as parcelas',
+      doc_pedir: 'o contrato do empréstimo ou extratos bancários mostrando os descontos das parcelas',
+      prazo_urgencia: 'cada parcela debitada com taxa abusiva tira dinheiro que faz falta no seu orçamento mensal',
+      condicao_clara: 'conferimos a taxa do seu contrato sem compromisso antes de qualquer decisão',
+      p1: 'Qual é o banco ou financeira do seu empréstimo e mais ou menos quanto você pegou?',
+      p2: 'Qual o valor da parcela que estão cobrando e em quantas vezes ficou?',
+      p3: 'Esse valor está sendo descontado direto na sua conta todo mês?',
+      obj_especifica: 'Mesmo sem a cópia do contrato em papel, pelo extrato da sua conta conseguimos calcular o abuso e pedir o contrato na Justiça.'
+    }),
 
-Vi seu contato sobre {nicho}. Muitos clientes chegam aqui pagando juros 3 a 5 vezes maiores do que o permitido pela média do Banco Central.
+    defTese({
+      id: 'bancario_revisional_veiculo',
+      areaId: 'bancario',
+      label: 'Revisão de Financiamento de Veículo',
+      leadExample: 'Leandro Batista',
+      keywords: 'bancario revisional financiamento veiculo carro moto juros abusivos parcelas',
+      nicho: 'revisão de financiamento de veículo',
+      nicho_plural: 'motoristas com financiamento de veículo abusivo',
+      oferta: 'análise pericial e revisão de financiamento de veículo para reduzir parcelas e excluir tarifas irregulares',
+      dor_principal: 'pagar parcelas altíssimas de financiamento de carro ou moto e sentir que vai pagar dois veículos pelo preço de um',
+      objetivo: 'identificar juros e tarifas abusivas no contrato para reduzir a dívida e negociar quitação justa',
+      prova_social: 'revisamos financiamentos de veículos gerando grandes descontos na quitação e redução das parcelas',
+      doc_pedir: 'o contrato do financiamento ou carnê com valor financiado, número de parcelas e valor mensal',
+      prazo_urgencia: 'quanto antes revisarmos o contrato, menor o prejuízo acumulado ao longo do financiamento',
+      condicao_clara: 'fazemos o cálculo prévio da taxa de juros para você ver se vale a pena antes de entrar com a ação',
+      p1: 'Qual é o banco do financiamento, qual o valor financiado e quanto você paga por mês?',
+      p2: 'Quantas parcelas são no total e quantas você já pagou até hoje?',
+      p3: 'As parcelas estão em dia ou alguma já ficou em atraso?',
+      obj_especifica: 'Só recomendamos entrar com a ação quando o cálculo mostra diferença real acima da taxa do Banco Central ou tarifas ilegais.'
+    }),
 
-Me conta rapidinho: o contrato é com a CREFISA ou outro banco/financeira? E qual valor mais ou menos você pegou e quanto estão cobrando de parcela?`
-      }
-    },
+    defTese({
+      id: 'bancario_revisional_cartao',
+      areaId: 'bancario',
+      label: 'Revisão de Juros de Cartão de Crédito',
+      leadExample: 'Juliana Costa',
+      keywords: 'bancario revisional juros cartao de credito rotativo fatura bola de neve',
+      nicho: 'revisão de juros de cartão de crédito',
+      nicho_plural: 'consumidores presos no rotativo do cartão',
+      oferta: 'revisão judicial de dívida de cartão de crédito para conter juros abusivos e recalcular o saldo real',
+      dor_principal: 'parcelar a fatura ou cair no rotativo e ver uma dívida pequena virar uma bola de neve impagável',
+      objetivo: 'limitar os encargos abusivos, recalcular o valor justo e viabilizar um pagamento que caiba no bolso',
+      prova_social: 'ajudamos clientes a reduzirem dívidas de cartão de crédito que haviam multiplicado no rotativo',
+      doc_pedir: 'as últimas faturas do cartão e o contrato ou proposta de parcelamento do banco',
+      prazo_urgencia: 'os juros do rotativo crescem todo mês, então agir cedo trava o aumento descontrolado da dívida',
+      condicao_clara: 'analisamos suas faturas primeiro para mostrar o tamanho real do abuso antes de decidir',
+      p1: 'Qual é o banco do cartão e qual era o valor aproximado da dívida antes dos juros dispararem?',
+      p2: 'Quanto o banco está cobrando hoje e há quanto tempo você está pagando mínimo ou parcelamento?',
+      p3: 'Você já tentou negociar direto com o banco e eles só ofereceram parcelas impossíveis?',
+      obj_especifica: 'A lei hoje já impõe limites para o crescimento de dívidas de cartão e permite revisar cobranças desproporcionais.'
+    }),
 
-    bancario_tarifas: {
-      id: 'bancario_tarifas',
-      group: '🏦 Bancário & Financeiro PF (B2C)',
-      label: 'Cessão / Cobrança Indevida de Tarifas Bancárias',
-      emoji: '🧾',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Valdir Oliveira',
-      commGuidance: 'Comunicação B2C objetiva e educativa: o consumidor paga cestas de serviços, seguros ou tarifas cedidas sem consentimento por anos sem perceber. Foco em transparência, cancelamento imediato e restituição em dobro.',
-      context: {
-        nicho: 'cobrança indevida / cessão de tarifas bancárias',
-        nicho_plural: 'correntistas cobrados por tarifas indevidas',
-        oferta: 'ação contra cobrança abusiva ou cessão irregular de tarifas bancárias para cancelar descontos e pedir devolução em dobro + indenização',
-        dor_principal: 'sofrer descontos mensais de tarifas, cestas de serviços ou cobranças cedidas a terceiros sem autorização prévia e sem transparência',
-        objetivo: 'cessar definitivamente as tarifas indevidas e receber de volta em dobro tudo o que foi descontado sem seu consentimento',
-        prova_social: 'cancelamos tarifas bancárias abusivas e recuperamos valores em dobro para correntistas que tiveram descontos sem contratação clara',
-        doc_pedir: 'RG/CPF, extratos bancários mostrando os descontos mensais das tarifas e protocolos de atendimento (se tentou cancelar no banco)',
-        diagnostico_nome: 'auditoria gratuita das tarifas no seu extrato bancário',
-        prazo_urgencia: 'as cobranças se repetem todo mês e só podem ser recuperadas dentro do prazo prescricional — quanto antes revisar o extrato, maior a restituição',
-        modelo_honorarios: 'análise inicial do extrato sem custo para confirmar se a cobrança viola o Código de Defesa do Consumidor',
-        pergunta_situacao_1: 'Qual é o banco e qual tipo de tarifa, cesta de serviços ou cobrança cedida está aparecendo descontada todo mês na sua conta?',
-        pergunta_situacao_2: 'Há mais ou menos quanto tempo esses descontos acontecem e qual o valor mensal aproximado?',
-        pergunta_dor: 'Você chegou a autorizar essas tarifas ou a mudança da cobrança, ou tentou cancelar no banco e eles continuaram descontando?',
-        objecao_especifica: '4️⃣ "O valor mensal parece pequeno, vale a pena mexer com isso?":\n"Quando somamos os últimos 3 a 5 anos em dobro, com correção e possível indenização pelo abuso, #primeiroNome, o valor surpreende — além de cortar um ralo mensal definitivo na sua conta!"',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
+    defTese({
+      id: 'bancario_golpe_pix',
+      areaId: 'bancario',
+      label: 'Fraude e Golpe do Pix',
+      leadExample: 'Eduardo Nogueira',
+      keywords: 'bancario fraude golpe do pix invasao conta transferencia indevida med estorno',
+      nicho: 'recuperação de valores em golpe ou fraude do Pix',
+      nicho_plural: 'vítimas de fraude ou golpe do Pix',
+      oferta: 'ação contra o banco por falha de segurança em golpe ou fraude do Pix para buscar reembolso e indenização',
+      dor_principal: 'sofrer fraude, invasão de conta ou golpe do Pix e o banco se recusar a devolver o dinheiro mesmo com falha de segurança',
+      objetivo: 'responsabilizar a instituição financeira pela falha nos mecanismos de proteção e recuperar o prejuízo',
+      prova_social: 'conseguimos condenações de bancos para ressarcir clientes vítimas de fraudes bancárias e golpes no Pix',
+      doc_pedir: 'boletim de ocorrência, comprovantes do Pix, prints da conversa e protocolo no banco (MED)',
+      prazo_urgencia: 'registrar o boletim de ocorrência e acionar o MED no banco o mais rápido possível é fundamental',
+      condicao_clara: 'avaliamos os detalhes do golpe primeiro para verificar com honestidade a responsabilidade do banco',
+      p1: 'Como aconteceu o golpe ou a fraude no Pix e qual foi o valor transferido?',
+      p2: 'Qual banco você usa e você já fez boletim de ocorrência e contestação (MED) no aplicativo?',
+      p3: 'A movimentação saiu totalmente do seu padrão normal de conta ou houve invasão do celular?',
+      obj_especifica: 'Os bancos respondem quando falham em bloquear operações fora do perfil ou quando permitem abertura de conta laranja sem segurança.'
+    }),
 
-Vi que você entrou em contato sobre {nicho}. Os bancos são obrigados por lei a ter seu consentimento claro antes de cobrar ou transferir tarifas.
+    defTese({
+      id: 'bancario_consignado_nao_reconhecido',
+      areaId: 'bancario',
+      label: 'Empréstimo Consignado Não Reconhecido (Fraude)',
+      leadExample: 'Sr. José Carlos',
+      keywords: 'bancario emprestimo consignado nao reconhecido fraude inss desconto indevido',
+      nicho: 'empréstimo consignado não reconhecido',
+      nicho_plural: 'vítimas de empréstimo consignado fraudulento',
+      oferta: 'ação urgente para cancelar empréstimo consignado que você não contratou, devolver em dobro e indenizar',
+      dor_principal: 'descobrir um desconto de empréstimo no benefício do INSS ou salário que você nunca pediu nem assinou',
+      objetivo: 'suspender o desconto rapidamente, cancelar o contrato fraudulento e receber devolução em dobro com indenização',
+      prova_social: 'cancelamos empréstimos consignados fraudulentos com devolução em dobro e danos morais para segurados',
+      doc_pedir: 'extrato de empréstimos (HISCON ou contracheque), extratos bancários e RG/CPF',
+      prazo_urgencia: 'quanto mais rápido entrarmos com o pedido, mais cedo conseguimos suspender o desconto na folha',
+      condicao_clara: 'conferimos o seu extrato sem custo para confirmar o contrato irregular antes de protocolar',
+      p1: 'Qual banco está descontando esse empréstimo e qual o valor mensal que aparece no extrato?',
+      p2: 'Há quantos meses começou esse desconto e chegou a cair algum dinheiro na sua conta?',
+      p3: 'Você já chegou a reclamar com o banco ou registrar boletim de ocorrência?',
+      obj_especifica: 'É obrigação do banco provar que você realmente assinou o contrato. Sem prova válida, o empréstimo é cancelado e gera indenização.'
+    }),
 
-Me diz rapidinho: qual é o banco e qual tarifa ou desconto indevido você percebeu na sua conta?`
-      }
-    },
+    defTese({
+      id: 'bancario_rmc',
+      areaId: 'bancario',
+      label: 'Ação de RMC / RCC (Cartão Consignado)',
+      leadExample: 'Dona Maria Helena',
+      keywords: 'bancario rmc rcc cartao credito consignado margem inss servidor desconto infinito',
+      nicho: 'ação de RMC (cartão de crédito consignado)',
+      nicho_plural: 'aposentados e servidores com desconto de RMC',
+      oferta: 'cancelamento do desconto interminável de RMC/RCC, devolução em dobro e indenização',
+      dor_principal: 'ter um desconto de cartão consignado todo mês no benefício ou holerite sem a dívida nunca acabar',
+      objetivo: 'encerrar o desconto abusivo na folha e recuperar em dobro o que foi cobrado indevidamente',
+      prova_social: 'cancelamos descontos de RMC contra grandes bancos e recuperamos valores em dobro para aposentados e servidores',
+      doc_pedir: 'extrato de consignados (HISCON no Meu INSS) ou contracheque e RG/CPF',
+      prazo_urgencia: 'cada mês com a RMC ativa significa mais dinheiro saindo do benefício sem quitar o saldo',
+      condicao_clara: 'fazemos primeiro a análise gratuita do seu extrato para confirmar o abuso',
+      p1: 'Você é aposentado, pensionista do INSS ou servidor público? Qual banco aparece no desconto de RMC?',
+      p2: 'Há mais ou menos quanto tempo esse valor está sendo descontado todo mês?',
+      p3: 'Você pediu um empréstimo consignado normal e só depois percebeu que colocaram um cartão?',
+      obj_especifica: 'Mesmo tendo recebido o dinheiro na conta, se o banco te vendeu cartão consignado escondido achando que era empréstimo comum, a Justiça revisa e devolve o excesso.'
+    }),
 
-    bancario_negativacao_indevida: {
+    defTese({
+      id: 'bancario_busca_apreensao',
+      areaId: 'bancario',
+      label: 'Defesa em Busca e Apreensão de Veículo',
+      leadExample: 'Rodrigo Santana',
+      keywords: 'bancario busca e apreensao veiculo carro financiamento atraso mandado oficial',
+      nicho: 'defesa em busca e apreensão de veículo',
+      nicho_plural: 'motoristas com risco de busca e apreensão',
+      oferta: 'defesa urgente contra busca e apreensão de veículo para contestar nulidades e proteger o bem',
+      dor_principal: 'correr risco de perder o carro ou a moto para o banco por parcelas em atraso',
+      objetivo: 'anular irregularidades do banco, impedir ou reverter a apreensão e negociar em condições justas',
+      prova_social: 'defendemos motoristas anulando buscas e apreensões irregulares e recuperando veículos apreendidos',
+      doc_pedir: 'contrato do financiamento, notificação ou mandado se houver e documento do veículo',
+      prazo_urgencia: 'o prazo judicial nesse caso é muito curto (5 a 15 dias), então agir hoje faz toda diferença',
+      condicao_clara: 'consultamos imediatamente se já existe processo no seu nome e explicamos tudo com clareza',
+      p1: 'Hoje você está com parcelas em atraso, já recebeu notificação ou o veículo já foi apreendido?',
+      p2: 'Qual é o banco financiador, quantas parcelas atrasaram e quantas você já pagou?',
+      p3: 'Você usa o veículo para trabalhar ou para a rotina da sua família?',
+      obj_especifica: 'Os bancos cometem erros frequentes na notificação prévia e nos juros, o que permite contestar a apreensão e abrir espaço para acordo justo.'
+    }),
+
+    defTese({
       id: 'bancario_negativacao_indevida',
-      group: '🏦 Bancário & Financeiro PF (B2C)',
-      label: 'Negativação Indevida (Nome Sujo SPC / Serasa)',
-      emoji: '🚫',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Não validada',
+      areaId: 'bancario',
+      label: 'Negativação Indevida (SPC / Serasa)',
       leadExample: 'Camila Andrade',
-      commGuidance: 'Comunicação B2C ágil e resolutiva: o cliente está revoltado porque teve crédito negado por dívida que já pagou, desconhece ou é fraude. Foco em liminar rápida para limpar o nome + indenização por danos morais.',
-      context: {
-        nicho: 'negativação indevida no SPC/Serasa',
-        nicho_plural: 'consumidores negativados indevidamente',
-        oferta: 'ação rápida com pedido de liminar para limpar o nome no SPC/Serasa, cancelar a dívida inexistente e buscar indenização por danos morais',
-        dor_principal: 'ter o nome sujo injustamente por uma dívida já paga, cancelada ou que nunca existiu, travando crédito, financiamento e gerando constrangimento',
-        objetivo: 'retirar o apontamento indevido do SPC/Serasa rapidamente e receber a indenização justa pelos danos morais sofridos',
-        prova_social: 'conseguimos liminares rápidas para limpar nomes negativados indevidamente e indenizações contra bancos, operadoras e empresas',
-        doc_pedir: 'RG/CPF, print da consulta no Serasa/SPC mostrando a restrição, comprovante de pagamento/cancelamento (se houver) e protocolos',
-        diagnostico_nome: 'análise expressa da sua negativação no SPC/Serasa',
-        prazo_urgencia: 'cada dia com o nome restrito prejudica seu score e suas compras — com a documentação certa, o pedido de liminar é protocolado rapidamente',
-        modelo_honorarios: 'análise inicial gratuita dos prints — explicamos claramente se cabe indenização (inclusive verificando se há outras restrições anteriores)',
-        pergunta_situacao_1: 'Qual empresa ou banco colocou seu nome no SPC/Serasa e por que essa cobrança é indevida (dívida já paga, serviço cancelado ou fraude/desconhecida)?',
-        pergunta_situacao_2: 'Além dessa cobrança indevida, existe alguma outra dívida legítima negativada no seu CPF hoje?',
-        pergunta_dor: 'Você já chegou a reclamar com a empresa pedindo para tirarem seu nome e eles ignoraram ou se recusaram?',
-        objecao_especifica: '4️⃣ "Quanto tempo demora pra limpar meu nome?":\n"Nós entramos com pedido de liminar (tutela de urgência), #primeiroNome, justamente para o juiz ordenar a retirada do seu nome rapidamente enquanto o processo da indenização segue correndo."',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome! Aqui é {seu_nome}, da {sua_empresa} 👋
+      keywords: 'bancario negativacao indevida nome sujo spc serasa danos morais limpar nome',
+      nicho: 'negativação indevida no SPC ou Serasa',
+      nicho_plural: 'consumidores negativados indevidamente',
+      oferta: 'ação com pedido de liminar para limpar o nome rapidamente e buscar indenização por danos morais',
+      dor_principal: 'ter o nome sujo por uma dívida já paga, cancelada ou que nunca existiu, travando seu crédito',
+      objetivo: 'retirar o nome do SPC/Serasa com rapidez e receber a indenização justa pelo transtorno',
+      prova_social: 'conseguimos liminares rápidas para limpar nomes e indenizações contra bancos e empresas',
+      doc_pedir: 'print da consulta no Serasa ou SPC, comprovante de pagamento se houver e RG/CPF',
+      prazo_urgencia: 'com o print da restrição em mãos, já conseguimos analisar e pedir a liminar rapidamente',
+      condicao_clara: 'analisamos seus prints sem custo e verificamos se há direito à indenização',
+      p1: 'Qual banco ou empresa colocou seu nome no SPC/Serasa e por que essa cobrança é indevida?',
+      p2: 'Além dessa cobrança, existe alguma outra restrição verdadeira no seu CPF hoje?',
+      p3: 'Você já tentou resolver direto com a empresa e eles não tiraram o seu nome?',
+      obj_especifica: 'Pedimos uma liminar de urgência justamente para o juiz ordenar a retirada do seu nome rapidamente enquanto a indenização tramita.'
+    }),
 
-Vi seu contato sobre {nicho}. Me conta rapidinho: qual empresa colocou seu nome no SPC/Serasa e o que aconteceu (conta já paga, serviço cancelado ou dívida que você não reconhece)?`
-      }
-    },
+    defTese({
+      id: 'bancario_venda_casada',
+      areaId: 'bancario',
+      label: 'Venda Casada Bancária (Seguro Prestamista)',
+      leadExample: 'Paulo Sérgio',
+      keywords: 'bancario venda casada seguro prestamista titulo capitalizacao tarifa embutida',
+      nicho: 'venda casada bancária (seguro prestamista)',
+      nicho_plural: 'clientes cobrados por seguro ou venda casada',
+      oferta: 'ação para cancelar seguros e produtos embutidos sem autorização no empréstimo e receber em dobro',
+      dor_principal: 'fazer um empréstimo ou financiamento e o banco embutir seguro prestamista ou título sem sua escolha livre',
+      objetivo: 'cancelar a cobrança ilegal e recuperar em dobro o valor pago junto com indenização',
+      prova_social: 'recuperamos em dobro valores de seguros prestamistas e vendas casadas embutidos em contratos bancários',
+      doc_pedir: 'o contrato do empréstimo ou financiamento mostrando o seguro ou produto embutido',
+      prazo_urgencia: 'rever o contrato dentro do prazo legal permite recuperar em dobro o que foi cobrado indevidamente',
+      condicao_clara: 'analisamos o seu contrato sem custo para confirmar se houve venda casada',
+      p1: 'Em qual banco você fechou o empréstimo ou financiamento e qual produto embutiram (seguro, capitalização)?',
+      p2: 'Qual o valor cobrado por esse seguro ou serviço e quando você assinou o contrato?',
+      p3: 'O gerente disse que era obrigatório contratar isso para liberar o crédito?',
+      obj_especifica: 'O STJ já proíbe bancos de obrigarem o cliente a contratar seguro da própria instituição. Se não houve escolha livre, cabe devolução.'
+    }),
+
+    defTese({
+      id: 'bancario_superendividamento',
+      areaId: 'bancario',
+      label: 'Superendividamento (Lei 14.181/21)',
+      leadExample: 'Cláudia Mendes',
+      keywords: 'bancario superendividamento lei 14181 repactuacao dividas minimo existencial pf',
+      nicho: 'ação de superendividamento',
+      nicho_plural: 'consumidores superendividados',
+      oferta: 'repactuação global das dívidas pela Lei do Superendividamento em plano único que preserva seu sustento',
+      dor_principal: 'acumular parcelas de bancos e cartões que consomem toda a renda e não deixam dinheiro para o básico da casa',
+      objetivo: 'reunir os credores na Justiça em um plano de pagamento de até 5 anos que respeite sua renda',
+      prova_social: 'ajudamos famílias superendividadas a reorganizarem todas as dívidas preservando o sustento básico',
+      doc_pedir: 'comprovante de renda, lista das dívidas bancárias e comprovantes das despesas essenciais da casa',
+      prazo_urgencia: 'pegar novos empréstimos para pagar dívidas antigas só piora a bola de neve, então agir logo traz alívio',
+      condicao_clara: 'estruturamos o atendimento com clareza e sem criar mais um peso no seu orçamento',
+      p1: 'Hoje aproximadamente quanto da sua renda mensal está comprometida com parcelas de bancos e cartões?',
+      p2: 'Quais tipos de dívidas mais pesam hoje (empréstimos pessoais, cartões, cheque especial)?',
+      p3: 'Esses descontos já estão afetando contas essenciais como alimentação, moradia ou saúde?',
+      obj_especifica: 'A Lei do Superendividamento existe justamente para proteger quem quer pagar de boa-fé, mas precisa preservar o sustento da família.'
+    }),
+
+    defTese({
+      id: 'bancario_superendividamento_servidores',
+      areaId: 'bancario',
+      label: 'Superendividamento para Servidores Públicos',
+      leadExample: 'Prof. Marcelo Tavares',
+      keywords: 'bancario superendividamento servidores publicos consignado contracheque margem',
+      nicho: 'superendividamento para servidores públicos',
+      nicho_plural: 'servidores públicos superendividados',
+      oferta: 'repactuação judicial de dívidas e limitação de descontos no contracheque pela Lei do Superendividamento',
+      dor_principal: 'ver o contracheque quase zerado por consignados e empréstimos que comprometem o sustento da família',
+      objetivo: 'limitar os descontos sufocantes e criar um plano judicial justo de pagamento preservando o mínimo existencial',
+      prova_social: 'ajudamos servidores municipais, estaduais e federais a recuperarem fôlego no contracheque dentro da lei',
+      doc_pedir: 'os últimos 3 contracheques, lista dos bancos e despesas básicas da família',
+      prazo_urgencia: 'parar de renovar consignados e agir logo interrompe o sangramento mensal no seu salário',
+      condicao_clara: 'conversa 100% sigilosa e proposta transparente adequada à sua realidade atual',
+      p1: 'Você é servidor municipal, estadual ou federal e quanto do contracheque está indo para empréstimos hoje?',
+      p2: 'Os descontos acontecem só na folha ou também estão levando o dinheiro direto da conta corrente?',
+      p3: 'Esse comprometimento já está apertando despesas essenciais da sua casa?',
+      obj_especifica: 'Usar a Lei do Superendividamento é um direito federal do consumidor e não traz nenhum prejuízo funcional ao seu cargo público.'
+    }),
+
+    defTese({
+      id: 'bancario_tarifas',
+      areaId: 'bancario',
+      label: 'Cobrança Indevida de Tarifas Bancárias',
+      leadExample: 'Valdir Oliveira',
+      keywords: 'bancario tarifas bancarias cesta servicos cessao cobranca indevida conta corrente',
+      nicho: 'cobrança indevida de tarifas bancárias',
+      nicho_plural: 'correntistas cobrados por tarifas indevidas',
+      oferta: 'cancelamento de tarifas e cestas cobradas sem autorização com devolução em dobro dos valores pagos',
+      dor_principal: 'sofrer descontos mensais de pacotes ou tarifas bancárias que você nunca autorizou',
+      objetivo: 'encerrar os descontos indevidos na conta e receber de volta em dobro o que foi cobrado',
+      prova_social: 'cancelamos tarifas bancárias abusivas e recuperamos valores em dobro para correntistas',
+      doc_pedir: 'extratos bancários mostrando os descontos das tarifas e RG/CPF',
+      prazo_urgencia: 'quanto antes revisarmos o extrato, mais rápido travamos o desconto mensal e pedimos a restituição',
+      condicao_clara: 'olhamos o seu extrato sem custo para confirmar se a cobrança é irregular',
+      p1: 'Qual é o banco e qual tarifa ou cesta de serviços aparece descontada todo mês na sua conta?',
+      p2: 'Há mais ou menos quanto tempo esses descontos acontecem e qual o valor mensal?',
+      p3: 'Você chegou a autorizar esse pacote ou tentou cancelar e continuaram cobrando?',
+      obj_especifica: 'Somando vários anos de cobrança em dobro e corrigidos, o valor costuma surpreender, além de acabar com o desconto todo mês.'
+    }),
 
     // =========================================================================
-    // 5. DIREITO IMOBILIÁRIO (B2C — 3 TESES)
+    // 4. DIREITO PREVIDENCIÁRIO (B2C - 12 TESES PURAS)
     // =========================================================================
-    imob_distrato: {
+    defTese({
+      id: 'prev_bpc_autismo_tdah',
+      areaId: 'previdenciario',
+      label: 'BPC / LOAS para Autismo (TEA) e TDAH',
+      leadExample: 'Mariana Souza',
+      keywords: 'previdenciario bpc loas autismo tea tdah crianca deficiencia inss salario minimo',
+      nicho: 'BPC/LOAS para autismo ou TDAH',
+      nicho_plural: 'famílias buscando BPC/LOAS para TEA ou TDAH',
+      oferta: 'encaminhamento completo do BPC/LOAS de um salário mínimo mensal para pessoas com autismo ou TDAH',
+      dor_principal: 'arcar sozinho com terapias e cuidados sem o benefício ou ter o pedido negado pelo INSS',
+      objetivo: 'garantir um salário mínimo por mês no INSS para apoiar o tratamento e a família',
+      prova_social: 'ajudamos dezenas de famílias de crianças com autismo e TDAH a conquistarem o BPC/LOAS',
+      doc_pedir: 'laudo médico com CID, comprovante do CadÚnico e documentos da família',
+      prazo_urgencia: 'quanto antes protocolar corretamente, mais cedo começa a valer a data do benefício',
+      condicao_clara: 'fazemos a análise inicial gratuita e explicamos tudo com calma antes de qualquer passo',
+      p1: 'O benefício é para seu filho ou outro familiar, e vocês já têm o laudo médico com o diagnóstico?',
+      p2: 'Vocês já têm inscrição atualizada no CadÚnico e quantas pessoas moram na casa?',
+      p3: 'Já chegaram a pedir no INSS antes ou seria o primeiro pedido?',
+      obj_especifica: 'Mesmo quando a renda passa um pouco da conta seca do INSS, na Justiça dá para descontar gastos com saúde, terapias e remédios.'
+    }),
+
+    defTese({
+      id: 'prev_bpc_idoso',
+      areaId: 'previdenciario',
+      label: 'BPC / LOAS para Idoso (65+ anos)',
+      leadExample: 'Sr. Antônio Carlos',
+      keywords: 'previdenciario bpc loas idoso 65 anos assistencial inss salario minimo',
+      nicho: 'BPC/LOAS para idoso acima de 65 anos',
+      nicho_plural: 'idosos buscando BPC/LOAS',
+      oferta: 'assessoria para conquistar o BPC/LOAS de um salário mínimo mensal sem precisar ter contribuído ao INSS',
+      dor_principal: 'chegar aos 65 anos sem renda própria ou enfrentar negativa burocrática no INSS',
+      objetivo: 'garantir um salário mínimo todo mês com segurança para o idoso',
+      prova_social: 'ajudamos idosos a destravarem o BPC/LOAS no INSS e na Justiça mesmo após negativas',
+      doc_pedir: 'RG e CPF de quem mora na casa e o comprovante do CadÚnico',
+      prazo_urgencia: 'cada mês sem dar entrada corretamente é um salário mínimo que o idoso deixa de receber',
+      condicao_clara: 'atendimento simples, sem burocracia e com análise inicial gratuita',
+      p1: 'O benefício é para você mesmo ou para um familiar, e a pessoa já tem 65 anos ou mais?',
+      p2: 'Quantas pessoas moram na casa e o cadastro no CadÚnico já está atualizado?',
+      p3: 'Vocês já chegaram a tentar pedir no INSS ou ainda vão fazer o primeiro pedido?',
+      obj_especifica: 'Para o BPC/LOAS Idoso não precisa nunca ter contribuído para o INSS. Basta ter 65 anos ou mais e preencher o critério de renda.'
+    }),
+
+    defTese({
+      id: 'prev_aposentadoria',
+      areaId: 'previdenciario',
+      label: 'Aposentadoria (Idade e Regras de Transição)',
+      leadExample: 'José Roberto',
+      keywords: 'previdenciario aposentadoria idade tempo contribuicao inss reforma transicao pontos',
+      nicho: 'aposentadoria no INSS',
+      nicho_plural: 'segurados próximos da aposentadoria',
+      oferta: 'análise das regras de aposentadoria e encaminhamento seguro para conquistar o melhor valor',
+      dor_principal: 'dar entrada sozinho no INSS e ter o pedido negado ou receber um valor menor do que teria direito',
+      objetivo: 'garantir a aposentadoria na regra mais vantajosa e sem erros no cálculo',
+      prova_social: 'ajudamos segurados a encontrarem tempo esquecido no CNIS e conquistarem aposentadorias melhores',
+      doc_pedir: 'extrato do CNIS no Meu INSS, carteiras de trabalho e RG/CPF',
+      prazo_urgencia: 'as regras de transição mudam todo ano, então conferir seu tempo agora evita perder dinheiro',
+      condicao_clara: 'primeiro conferimos seu histórico no INSS para mostrar exatamente qual o melhor caminho',
+      p1: 'Qual a sua idade hoje e aproximadamente quantos anos de contribuição ao INSS você soma?',
+      p2: 'Você já chegou a fazer algum pedido no Meu INSS ou ainda vai dar entrada?',
+      p3: 'Teve algum período sem registro ou de trabalho especial que não aparece direito no sistema?',
+      obj_especifica: 'O simulador do Meu INSS costuma ignorar períodos antigos e pendências, fazendo muita gente receber menos para o resto da vida.'
+    }),
+
+    defTese({
+      id: 'prev_aposentadoria_rural',
+      areaId: 'previdenciario',
+      label: 'Aposentadoria Rural',
+      leadExample: 'Dona Francisca',
+      keywords: 'previdenciario aposentadoria rural roca campo agricultura lavrador 55 60 anos',
+      nicho: 'aposentadoria rural',
+      nicho_plural: 'trabalhadores rurais',
+      oferta: 'organização das provas rurais e pedido completo de aposentadoria rural (55 anos mulher e 60 homem)',
+      dor_principal: 'trabalhar a vida toda na roça e ter o benefício negado pelo INSS por falta de organização dos documentos',
+      objetivo: 'garantir a aposentadoria rural 5 anos mais cedo, mesmo sem ter pago carnê em economia familiar',
+      prova_social: 'conquistamos aposentadorias rurais para trabalhadores do campo que tinham tido o pedido negado',
+      doc_pedir: 'RG/CPF e documentos que mostrem o tempo na roça (notas de produtor, sindicato, certidões antigas)',
+      prazo_urgencia: 'quem já completou a idade e 15 anos de atividade rural já pode dar entrada para não perder meses',
+      condicao_clara: 'avaliamos os documentos rurais sem custo e explicamos tudo de forma simples',
+      p1: 'Esse pedido é para você ou para um familiar, e qual a idade hoje?',
+      p2: 'O trabalho sempre foi na roça em família ou também teve carteira assinada na cidade?',
+      p3: 'Vocês já tentaram pedir no INSS antes ou ainda precisam ver quais papéis servem?',
+      obj_especifica: 'Mesmo com poucos papéis no seu nome, certidões antigas, documento dos pais e declaração do sindicato ajudam muito a provar o tempo rural.'
+    }),
+
+    defTese({
+      id: 'prev_aposentadoria_esp_industria',
+      areaId: 'previdenciario',
+      label: 'Aposentadoria Especial (Indústria)',
+      leadExample: 'Marcos Vinícius',
+      keywords: 'previdenciario aposentadoria especial industria ruido calor quimico ppp ltcat',
+      nicho: 'aposentadoria especial na indústria',
+      nicho_plural: 'trabalhadores industriais',
+      oferta: 'revisão de PPP/LTCAT e encaminhamento de aposentadoria especial para trabalhadores expostos a agentes nocivos',
+      dor_principal: 'trabalhar décadas com ruído, calor ou químicos e o INSS recusar o tempo especial por erros no PPP',
+      objetivo: 'reconhecer todo o tempo especial para se aposentar mais cedo e com valor melhor',
+      prova_social: 'reconhecemos tempo especial de trabalhadores da indústria mesmo quando o INSS havia negado',
+      doc_pedir: 'carteiras de trabalho, extrato CNIS e os PPPs das empresas',
+      prazo_urgencia: 'conferir e corrigir o PPP enquanto a empresa está ativa evita dor de cabeça lá na frente',
+      condicao_clara: 'fazemos primeiro a análise técnica do seu PPP e do seu tempo no INSS',
+      p1: 'Qual a sua idade hoje e em qual função na indústria você trabalhou exposto a ruído, calor ou químicos?',
+      p2: 'Ao todo, quantos anos você trabalhou nesse ambiente e já tem os PPPs das empresas?',
+      p3: 'O INSS já chegou a negar algum período especial seu?',
+      obj_especifica: 'No caso de ruído acima do limite legal, o STF já decidiu que o uso de protetor auricular não retira o direito à aposentadoria especial.'
+    }),
+
+    defTese({
+      id: 'prev_aposentadoria_esp_caminhoneiros',
+      areaId: 'previdenciario',
+      label: 'Aposentadoria Especial para Caminhoneiros',
+      leadExample: 'Sérgio Rodrigues',
+      keywords: 'previdenciario aposentadoria especial caminhoneiros motorista caminhao 25 anos estrada',
+      nicho: 'aposentadoria especial para caminhoneiro',
+      nicho_plural: 'motoristas de caminhão',
+      oferta: 'reconhecimento dos 25 anos de estrada para aposentadoria especial de caminhoneiro CLT ou autônomo',
+      dor_principal: 'rodar décadas na estrada enfrentando vibração e carga pesada e o INSS não reconhecer o tempo especial',
+      objetivo: 'comprovar o tempo especial de caminhoneiro e garantir a aposentadoria mais cedo',
+      prova_social: 'ajudamos caminhoneiros registrados e autônomos a comprovarem o tempo especial no INSS',
+      doc_pedir: 'CNH, extrato CNIS, PPPs se registrado ou notas e recibos de frete se autônomo',
+      prazo_urgencia: 'reunir documentos antigos de transportadoras fica mais difícil com o tempo',
+      condicao_clara: 'resolvemos tudo pelo WhatsApp para facilitar sua rotina na estrada',
+      p1: 'Qual a sua idade hoje e há quantos anos você dirige caminhão (CLT ou autônomo)?',
+      p2: 'Você mantinha as contribuições do INSS em dia durante esses anos na estrada?',
+      p3: 'Já chegou a pedir a aposentadoria no INSS e eles cortaram o tempo especial?',
+      obj_especifica: 'Mesmo caminhoneiro autônomo consegue comprovar a atividade especial usando CNH, notas de frete, recibos e laudo técnico.'
+    }),
+
+    defTese({
+      id: 'prev_auxilio_doenca',
+      areaId: 'previdenciario',
+      label: 'Auxílio-Doença (Incapacidade Temporária)',
+      leadExample: 'Cláudio Ferreira',
+      keywords: 'previdenciario auxilio doenca incapacidade temporaria pericia inss negado afastamento',
+      nicho: 'auxílio-doença no INSS',
+      nicho_plural: 'segurados afastados por doença',
+      oferta: 'recurso e ação para conceder ou restabelecer o auxílio-doença após negativa ou alta indevida do INSS',
+      dor_principal: 'estar sem condições de trabalhar por problema de saúde e ver o INSS negar ou cortar o benefício na perícia',
+      objetivo: 'garantir a volta do benefício com perícia judicial justa e receber os valores atrasados',
+      prova_social: 'revertemos perícias injustas do INSS garantindo o benefício e os atrasados para segurados afastados',
+      doc_pedir: 'laudos e atestados recentes com CID, exames e a carta de negativa do INSS',
+      prazo_urgencia: 'agir logo após a negativa evita perder a qualidade de segurado e garante os atrasados',
+      condicao_clara: 'análise inicial gratuita dos seus laudos e condições pensadas para quem está afastado',
+      p1: 'Qual problema de saúde está te impedindo de trabalhar hoje e há quanto tempo você está afastado?',
+      p2: 'Você já passou por perícia no INSS e foi negado ou ainda vai fazer o primeiro pedido?',
+      p3: 'Você já está com laudo médico recente indicando o CID e o tempo de afastamento?',
+      obj_especifica: 'Na Justiça você passa por um médico perito imparcial nomeado pelo juiz, que analisa seus exames com calma e pode liberar os atrasados.'
+    }),
+
+    defTese({
+      id: 'prev_auxilio_acidente',
+      areaId: 'previdenciario',
+      label: 'Auxílio-Acidente (Sequela Permanente)',
+      leadExample: 'Marcos Antônio',
+      keywords: 'previdenciario auxilio acidente sequela reducao capacidade indenizatorio inss',
+      nicho: 'auxílio-acidente no INSS',
+      nicho_plural: 'trabalhadores com sequela de acidente',
+      oferta: 'pedido judicial de auxílio-acidente mensal pago mesmo continuando a trabalhar até a aposentadoria',
+      dor_principal: 'ter sofrido um acidente com sequela permanente que reduz sua capacidade e não receber a indenização mensal do INSS',
+      objetivo: 'conquistar o benefício mensal vitalício até a aposentadoria junto com os atrasados dos últimos 5 anos',
+      prova_social: 'garantimos auxílio-acidente mensal e atrasados para trabalhadores que ficaram com sequela após acidente',
+      doc_pedir: 'exames, laudos médicos da lesão, prontuário do acidente e carteira de trabalho',
+      prazo_urgencia: 'mesmo que o acidente tenha sido há anos, cada mês sem pedir deixa dinheiro de retroativo para trás',
+      condicao_clara: 'avaliamos seus exames sem custo e explicamos tudo com transparência',
+      p1: 'Quando aconteceu o acidente (no trabalho ou fora dele) e qual sequela ficou?',
+      p2: 'Na época do acidente você estava trabalhando de carteira assinada ou contribuindo ao INSS?',
+      p3: 'Você sabia que pode receber o auxílio-acidente todo mês mesmo trabalhando normalmente hoje?',
+      obj_especifica: 'O auxílio-acidente não impede você de trabalhar de carteira assinada. Ele soma ao seu salário todo mês como indenização pela sequela.'
+    }),
+
+    defTese({
+      id: 'prev_salario_maternidade',
+      areaId: 'previdenciario',
+      label: 'Salário-Maternidade',
+      leadExample: 'Juliana Oliveira',
+      keywords: 'previdenciario salario maternidade auxilio bebe gestante mae desempregada mei inss',
+      nicho: 'salário-maternidade pelo INSS',
+      nicho_plural: 'mães seguradas do INSS',
+      oferta: 'verificação de direito e pedido do salário-maternidade de 120 dias pelo INSS',
+      dor_principal: 'estar cuidando do bebê sem receber o salário-maternidade ou ter tido o pedido negado pelo INSS',
+      objetivo: 'receber os 4 meses de salário-maternidade no INSS de forma rápida e sem complicação',
+      prova_social: 'ajudamos mães desempregadas, MEIs e trabalhadoras a receberem o salário-maternidade pelo INSS',
+      doc_pedir: 'certidão de nascimento do bebê, carteira de trabalho e extrato CNIS',
+      prazo_urgencia: 'dá para pedir até 5 anos após o parto, mas conferir hoje já adianta o valor na sua conta',
+      condicao_clara: 'verificamos seu direito sem custo direto pelo WhatsApp',
+      p1: 'Seu bebê já nasceu ou você está gestante? Se já nasceu, qual a data de nascimento?',
+      p2: 'Antes do parto você trabalhava registrada, pagava MEI ou tinha saído do emprego recentemente?',
+      p3: 'Você já chegou a fazer o pedido no Meu INSS ou ainda não tentou?',
+      obj_especifica: 'Mesmo quem saiu do emprego antes de engravidar pode ter direito pelo período de graça do INSS. Vale muito a pena conferirmos seu extrato.'
+    }),
+
+    defTese({
+      id: 'prev_salario_maternidade_pescadoras',
+      areaId: 'previdenciario',
+      label: 'Salário-Maternidade para Pescadoras Artesanais',
+      leadExample: 'Raimunda Nonata',
+      keywords: 'previdenciario salario maternidade pescadora artesanal pesca rgp colonia inss',
+      nicho: 'salário-maternidade para pescadora artesanal',
+      nicho_plural: 'pescadoras artesanais',
+      oferta: 'encaminhamento completo do salário-maternidade de 120 dias para pescadoras artesanais',
+      dor_principal: 'ter o salário-maternidade negado pelo INSS por burocracia no registro da pesca',
+      objetivo: 'receber os 120 dias de benefício para cuidar do bebê com mais tranquilidade',
+      prova_social: 'garantimos o salário-maternidade para pescadoras artesanais mesmo após negativas do INSS',
+      doc_pedir: 'RG/CPF, certidão de nascimento do bebê e comprovantes da pesca ou colônia',
+      prazo_urgencia: 'se o bebê nasceu nos últimos 5 anos e você não recebeu, ainda dá tempo de buscar esse valor',
+      condicao_clara: 'fazemos a análise sem custo e resolvemos tudo pelo WhatsApp',
+      p1: 'Seu bebê já nasceu ou você está gestante agora?',
+      p2: 'Você tem registro de pescadora artesanal (RGP) ou ligação com colônia de pescadores?',
+      p3: 'Já chegou a pedir no INSS antes ou seria a primeira vez?',
+      obj_especifica: 'Mesmo se o registro na colônia estiver incompleto, existem outras provas da pesca artesanal aceitas pelo INSS e pela Justiça.'
+    }),
+
+    defTese({
+      id: 'prev_planejamento',
+      areaId: 'previdenciario',
+      label: 'Planejamento Previdenciário',
+      leadExample: 'Ricardo Nogueira',
+      keywords: 'previdenciario planejamento simulacao aposentadoria cnis contribuicao valor',
+      nicho: 'planejamento previdenciário',
+      nicho_plural: 'segurados planejando a aposentadoria',
+      oferta: 'estudo completo de planejamento previdenciário com auditoria do CNIS e simulações de cenários',
+      dor_principal: 'pagar INSS sem cálculo e descobrir tarde demais que jogou dinheiro fora ou vai receber menos',
+      objetivo: 'descobrir a data certa e a contribuição ideal para conquistar a maior aposentadoria possível',
+      prova_social: 'clientes aumentaram o valor da futura aposentadoria e economizaram em contribuições desnecessárias',
+      doc_pedir: 'extrato CNIS completo do Meu INSS e carteiras de trabalho',
+      prazo_urgencia: 'cada mês contribuindo sem estratégia pode significar dinheiro perdido no INSS',
+      condicao_clara: 'explicamos exatamente o que entra no estudo e o valor fechado antes de iniciar',
+      p1: 'Qual a sua idade hoje e como você contribui para o INSS (CLT, autônomo, empresário ou servidor)?',
+      p2: 'Em quantos anos você pretende se aposentar e qual sua principal dúvida hoje?',
+      p3: 'Você já chegou a conferir o seu extrato CNIS para ver se há períodos faltando?',
+      obj_especifica: 'O melhor momento para planejar é justamente alguns anos antes, quando ainda dá tempo de corrigir falhas e ajustar as contribuições.'
+    }),
+
+    defTese({
+      id: 'prev_revisao_vida_toda',
+      areaId: 'previdenciario',
+      label: 'Revisão de Benefício / Vida Toda',
+      leadExample: 'Sr. Paulo Henrique',
+      keywords: 'previdenciario revisao vida toda calculo beneficio aposentadoria 1994 erro inss',
+      nicho: 'revisão de benefício do INSS',
+      nicho_plural: 'aposentados buscando revisão do benefício',
+      oferta: 'auditoria da carta de concessão e cálculo prévio para verificar direito a revisão do benefício',
+      dor_principal: 'ter contribuído com bons salários ao longo da vida e receber uma aposentadoria abaixo do esperado',
+      objetivo: 'verificar com cálculo exato se existe erro do INSS ou tese válida para aumentar o benefício',
+      prova_social: 'realizamos auditorias previdenciárias rigorosas que identificam erros reais de cálculo no benefício',
+      doc_pedir: 'carta de concessão, extrato CNIS e comprovantes de salários antigos',
+      prazo_urgencia: 'existe o prazo legal de 10 anos desde o primeiro pagamento do benefício para pedir revisão',
+      condicao_clara: 'só recomendamos avançar se o cálculo matemático confirmar vantagem real e segurança jurídica',
+      p1: 'Em qual ano você começou a receber a sua aposentadoria no INSS?',
+      p2: 'Você teve salários mais altos antes de julho de 1994 ou desconfia de algum período que ficou fora?',
+      p3: 'Você consegue acessar a sua carta de concessão no Meu INSS para conferirmos?',
+      obj_especifica: 'Como houve decisões recentes no STF sobre a Vida Toda, fazemos uma auditoria completa na carta de concessão para checar também erros de cálculo do INSS.'
+    }),
+
+    // =========================================================================
+    // 5. DIREITO IMOBILIÁRIO (B2C - 4 TESES PURAS)
+    // =========================================================================
+    defTese({
       id: 'imob_distrato',
-      group: '🏠 Imobiliário (B2C)',
-      label: 'Distrato Imobiliário & Atraso de Obra',
-      emoji: '🏗️',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'imobiliario',
+      label: 'Distrato Imobiliário',
       leadExample: 'Felipe Augusto',
-      commGuidance: 'Comunicação B2C consultiva e protetiva (imóvel é o maior patrimônio do cliente): foco em impedir retenção abusiva pela construtora, recuperar valores corrigidos (até 100% em caso de atraso de obra) e anular cláusulas ilegais.',
-      context: {
-        nicho: 'distrato imobiliário ou atraso de obra',
-        nicho_plural: 'compradores de imóveis na planta',
-        oferta: 'assessoria e ação de distrato imobiliário ou atraso de obra para devolver valores pagos corrigidos e anular retenções abusivas da construtora',
-        dor_principal: 'precisar cancelar a compra do imóvel ou sofrer atraso na entrega das chaves e a construtora querer reter quase todo o dinheiro que você suou para pagar',
-        objetivo: 'rescindir o contrato com segurança, anular cláusulas de perda total e recuperar o maior percentual possível (ou 100% + indenização se a culpa for da construtora)',
-        prova_social: 'recuperamos valores retidos indevidamente por construtoras e loteadoras e garantimos indenizações por atraso de obra para dezenas de compradores',
-        doc_pedir: 'contrato de compra e venda (e quadro-resumo), extratos/boletos das parcelas pagas e e-mails/conversas com a construtora',
-        diagnostico_nome: 'análise técnica do seu contrato com a construtora',
-        prazo_urgencia: 'nunca assine o termo de distrato pronto da construtora antes de um advogado revisar — assinar errado pode fazer você abrir mão de dezenas de milhares de reais',
-        modelo_honorarios: 'primeiro analisamos seu contrato e calculamos exatamente quanto você tem direito a receber de volta antes de qualquer decisão',
-        pergunta_situacao_1: 'Seu caso hoje é desistência da compra (distrato) por dificuldade financeira/mudança de planos, ou a construtora atrasou a entrega da obra?',
-        pergunta_situacao_2: 'Qual é a construtora/loteadora, em que ano você assinou o contrato e aproximadamente quanto já pagou até agora?',
-        pergunta_dor: 'A construtora já chegou a te apresentar alguma proposta de devolução com desconto absurdo ou multa de perda total?',
-        objecao_especifica: '4️⃣ "No contrato que eu assinei diz que se eu desistir perco quase tudo":\n"As construtoras colocam essas cláusulas de propósito para assustar o comprador, #primeiroNome! Mas o Código de Defesa do Consumidor e os tribunais anulam cláusulas de perda total ou retenção abusiva. Por isso é essencial revisar o contrato antes de aceitar qualquer acordo."',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 🏠
+      keywords: 'imobiliario distrato rescisao contrato imovel construtora devolucao valores loteamento',
+      nicho: 'distrato imobiliário',
+      nicho_plural: 'compradores em distrato imobiliário',
+      oferta: 'assessoria e ação de distrato imobiliário para recuperar os valores pagos e anular retenções abusivas',
+      dor_principal: 'precisar cancelar a compra do imóvel e a construtora querer ficar com quase tudo o que você pagou',
+      objetivo: 'rescindir o contrato com segurança e receber de volta o maior percentual possível corrigido',
+      prova_social: 'recuperamos valores retidos indevidamente por construtoras e loteadoras em distratos',
+      doc_pedir: 'contrato de compra e venda e extrato das parcelas já pagas',
+      prazo_urgencia: 'não assine o termo de distrato pronto da construtora antes de revisar, para não abrir mão do seu dinheiro',
+      condicao_clara: 'analisamos o seu contrato e calculamos o valor a recuperar antes de você decidir',
+      p1: 'Qual é a construtora ou loteadora e em qual ano você assinou o contrato?',
+      p2: 'Aproximadamente quanto você já pagou até agora no imóvel?',
+      p3: 'A construtora já te mandou alguma proposta de devolução com desconto muito alto?',
+      obj_especifica: 'Cláusulas de perda total são abusivas pela Justiça. Revisar o contrato antes evita aceitar uma devolução muito menor do que a devida.'
+    }),
 
-Vi seu contato sobre {nicho}. Uma dica importante logo de início: não assine nenhum termo de distrato da construtora antes de revisar as cláusulas!
+    defTese({
+      id: 'imob_atraso_obra',
+      areaId: 'imobiliario',
+      label: 'Atraso na Entrega de Obra',
+      leadExample: 'Daniela Ferreira',
+      keywords: 'imobiliario atraso entrega obra construtora chaves aluguel indenizacao',
+      nicho: 'atraso na entrega de obra',
+      nicho_plural: 'compradores prejudicados por atraso de obra',
+      oferta: 'ação por atraso de obra para cobrar indenização, aluguéis do período e congelamento de saldo',
+      dor_principal: 'pagar em dia pelo imóvel na planta e ver a construtora atrasar meses além do prazo de entrega',
+      objetivo: 'receber compensação financeira pelo atraso ou cancelar o contrato com devolução integral',
+      prova_social: 'garantimos indenizações e reembolso de aluguéis para compradores prejudicados por atrasos de obra',
+      doc_pedir: 'contrato de compra e venda, quadro-resumo com a data prevista e extratos pagos',
+      prazo_urgencia: 'assim que passa o prazo de tolerância de 180 dias, seus direitos de cobrança já estão valendo',
+      condicao_clara: 'conferimos a data de entrega e a tolerância do seu contrato sem compromisso',
+      p1: 'Qual era a data prevista de entrega das chaves no contrato e há quantos meses está atrasada?',
+      p2: 'Você pretende ficar com o imóvel e cobrar a indenização ou prefere cancelar a compra?',
+      p3: 'Você está pagando aluguel ou taxa de evolução de obra por causa desse atraso?',
+      obj_especifica: 'Passado o prazo de tolerância de 180 dias, o atraso gera responsabilidade da construtora por lucros cessantes e danos.'
+    }),
 
-Me conta rapidinho: você quer cancelar a compra (distrato) ou está enfrentando atraso na entrega das chaves? E mais ou menos quanto já pagou?`
-      }
-    },
-
-    imob_usucapiao: {
+    defTese({
       id: 'imob_usucapiao',
-      group: '🏠 Imobiliário (B2C)',
-      label: 'Usucapião (Urbana, Rural, Extraordinária)',
-      emoji: '🏡',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Em validação',
+      areaId: 'imobiliario',
+      label: 'Usucapião de Imóvel',
       leadExample: 'Sr. Geraldo Magela',
-      commGuidance: 'Comunicação B2C consultiva e tranquilizadora: o cliente mora/produz no imóvel há anos sem escritura e tem medo de perder o patrimônio ou não conseguir vender/deixar para os filhos. Foco em Usucapião Extrajudicial (cartório) ou Judicial e segurança definitiva.',
-      context: {
-        nicho: 'usucapião de imóvel',
-        nicho_plural: 'possuidores buscando escritura por usucapião',
-        oferta: 'processo de usucapião (extrajudicial em cartório ou judicial) para conquistar a escritura e matrícula definitiva do seu imóvel',
-        dor_principal: 'morar ou cuidar de um imóvel há anos sem escritura no nome, sem segurança jurídica, sem poder financiar ou vender pelo valor real',
-        objetivo: 'regularizar definitivamente a propriedade do imóvel no seu nome, valorizando o patrimônio e protegendo sua família',
-        prova_social: 'conduzimos processos de usucapião urbana e rural (em cartório e judiciais), entregando a matrícula definitiva para famílias que esperavam há décadas',
-        doc_pedir: 'contas antigas de água/luz/IPTU, contrato de gaveta/recibos de compra, comprovantes de melhorias e dados de vizinhos/testemunhas',
-        diagnostico_nome: 'análise documental para enquadramento da sua usucapião',
-        prazo_urgencia: 'imóvel sem escritura corre risco em disputas de herança, dívidas do antigo dono e perde até 30% do valor na hora da venda',
-        modelo_honorarios: 'explicamos todas as etapas e custos (cartório/processo/honorários) de forma clara e planejada antes de iniciar',
-        pergunta_situacao_1: 'O imóvel é urbano (casa/terreno) ou rural, e há quantos anos você (ou sua família) está na posse mansa e pacífica dele?',
-        pergunta_situacao_2: 'Você possui algum contrato de gaveta/recibo antigo ou mora lá por herança/posse direta? O imóvel tem até 250 m² (urbano) ou 50 hectares (rural)?',
-        pergunta_dor: 'Existe alguma disputa ou oposição de antigos donos/herdeiros hoje, ou a posse é 100% tranquila?',
-        objecao_especifica: '4️⃣ "Eu ouvi dizer que usucapião demora 10 anos na Justiça":\n"Antigamente demorava muito mesmo, #primeiroNome! Mas hoje, quando a documentação está bem montada e não há briga, muitas vezes conseguimos fazer a Usucapião Extrajudicial direto em cartório — que é muito mais rápida e segura."',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 🏡
+      keywords: 'imobiliario usucapiao escritura matricula posse imovel urbano rural cartorio',
+      nicho: 'usucapião de imóvel',
+      nicho_plural: 'possuidores buscando escritura por usucapião',
+      oferta: 'processo de usucapião em cartório ou judicial para colocar a escritura definitiva no seu nome',
+      dor_principal: 'morar ou cuidar de um imóvel há anos sem escritura, sem segurança e sem poder financiar ou vender bem',
+      objetivo: 'conquistar a matrícula definitiva do imóvel no seu nome e valorizar o patrimônio',
+      prova_social: 'regularizamos imóveis urbanos e rurais por usucapião em cartório e na Justiça',
+      doc_pedir: 'contas antigas de água, luz ou IPTU e contratos ou recibos de posse',
+      prazo_urgencia: 'imóvel sem escritura desvaloriza na venda e fica vulnerável a disputas ou dívidas antigas',
+      condicao_clara: 'mapeamos a modalidade mais rápida (5, 10 ou 15 anos) e todos os custos antes de começar',
+      p1: 'O imóvel é urbano ou rural e há quantos anos você ou sua família está na posse dele?',
+      p2: 'A posse é totalmente pacífica ou existe alguma briga com antigos donos ou herdeiros?',
+      p3: 'Você guarda contas antigas de água, luz, IPTU ou contrato de gaveta?',
+      obj_especifica: 'Hoje, quando a documentação está organizada e não há disputa, muitos casos podem ser feitos direto em cartório, muito mais rápido.'
+    }),
 
-Vi seu interesse em regularizar seu imóvel através de {nicho}. Hoje existem modalidades de 5, 10 e 15 anos — inclusive com possibilidade de fazer direto em cartório.
-
-Me conta rapidinho: o imóvel é urbano ou rural, e há mais ou menos quantos anos você tem a posse dele?`
-      }
-    },
-
-    imob_regularizacao: {
+    defTese({
       id: 'imob_regularizacao',
-      group: '🏠 Imobiliário (B2C)',
-      label: 'Regularização de Imóveis (Escritura & Matrícula)',
-      emoji: '📜',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Em validação',
+      areaId: 'imobiliario',
+      label: 'Regularização de Imóveis',
       leadExample: 'Patrícia Campos',
-      commGuidance: 'Comunicação B2C consultiva e patrimonial: foco em destravar venda/financiamento, valorizar o imóvel em até 30%+, atualizar matrícula no cartório e trazer segurança jurídica completa.',
-      context: {
-        nicho: 'regularização de imóvel',
-        nicho_plural: 'proprietários de imóveis irregulares',
-        oferta: 'regularização completa de imóveis (verificação documental, escritura, averbação de construção, matrícula no cartório e adequação urbanística/ambiental)',
-        dor_principal: 'ter um imóvel irregular (contrato de gaveta, construção não averbada ou matrícula desatualizada) que trava vendas, impede financiamento e desvaloriza o bem',
-        objetivo: 'colocar toda a documentação do imóvel em dia no Cartório e na Prefeitura para garantir segurança jurídica e valorização imediata',
-        prova_social: 'regularizamos imóveis urbanos e rurais destravando escrituras, averbações e vendas financiadas com total segurança jurídica',
-        doc_pedir: 'contrato de compra e venda, certidão de matrícula (se houver), carnê de IPTU/ITR e planta/alvará (se construído)',
-        diagnostico_nome: 'diagnóstico documental do seu imóvel',
-        prazo_urgencia: 'deixar a documentação parada trava qualquer oportunidade de venda financiada e pode gerar multas ou complicações futuras em inventário',
-        modelo_honorarios: 'primeiro fazemos o diagnóstico documental para mapear exatamente qual o caminho mais rápido e econômico para o seu imóvel',
-        pergunta_situacao_1: 'Qual é hoje a pendência principal do imóvel: só tem contrato de gaveta, falta averbar a construção, tem pendência de inventário ou problema na matrícula?',
-        pergunta_situacao_2: 'O imóvel é urbano ou rural e em qual cidade/estado está localizado?',
-        pergunta_dor: 'Você está precisando regularizar para vender/financiar agora ou para garantir a segurança do patrimônio da família?',
-        objecao_especifica: '4️⃣ "Um despachante não resolve isso sozinho?":\n"Para burocracias simples sim, #primeiroNome, mas quando envolve cadeia de contratos, cartório de registro, prefeitura, inventário ou riscos de nulidade, o advogado imobiliário evita que você gaste dinheiro duas vezes no caminho errado e garante segurança jurídica definitiva."',
-        tom: 'consultivo'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 📜
-
-Vi seu interesse em {nicho}. Imóvel regularizado valoriza muito mais e traz paz para vender, financiar ou proteger sua família.
-
-Me conta rapidinho qual é a situação da documentação do imóvel hoje (contrato de gaveta, falta escritura, averbação ou pendência no cartório)?`
-      }
-    },
+      keywords: 'imobiliario regularizacao imoveis escritura averbacao matricula cartorio contrato gaveta',
+      nicho: 'regularização de imóvel',
+      nicho_plural: 'proprietários de imóveis irregulares',
+      oferta: 'regularização documental completa do imóvel no cartório e na prefeitura para dar segurança e valorização',
+      dor_principal: 'ter um imóvel com contrato de gaveta ou pendência de cartório que trava venda e financiamento',
+      objetivo: 'colocar a escritura e a matrícula em dia para valorizar o imóvel e proteger sua família',
+      prova_social: 'regularizamos escrituras e matrículas destravando vendas financiadas com segurança jurídica',
+      doc_pedir: 'contrato de compra e venda, matrícula se tiver e carnê de IPTU',
+      prazo_urgencia: 'deixar a documentação parada trava negócios e costuma encarecer a regularização depois',
+      condicao_clara: 'fazemos primeiro o diagnóstico documental para mostrar o caminho mais simples e econômico',
+      p1: 'Qual é a situação do imóvel hoje: só tem contrato de gaveta, falta averbar construção ou há pendência na matrícula?',
+      p2: 'Em qual cidade fica o imóvel e ele é urbano ou rural?',
+      p3: 'Você quer regularizar para vender agora ou para garantir a segurança da família?',
+      obj_especifica: 'O advogado imobiliário analisa toda a cadeia de documentos para evitar que você gaste duas vezes no caminho errado no cartório.'
+    }),
 
     // =========================================================================
-    // 6. DIREITO À SAÚDE (B2C — 2 TESES)
+    // 6. DIREITO À SAÚDE (B2C - 3 TESES PURAS)
     // =========================================================================
-    saude_medicamento_alto_custo: {
+    defTese({
       id: 'saude_medicamento_alto_custo',
-      group: '🏥 Saúde & Planos (B2C)',
-      label: 'Negativa de Medicamento de Alto Custo (Plano / SUS)',
-      emoji: '💊',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Em validação',
+      areaId: 'saude',
+      label: 'Negativa de Medicamento de Alto Custo',
       leadExample: 'Renata Vasconcelos',
-      commGuidance: 'Comunicação B2C de MÁXIMA EMPATIA E URGÊNCIA: paciente ou familiar aflito com doença grave sem acesso ao remédio essencial. Sem burocracia, acolhimento imediato, foco em liminar rápida (24h a 48h) contra plano de saúde ou SUS.',
-      context: {
-        nicho: 'negativa de medicamento de alto custo (Plano de Saúde ou SUS)',
-        nicho_plural: 'pacientes com negativa de medicamento',
-        oferta: 'ação judicial com pedido de liminar de urgência para obrigar o plano de saúde ou o SUS a fornecer o medicamento prescrito pelo médico',
-        dor_principal: 'ter um medicamento essencial de alto custo negado pelo plano de saúde ou pelo SUS mesmo com prescrição médica, colocando o tratamento e a vida em risco',
-        objetivo: 'conseguir a liberação rápida do medicamento por meio de liminar judicial (muitas vezes analisada em 24h a 48h)',
-        prova_social: 'obtivemos liminares de urgência obrigando planos de saúde e o poder público (SUS) a fornecerem medicamentos de alto custo rapidamente',
-        doc_pedir: 'receita/prescrição médica atualizada, relatório médico detalhando a doença e urgência, negativa por escrito/protocolo e carteirinha do plano (ou cartão SUS)',
-        diagnostico_nome: 'análise urgente de liminar para o seu medicamento',
-        prazo_urgencia: 'em casos de saúde cada dia sem a medicação prejudica o tratamento — com o laudo médico em mãos podemos protocolar o pedido de liminar com prioridade',
-        modelo_honorarios: 'atendimento humanizado e transparente — explicamos tudo com calma e clareza para focar no que mais importa: a sua saúde',
-        pergunta_situacao_1: 'Qual é o nome do medicamento prescrito e a negativa veio de um plano de saúde (qual?) ou do SUS?',
-        pergunta_situacao_2: 'Você já está com a receita e um relatório do médico explicando a doença e a urgência desse medicamento?',
-        pergunta_dor: 'Você já tem a negativa por escrito (ou número de protocolo) do convênio/SUS, e o tratamento está parado esperando essa liberação?',
-        objecao_especifica: '4️⃣ "O plano disse que o remédio está fora do rol da ANS / é de uso domiciliar":\n"Essa é a justificativa padrão dos planos, #primeiroNome, mas os tribunais já têm entendimento firme de que quem define o tratamento adequado é o médico que acompanha o paciente — não a operadora. Com um bom relatório médico, a chance de liminar é muito forte!"',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome! Aqui é {seu_nome}, da {sua_empresa} — atendimento prioritário em Direito à Saúde.
+      keywords: 'saude negativa medicamento alto custo plano de saude sus liminar receita',
+      nicho: 'negativa de medicamento de alto custo',
+      nicho_plural: 'pacientes com negativa de medicamento',
+      oferta: 'pedido de liminar de urgência para obrigar o plano de saúde ou o SUS a fornecer o medicamento prescrito',
+      dor_principal: 'ter um remédio essencial negado pelo plano ou pelo SUS mesmo com prescrição médica',
+      objetivo: 'conseguir a liberação rápida do medicamento por liminar judicial',
+      prova_social: 'obtivemos liminares rápidas garantindo medicamentos de alto custo contra planos de saúde e o SUS',
+      doc_pedir: 'receita médica, relatório detalhado do médico, negativa ou protocolo e carteirinha',
+      prazo_urgencia: 'em saúde cada dia conta, então com o laudo médico já conseguimos protocolar a liminar com prioridade',
+      condicao_clara: 'analisamos o seu relatório médico com prioridade e explicamos tudo com transparência',
+      p1: 'Qual é o medicamento prescrito e a negativa veio de um plano de saúde ou do SUS?',
+      p2: 'Você já tem a receita e o relatório do médico explicando a urgência do tratamento?',
+      p3: 'Já conseguiu a negativa por escrito ou número de protocolo?',
+      obj_especifica: 'Os tribunais entendem que quem define o tratamento adequado é o médico que acompanha o paciente, mesmo fora do rol da ANS.'
+    }),
 
-Vi que você está enfrentando uma {nicho}. Como saúde não pode esperar, me conta rapidinho: qual é o medicamento prescrito e a negativa foi pelo plano de saúde ou pelo SUS?`,
-        'sc-qualificacao': `Entendi, #primeiroNome! Quando há prescrição e relatório médico fundamentado, a Justiça costuma analisar a liminar em caráter de urgência para garantir {objetivo}.
-
-Você já tem em mãos agora:
-1) A receita e o relatório detalhado do médico?
-2) A negativa por escrito ou número de protocolo? ({doc_pedir})`
-      }
-    },
-
-    saude_reparadora_bariatrica: {
+    defTese({
       id: 'saude_reparadora_bariatrica',
-      group: '🏥 Saúde & Planos (B2C)',
+      areaId: 'saude',
       label: 'Negativa de Cirurgia Reparadora Pós-Bariátrica',
-      emoji: '🏥',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Em validação',
       leadExample: 'Vanessa Cristina',
-      commGuidance: 'Comunicação B2C acolhedora, empoderadora e técnica: paciente pós-bariátrica sofre com excesso de pele, assaduras, dermatites, dor nas costas e autoestima — e o plano nega dizendo que é "estética". Destacar que a Justiça reconhece como parte obrigatória do tratamento da obesidade.',
-      context: {
-        nicho: 'negativa de cirurgia reparadora pós-bariátrica',
-        nicho_plural: 'pacientes pós-bariátricos',
-        oferta: 'ação com pedido de liminar para obrigar o plano de saúde a custear integralmente as cirurgias reparadoras pós-bariátrica',
-        dor_principal: 'sofrer com excesso de pele, assaduras, dermatites, dores e impacto psicológico após a bariátrica e ver o plano negar a cirurgia alegando ser "estética"',
-        objetivo: 'obter autorização judicial para realizar as cirurgias reparadoras pelo plano de saúde, concluindo o tratamento da obesidade com saúde e dignidade',
-        prova_social: 'conquistamos decisões judiciais obrigando os principais planos de saúde a custearem cirurgias reparadoras pós-bariátrica (abdômen, mamas, braços e coxas)',
-        doc_pedir: 'laudo do médico/cirurgião detalhando a perda de peso e complicações físicas/emocionais, pedido cirúrgico, negativa do plano e carteirinha',
-        diagnostico_nome: 'análise gratuita do seu laudo para cirurgia reparadora',
-        prazo_urgencia: 'se você já tem a indicação cirúrgica e a negativa do plano, não precisa continuar sofrendo com desconforto físico esperando o convênio mudar de ideia sozinho',
-        modelo_honorarios: 'explicamos todas as etapas e condições de forma transparente antes de qualquer protocolo',
-        pergunta_situacao_1: 'Há quanto tempo você fez a bariátrica e quais cirurgias reparadoras o seu médico indicou (abdômen, mamas, braços, coxas)?',
-        pergunta_situacao_2: 'Qual é o seu plano de saúde e você já recebeu a negativa por escrito ou ainda vai dar entrada no pedido?',
-        pergunta_dor: 'Esse excesso de pele hoje está te causando assaduras, dermatites, dores na coluna ou impacto emocional no dia a dia?',
-        objecao_especifica: '4️⃣ "O plano de saúde falou que cirurgia plástica é estética e não tem cobertura":\n"O STJ já pacificou esse assunto, #primeiroNome! Cirurgia reparadora após bariátrica NÃO é estética — é continuidade obrigatória do tratamento global da obesidade mórbida, e o plano de saúde é obrigado a cobrir."',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋
+      keywords: 'saude negativa cirurgia reparadora bariatrica excesso pele plano de saude estetica',
+      nicho: 'cirurgia reparadora pós-bariátrica',
+      nicho_plural: 'pacientes pós-bariátricos',
+      oferta: 'ação com liminar para obrigar o plano de saúde a cobrir as cirurgias reparadoras pós-bariátrica',
+      dor_principal: 'sofrer com excesso de pele e assaduras após a bariátrica e o plano negar alegando ser estética',
+      objetivo: 'conseguir a autorização judicial para realizar as cirurgias reparadoras pelo plano de saúde',
+      prova_social: 'conquistamos decisões obrigando planos de saúde a custearem cirurgias reparadoras pós-bariátrica',
+      doc_pedir: 'laudo do médico detalhando o excesso de pele e complicações, pedido cirúrgico e negativa do plano',
+      prazo_urgencia: 'com o pedido médico e a negativa em mãos, já podemos buscar a autorização judicial rapidamente',
+      condicao_clara: 'revisamos o seu laudo médico primeiro para confirmar todos os pontos necessários da ação',
+      p1: 'Há quanto tempo você fez a bariátrica e quais cirurgias reparadoras o médico indicou?',
+      p2: 'Qual é o seu plano de saúde e você já recebeu a negativa por escrito?',
+      p3: 'Esse excesso de pele causa assaduras, dermatites ou dores no dia a dia?',
+      obj_especifica: 'O STJ já firmou que cirurgia reparadora pós-bariátrica não é estética, mas parte obrigatória do tratamento da obesidade.'
+    }),
 
-Vi seu contato sobre {nicho}. A Justiça já reconhece que a reparadora pós-bariátrica NÃO é estética, e sim parte essencial da sua saúde física e emocional!
-
-Me conta rapidinho: qual é o seu plano de saúde e você já tem a indicação médica e a negativa do convênio?`
-      }
-    },
+    defTese({
+      id: 'saude_negativa_cirurgia',
+      areaId: 'saude',
+      label: 'Negativa de Cirurgia ou Exame pelo Plano',
+      leadExample: 'André Luiz',
+      keywords: 'saude negativa cirurgia exame procedimento home care terapia plano de saude liminar',
+      nicho: 'negativa de cirurgia ou exame pelo plano de saúde',
+      nicho_plural: 'pacientes com cirurgia ou exame negado',
+      oferta: 'pedido de liminar urgente para liberar cirurgia, exame ou tratamento negado pelo convênio',
+      dor_principal: 'pagar o plano de saúde em dia e ter uma cirurgia ou exame importante negado na hora que mais precisa',
+      objetivo: 'obter decisão judicial rápida obrigando o convênio a autorizar e custear o procedimento',
+      prova_social: 'conseguimos liminares urgentes liberando cirurgias e exames negados pelos principais planos',
+      doc_pedir: 'pedido e relatório médico, negativa do convênio e carteirinha do plano',
+      prazo_urgencia: 'quando há urgência clínica, o pedido de liminar é analisado em caráter prioritário pela Justiça',
+      condicao_clara: 'avaliamos o pedido médico rapidamente para orientar o melhor caminho com clareza',
+      p1: 'Qual cirurgia, exame ou tratamento o plano de saúde negou?',
+      p2: 'Qual é o convênio e qual justificativa eles deram para negar?',
+      p3: 'Você já tem o pedido do médico indicando a necessidade e a urgência?',
+      obj_especifica: 'Com indicação médica fundamentada, negativas abusivas por carência indevida ou rol da ANS costumam ser revertidas rapidamente por liminar.'
+    }),
 
     // =========================================================================
-    // 7. DIREITO DE TRÂNSITO (B2C — 3 TESES)
+    // 7. DIREITO DE TRÂNSITO (B2C - 4 TESES PURAS)
     // =========================================================================
-    transito_lei_seca: {
+    defTese({
       id: 'transito_lei_seca',
-      group: '🚗 Trânsito & CNH (B2C)',
-      label: 'Lei Seca (Bafômetro / Recusa)',
-      emoji: '🚨',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'transito',
+      label: 'Defesa da Lei Seca (Bafômetro)',
       leadExample: 'Gustavo Henrique',
-      commGuidance: 'Comunicação B2C direta, sem julgamentos e focada em prazo: o motorista levou multa de ~R$ 2.934,70 e ameaça de 12 meses sem dirigir (muitos trabalham com carro). Foco em erros formais da blitz/auto de infração e preservar o direito de dirigir.',
-      context: {
-        nicho: 'defesa de multa da Lei Seca (bafômetro ou recusa)',
-        nicho_plural: 'motoristas autuados na Lei Seca',
-        oferta: 'defesa técnica administrativa e judicial contra autuação da Lei Seca (teste ou recusa ao bafômetro) para anular erros formais e proteger sua CNH',
-        dor_principal: 'enfrentar multa gravíssima de quase R$ 3 mil e suspensão da CNH por 12 meses, correndo o risco de ficar sem poder dirigir para trabalhar ou levar a família',
-        objetivo: 'auditar falhas no auto de infração da blitz, apresentar defesa técnica dentro do prazo e manter sua CNH ativa dentro da lei',
-        prova_social: 'anulamos autuações da Lei Seca por erros de preenchimento, aferição do etilômetro e vícios processuais, preservando a CNH de centenas de motoristas',
-        doc_pedir: 'foto frente e verso do auto de infração/notificação da blitz, CNH e CRLV',
-        diagnostico_nome: 'análise técnica do seu auto de infração da Lei Seca',
-        prazo_urgencia: 'o prazo de defesa na notificação de trânsito é curto — perder a data de recurso reduz muito suas chances de defesa',
-        modelo_honorarios: 'primeiro analisamos a foto da sua notificação para identificar brechas técnicas reais e te passar uma proposta clara',
-        pergunta_situacao_1: 'Na blitz da Lei Seca houve recusa ao bafômetro ou você fez o teste? Quando foi a data da autuação?',
-        pergunta_situacao_2: 'Você já recebeu a notificação em casa ou está apenas com a via entregue pelo agente na blitz? Qual a data limite de defesa?',
-        pergunta_dor: 'Você depende da sua CNH no dia a dia para trabalhar ou é CNH provisória (PPD)?',
-        objecao_especifica: '4️⃣ "Eu recusei o bafômetro, tem mesmo como recorrer?":\n"Tem sim, #primeiroNome! Na recusa ao bafômetro o agente é obrigado a seguir uma série de exigências formais no auto de infração e no processo administrativo — e na prática a maioria das autuações tem falhas técnicas que permitem defesa e manutenção do direito de dirigir durante o recurso."',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome! Aqui é {seu_nome}, da {sua_empresa} 🚗
+      keywords: 'transito lei seca bafometro recusa blitz multa 2934 suspensao cnh',
+      nicho: 'defesa da multa da Lei Seca',
+      nicho_plural: 'motoristas autuados na Lei Seca',
+      oferta: 'defesa técnica administrativa e judicial contra multa da Lei Seca para proteger sua CNH',
+      dor_principal: 'enfrentar multa gravíssima de quase R$ 3 mil e suspensão da CNH por 12 meses',
+      objetivo: 'identificar falhas formais no auto de infração e manter o seu direito de dirigir',
+      prova_social: 'anulamos autuações da Lei Seca com erros formais preservando a CNH de motoristas',
+      doc_pedir: 'foto do auto de infração ou notificação da blitz e foto da CNH',
+      prazo_urgencia: 'o prazo de defesa na notificação é curto e perder essa data dificulta muito o recurso',
+      condicao_clara: 'olhamos primeiro a foto da sua autuação para apontar as falhas técnicas reais',
+      p1: 'Na blitz houve recusa ao bafômetro ou você fez o teste? Em qual data aconteceu?',
+      p2: 'Você já recebeu a notificação em casa ou só tem o papel da blitz?',
+      p3: 'Você depende da CNH todo dia para trabalhar ou ela é provisória?',
+      obj_especifica: 'Mesmo na recusa ao bafômetro, o agente precisa cumprir várias exigências formais que frequentemente apresentam erros anuláveis.'
+    }),
 
-Vi seu contato sobre {nicho}. Sem julgamentos e direto ao ponto — como os prazos de trânsito correm rápido:
-
-A autuação foi por recusa ao bafômetro ou teste positivo? E você já está com a notificação/auto de infração em mãos?`
-      }
-    },
-
-    transito_suspensao_cassacao: {
+    defTese({
       id: 'transito_suspensao_cassacao',
-      group: '🚗 Trânsito & CNH (B2C)',
-      label: 'Suspensão & Cassação de CNH',
-      emoji: '🪪',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'transito',
+      label: 'Suspensão ou Cassação de CNH',
       leadExample: 'Marcelo Dias',
-      commGuidance: 'Comunicação B2C direta e resolutiva: explicar claramente a diferença entre suspensão (1 a 12 meses) e cassação (perda da CNH por 2 anos + refazer autoescola). Destacar o efeito suspensivo durante os recursos no DETRAN.',
-      context: {
-        nicho: 'defesa contra suspensão ou cassação da CNH',
-        nicho_plural: 'motoristas com CNH em risco',
-        oferta: 'defesa técnica no DETRAN (Defesa Prévia, JARI, CETRAN) e via judicial contra suspensão ou cassação da CNH',
-        dor_principal: 'ficar proibido de dirigir por meses (suspensão) ou perder a habilitação por 2 anos (cassação), colocando em risco o emprego e a rotina da família',
-        objetivo: 'anular irregularidades no processo administrativo do DETRAN e manter sua CNH ativa enquanto exerce o direito de defesa',
-        prova_social: 'defendemos motoristas profissionais e particulares evitando suspensões e cassações indevidas de CNH por vícios no processo do DETRAN',
-        doc_pedir: 'foto da notificação do DETRAN (suspensão ou cassação), CNH e extrato de pontuação',
-        diagnostico_nome: 'análise técnica do seu processo de CNH no DETRAN',
-        prazo_urgencia: 'respeitar a data limite da notificação do DETRAN é essencial para garantir o recurso e evitar o bloqueio automático da sua CNH',
-        modelo_honorarios: 'analisamos sua notificação e pontuação primeiro para mostrar exatamente em que fase o processo está e qual o plano de defesa',
-        pergunta_situacao_1: 'O processo que chegou do DETRAN é de suspensão (por pontos ou multa específica) ou de cassação da CNH?',
-        pergunta_situacao_2: 'Qual a data limite de defesa que consta na carta/notificação (ou no app Carteira Digital de Trânsito)?',
-        pergunta_dor: 'Você usa a CNH profissionalmente (EAR, app, caminhão, vendas) ou depende do carro todo dia?',
-        objecao_especifica: '4️⃣ "Enquanto o recurso está rodando eu posso continuar dirigindo?":\n"Sim, #primeiroNome! Enquanto o processo administrativo de suspensão ou cassação estiver em fase de recurso dentro do prazo, sua CNH não pode ser bloqueada e você continua dirigindo normalmente dentro da lei."',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome! Aqui é {seu_nome}, da {sua_empresa} 🪪
+      keywords: 'transito suspensao cassacao cnh pontos detran recurso carteira motorista',
+      nicho: 'defesa contra suspensão ou cassação da CNH',
+      nicho_plural: 'motoristas com CNH em risco',
+      oferta: 'defesa técnica no DETRAN e na Justiça contra suspensão ou cassação da CNH',
+      dor_principal: 'correr risco de ficar meses proibido de dirigir ou perder a habilitação por dois anos',
+      objetivo: 'anular irregularidades do processo no DETRAN e continuar dirigindo dentro da lei',
+      prova_social: 'evitamos suspensões e cassações indevidas de CNH por vícios no processo administrativo',
+      doc_pedir: 'foto da notificação do DETRAN, CNH e extrato de pontuação',
+      prazo_urgencia: 'protocolar o recurso antes do prazo final garante que sua CNH não seja bloqueada',
+      condicao_clara: 'analisamos sua notificação primeiro para explicar exatamente em que fase está o processo',
+      p1: 'O processo do DETRAN é de suspensão ou de cassação da sua CNH?',
+      p2: 'Qual é a data limite de defesa que aparece na notificação?',
+      p3: 'Você usa o carro para trabalhar ou depende da CNH na rotina diária?',
+      obj_especifica: 'Enquanto o recurso está rodando dentro do prazo no DETRAN, sua CNH permanece ativa e você continua dirigindo normalmente.'
+    }),
 
-Vi seu contato sobre {nicho}. Como o prazo do DETRAN é curto, me diz rapidinho: a notificação é de suspensão (pontos/infração) ou cassação da CNH, e qual a data limite de defesa?`
-      }
-    },
-
-    transito_anulacao_multas: {
+    defTese({
       id: 'transito_anulacao_multas',
-      group: '🚗 Trânsito & CNH (B2C)',
-      label: 'Anulação de Multas & Indicação de Condutor',
-      emoji: '🚗',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'transito',
+      label: 'Anulação de Multas de Trânsito',
       leadExample: 'Eduardo Martins',
-      commGuidance: 'Comunicação B2C objetiva e prática: motorista autuado com erro na placa/local/data, falta de sinalização, veículo já vendido ou perda de prazo para indicar o real condutor (inclusive evitando perder PPD/CNH).',
-      context: {
-        nicho: 'anulação de multa de trânsito ou indicação de condutor',
-        nicho_plural: 'motoristas com multas indevidas',
-        oferta: 'recursos administrativos (Defesa Prévia, JARI, CETRAN) e ação judicial para anular multas irregulares ou transferir pontos ao real condutor',
-        dor_principal: 'pagar multa cara e levar pontos indevidos na CNH por erro de autuação, falta de sinalização, carro já vendido ou perda do prazo de indicação de condutor',
-        objetivo: 'cancelar a multa/pontuação irregular ou realizar a indicação judicial do real condutor para proteger sua CNH (inclusive provisória/PPD)',
-        prova_social: 'anulamos multas com erros formais e realizamos ações de indicação de condutor fora do prazo preservando CNHs e PPDs de dezenas de motoristas',
-        doc_pedir: 'foto da notificação da multa, CNH, CRLV e provas (fotos do local, recibo de venda ou dados do real condutor)',
-        diagnostico_nome: 'análise técnica da notificação da multa',
-        prazo_urgencia: 'atuar antes do vencimento da defesa prévia ou antes de a pontuação gerar suspensão/perda da PPD evita dores de cabeça muito maiores',
-        modelo_honorarios: 'conferimos a notificação primeiro para te dizer com honestidade se existem falhas técnicas reais para anulação',
-        pergunta_situacao_1: 'Qual foi a multa aplicada e qual o problema: erro nos dados/sinalização, veículo já vendido ou você precisa indicar outro motorista que estava dirigindo?',
-        pergunta_situacao_2: 'Sua CNH é definitiva ou provisória (PPD)? E qual a data limite que aparece na notificação?',
-        pergunta_dor: 'Essa pontuação coloca sua CNH em risco de suspensão ou de perder a carteira provisória?',
-        objecao_especifica: '4️⃣ "O prazo para indicar o condutor no DETRAN já venceu, ainda tem jeito?":\n"No balcão do DETRAN realmente trava, #primeiroNome, mas na Justiça é possível entrar com Ação de Indicação de Condutor (quando quem dirigiu assume a infração) e transferir os pontos para salvar a sua CNH/PPD!"',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome! Aqui é {seu_nome}, da {sua_empresa} 🚗
+      keywords: 'transito anulacao multas recurso jari cetran defesa previa sinalizacao',
+      nicho: 'anulação de multa de trânsito',
+      nicho_plural: 'motoristas com multas irregulares',
+      oferta: 'defesa prévia e recursos na JARI e CETRAN para anular multas com erros ou vícios',
+      dor_principal: 'levar multa cara e pontos indevidos por erro na autuação, falta de sinalização ou carro já vendido',
+      objetivo: 'cancelar a multa e os pontos na CNH por meio de defesa técnica bem fundamentada',
+      prova_social: 'anulamos multas com vícios formais protegendo a pontuação e a carteira dos clientes',
+      doc_pedir: 'foto da notificação da multa, CNH, documento do carro e fotos ou provas se tiver',
+      prazo_urgencia: 'recorrer antes do vencimento da defesa prévia aumenta muito as chances de cancelamento',
+      condicao_clara: 'analisamos a notificação primeiro para te dizer com sinceridade se há brecha técnica',
+      p1: 'Qual foi a multa aplicada e qual irregularidade você percebeu?',
+      p2: 'Qual a data limite de defesa que consta na notificação?',
+      p3: 'Essa pontuação coloca sua CNH definitiva ou provisória em risco?',
+      obj_especifica: 'Não fazemos recurso genérico da internet. Auditamos dados, prazos de expedição e sinalização para atacar erros reais.'
+    }),
 
-Vi seu contato sobre {nicho}. Me conta rapidinho: qual foi a multa aplicada (ou se é caso de transferir pontos/indicação de condutor) e se sua CNH é definitiva ou provisória?`
-      }
-    },
+    defTese({
+      id: 'transito_indicacao_condutor',
+      areaId: 'transito',
+      label: 'Ação de Indicação de Condutor (Fora do Prazo)',
+      leadExample: 'Henrique Rocha',
+      keywords: 'transito indicacao condutor transferir pontos fora do prazo ppd provisoria',
+      nicho: 'ação de indicação de condutor',
+      nicho_plural: 'proprietários que perderam o prazo de indicar o condutor',
+      oferta: 'ação judicial para transferir os pontos ao real motorista mesmo após o prazo do DETRAN',
+      dor_principal: 'levar pontos de uma multa que outra pessoa cometeu no seu carro e correr risco de perder a CNH ou PPD',
+      objetivo: 'transferir a pontuação para quem realmente dirigia e salvar a sua habilitação',
+      prova_social: 'conseguimos transferências judiciais de pontos fora do prazo salvando CNHs e carteiras provisórias',
+      doc_pedir: 'notificação da multa, CNH do proprietário e do real motorista que assume a infração',
+      prazo_urgencia: 'agir rápido impede que os pontos bloqueiem a emissão da sua CNH definitiva ou gerem suspensão',
+      condicao_clara: 'verificamos a multa e os documentos dos dois motoristas antes de protocolar',
+      p1: 'Quem estava dirigindo o veículo no dia da multa aceita assinar assumindo os pontos?',
+      p2: 'Sua carteira hoje é provisória (PPD) ou definitiva?',
+      p3: 'Qual foi a infração e já venceu o prazo administrativo de indicação no DETRAN?',
+      obj_especifica: 'Mesmo quando o DETRAN trava após o prazo, a Justiça aceita a transferência de pontos quando o real condutor assume a infração.'
+    }),
 
     // =========================================================================
-    // 8. FAMÍLIA & SUCESSÕES (B2C — 3 TESES)
+    // 8. DIREITO DE FAMÍLIA E SUCESSÕES (B2C - 3 TESES PURAS)
     // =========================================================================
-    familia_divorcio: {
+    defTese({
       id: 'familia_divorcio',
-      group: '👨‍👩‍👧 Família & Sucessões (B2C)',
-      label: 'Divórcio (Consensual em Cartório ou Litigioso)',
-      emoji: '⚖️',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'familia',
+      label: 'Divórcio (Consensual ou Litigioso)',
       leadExample: 'Fernanda Ribeiro',
-      commGuidance: 'Comunicação B2C acolhedora, discreta e 100% sigilosa: momento emocional delicado. Diferenciar rápido entre consensual (cartório/rápido) e litigioso (proteção dos filhos e partilha de bens), transmitindo segurança e firmeza.',
-      context: {
-        nicho: 'divórcio (consensual ou litigioso)',
-        nicho_plural: 'pessoas em processo de divórcio',
-        oferta: 'atendimento humanizado e estratégico para conduzir o divórcio (rápido em cartório quando consensual, ou com firmeza judicial na proteção de filhos e bens)',
-        dor_principal: 'viver o desgaste emocional de um relacionamento encerrado sem segurança sobre a guarda dos filhos, pensão ou partilha justa dos bens',
-        objetivo: 'resolver o divórcio com agilidade, sigilo total, proteção dos seus filhos e segurança do seu patrimônio',
-        prova_social: 'conduzimos divórcios rápidos em cartório e ações judiciais estratégicas protegendo filhos e patrimônios com total discrição',
-        doc_pedir: 'certidão de casamento, documentos pessoais, certidões de nascimento dos filhos (se houver) e relação básica dos bens',
-        diagnostico_nome: 'consulta sigilosa de estratégia para o seu divórcio',
-        prazo_urgencia: 'se organizar juridicamente antes de sair de casa ou fazer acordos informais evita perdas patrimoniais e desgastes desnecessários',
-        modelo_honorarios: 'atendimento sigiloso e transparente — explicamos os custos e a diferença entre o caminho em cartório e o judicial já na nossa conversa',
-        pergunta_situacao_1: 'Hoje há diálogo entre vocês para um divórcio consensual (amigável) ou a situação está conflituosa/sem acordo?',
-        pergunta_situacao_2: 'Existem filhos menores de idade ou bens a partilhar (imóveis, veículos, empresa) envolvidos no casamento?',
-        pergunta_dor: 'Qual é hoje a sua maior preocupação ou urgência nesse momento: agilizar a separação, garantir a guarda/pensão ou proteger o patrimônio?',
-        objecao_especifica: '4️⃣ "O meu cônjuge não quer assinar o divórcio":\n"Fica tranquilo(a), #primeiroNome! Pela lei brasileira ninguém é obrigado a permanecer casado. Mesmo que a outra parte não queira assinar, conseguimos decretar o divórcio na Justiça (inclusive de forma liminar em muitos casos)."',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.
+      keywords: 'familia divorcio separacao consensual cartorio litigioso partilha bens',
+      nicho: 'divórcio',
+      nicho_plural: 'pessoas em processo de divórcio',
+      oferta: 'condução sigilosa e ágil do divórcio em cartório ou na Justiça protegendo filhos e bens',
+      dor_principal: 'prolongar o desgaste de um casamento encerrado sem segurança sobre filhos ou patrimônio',
+      objetivo: 'resolver o divórcio com agilidade, sigilo e proteção dos seus direitos',
+      prova_social: 'conduzimos divórcios rápidos em cartório e processos judiciais com total discrição',
+      doc_pedir: 'certidão de casamento, documentos pessoais e relação básica de bens se houver',
+      prazo_urgencia: 'se orientar antes de fazer acordos informais evita prejuízos patrimoniais futuros',
+      condicao_clara: 'conversa 100% sigilosa e explicação clara de prazos e valores desde o início',
+      p1: 'Hoje há diálogo entre vocês para um divórcio amigável ou precisará ser judicial?',
+      p2: 'Existem filhos menores ou bens a partilhar envolvidos?',
+      p3: 'Qual é a sua maior prioridade agora: rapidez, guarda ou partilha?',
+      obj_especifica: 'Ninguém é obrigado a continuar casado. Mesmo que a outra parte não queira assinar, conseguimos decretar o divórcio na Justiça.'
+    }),
 
-Recebi sua mensagem sobre atendimento para {nicho}. Antes de tudo, saiba que nossa conversa aqui é 100% sigilosa e reservada.
-
-Para eu te orientar da melhor forma: hoje existe possibilidade de acordo amigável entre vocês ou precisa ser conduzido judicialmente? E há filhos menores ou bens envolvidos?`
-      }
-    },
-
-    familia_alimentos: {
+    defTese({
       id: 'familia_alimentos',
-      group: '👨‍👩‍👧 Família & Sucessões (B2C)',
+      areaId: 'familia',
       label: 'Ação de Alimentos (Pensão Alimentícia)',
-      emoji: '👨‍👩‍👧',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
       leadExample: 'Aline Costa',
-      commGuidance: 'Comunicação B2C acolhedora, ágil e protetiva: o sustento dos filhos é urgente (ou a parte precisa revisar/executar pensão atrasada). Foco em alimentos provisórios rápidos e equilíbrio necessidade x possibilidade.',
-      context: {
-        nicho: 'ação de alimentos (pensão alimentícia)',
-        nicho_plural: 'famílias em questão de pensão alimentícia',
-        oferta: 'ação de fixação rápida (alimentos provisórios), revisão ou cobrança/execução de pensão alimentícia',
-        dor_principal: 'arcar sozinho(a) com todas as despesas dos filhos sem receber o apoio devido ou enfrentar atrasos constantes no pagamento da pensão',
-        objetivo: 'fixar rapidamente a pensão alimentícia justa na Justiça (ou cobrar atrasados) garantindo o sustento e bem-estar dos dependentes',
-        prova_social: 'garantimos alimentos provisórios rápidos, descontos direto em folha e cobranças eficazes de pensões atrasadas para proteger crianças e famílias',
-        doc_pedir: 'certidão de nascimento dos filhos (ou casamento), comprovantes das despesas mensais e dados/indícios de renda do outro genitor',
-        diagnostico_nome: 'atendimento sigiloso para estratégia da pensão alimentícia',
-        prazo_urgencia: 'acordos só "de boca" não podem ser cobrados na Justiça — quanto antes formalizar a pensão, mais cedo você tem segurança jurídica e alimentos provisórios',
-        modelo_honorarios: 'atendimento humano e transparente — explicamos os passos e condições claras antes de protocolar',
-        pergunta_situacao_1: 'Você está buscando fixar a pensão pela primeira vez, cobrar pensão que já está atrasada ou pedir revisão do valor atual?',
-        pergunta_situacao_2: 'Quantos filhos (e quais idades) estão envolvidos? O outro responsável trabalha de carteira assinada ou como autônomo/empresário?',
-        pergunta_dor: 'Hoje existe algum valor sendo pago por acordo informal ou está sem nenhuma ajuda para as despesas básicas?',
-        objecao_especifica: '4️⃣ "O pai/mãe diz que está desempregado(a) ou trabalha sem registro":\n"Mesmo desempregado ou autônomo, o dever de sustento dos filhos continua existindo, #primeiroNome! A Justiça fixa um percentual sobre o salário mínimo e ainda analisa sinais exteriores de riqueza e movimentação para garantir um valor justo."',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.
+      keywords: 'familia acao alimentos pensao alimenticia filhos revisao cobranca atrasada',
+      nicho: 'ação de pensão alimentícia',
+      nicho_plural: 'famílias em questão de pensão alimentícia',
+      oferta: 'ação de fixação rápida, revisão ou cobrança de pensão alimentícia',
+      dor_principal: 'arcar sozinho com as despesas dos filhos ou lidar com atrasos constantes na pensão',
+      objetivo: 'garantir alimentos provisórios rápidos na Justiça ou cobrar valores em atraso',
+      prova_social: 'conquistamos pensões provisórias rápidas e descontos em folha para proteger filhos e famílias',
+      doc_pedir: 'certidão de nascimento dos filhos, comprovantes de despesas e dados do outro responsável',
+      prazo_urgencia: 'acordos só de boca não podem ser cobrados na Justiça, então formalizar logo traz segurança',
+      condicao_clara: 'atendimento sigiloso e transparente sobre cada etapa',
+      p1: 'Você precisa fixar a pensão pela primeira vez, cobrar parcelas atrasadas ou revisar o valor?',
+      p2: 'Quantos filhos estão envolvidos e o outro responsável trabalha registrado ou é autônomo?',
+      p3: 'Hoje existe algum valor sendo pago por acordo informal?',
+      obj_especifica: 'Mesmo se o outro genitor estiver desempregado ou sem registro, o dever de sustento continua e a Justiça fixa um valor justo.'
+    }),
 
-Recebi seu contato sobre {nicho}. Nossa conversa aqui é totalmente reservada.
-
-Me conta rapidinho: você precisa fixar a pensão pela primeira vez, cobrar parcelas em atraso ou revisar um valor que já existe?`
-      }
-    },
-
-    familia_inventario: {
+    defTese({
       id: 'familia_inventario',
-      group: '👨‍👩‍👧 Família & Sucessões (B2C)',
-      label: 'Inventário (Cartório Extrajudicial ou Judicial)',
-      emoji: '📑',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
-      leadExample: 'Sérgio & Família',
-      commGuidance: 'Comunicação B2C respeitosa, serena e organizada: momento de luto familiar. Destacar com delicadeza o prazo de 60 dias do falecimento para evitar multa no imposto (ITCMD) e a agilidade do inventário em cartório quando há consenso.',
-      context: {
-        nicho: 'inventário e partilha de bens',
-        nicho_plural: 'famílias em processo de inventário',
-        oferta: 'condução completa de inventário extrajudicial (rápido em cartório) ou judicial com economia tributária e segurança na partilha',
-        dor_principal: 'ficar com bens e contas bancárias da família bloqueados após um falecimento, correndo risco de pagar multa por atraso e desgaste entre herdeiros',
-        objetivo: 'regularizar e partilhar a herança com agilidade, menor custo possível e paz entre os herdeiros',
-        prova_social: 'concluímos inventários em cartório em prazos muito reduzidos e conduzimos partilhas judiciais protegendo o patrimônio das famílias',
-        doc_pedir: 'certidão de óbito, documentos dos herdeiros, certidão de casamento e relação básica dos bens deixados (imóveis, veículos, contas)',
-        diagnostico_nome: 'reunião de orientação e planejamento do inventário',
-        prazo_urgencia: 'a lei estabelece prazo de 60 dias a partir do falecimento para abrir o inventário e evitar multa sobre o imposto (ITCMD)',
-        modelo_honorarios: 'planejamos tudo com clareza de prazos, impostos e honorários — inclusive buscando alternativas para viabilizar o pagamento sem sufocar os herdeiros',
-        pergunta_situacao_1: 'Meus sentimentos pela perda. Quando ocorreu o falecimento (para checarmos o prazo de 60 dias) e quais bens principais foram deixados?',
-        pergunta_situacao_2: 'Todos os herdeiros são maiores de idade e estão de acordo com a partilha (o que permite fazer muito mais rápido em cartório)?',
-        pergunta_dor: 'Existe alguma urgência específica agora, como vender um imóvel, liberar valores em banco ou evitar a multa do prazo?',
-        objecao_especifica: '4️⃣ "Os herdeiros não têm dinheiro em conta agora para pagar tudo do inventário":\n"Isso é muito comum, #primeiroNome! Em vários casos podemos pedir autorização (alvará) para liberar valores de conta do falecido ou vender um bem específico para pagar os custos e impostos do próprio inventário."',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.
-
-Recebi seu contato sobre orientação para {nicho}. Antes de tudo, meus sentimentos pela perda da família.
-
-Para eu já te indicar o caminho mais rápido e econômico (em cartório ou judicial): todos os herdeiros são maiores e estão de acordo? E há quanto tempo ocorreu o falecimento?`
-      }
-    },
+      areaId: 'familia',
+      label: 'Inventário (Cartório ou Judicial)',
+      leadExample: 'Sérgio Almeida',
+      keywords: 'familia inventario heranca partilha falecimento cartorio extrajudicial itcmd 60 dias',
+      nicho: 'inventário e partilha de bens',
+      nicho_plural: 'famílias em processo de inventário',
+      oferta: 'condução completa de inventário em cartório ou judicial com organização e economia',
+      dor_principal: 'ficar com imóveis e contas bloqueados após um falecimento e correr risco de multa no imposto',
+      objetivo: 'concluir a partilha dos bens com agilidade, segurança e o menor custo possível',
+      prova_social: 'concluímos inventários em cartório de forma ágil protegendo o patrimônio das famílias',
+      doc_pedir: 'certidão de óbito, documentos dos herdeiros e relação dos bens deixados',
+      prazo_urgencia: 'a lei dá prazo de 60 dias do falecimento para abrir o inventário e evitar multa no imposto',
+      condicao_clara: 'explicamos custos, impostos e prazos com total clareza antes de iniciar',
+      p1: 'Quando ocorreu o falecimento e quais bens principais precisam entrar no inventário?',
+      p2: 'Todos os herdeiros são maiores de idade e estão de acordo com a partilha?',
+      p3: 'Existe urgência para vender algum imóvel ou liberar valores em banco?',
+      obj_especifica: 'Quando a família não tem o valor em conta agora, muitas vezes dá para pedir alvará judicial usando recursos do próprio espólio.'
+    }),
 
     // =========================================================================
-    // 9. TRIBUTÁRIO PF, CONSUMIDOR & OUTROS (B2C — 4 TESES)
+    // 9. DIREITO TRIBUTÁRIO PF (B2C - 1 TESE PURA)
     // =========================================================================
-    trib_isencao_ir_doenca_grave: {
+    defTese({
       id: 'trib_isencao_ir_doenca_grave',
-      group: '🧾 Tributário PF, Consumidor & Outros (B2C)',
-      label: 'Isenção de IR por Doença Grave (Aposentados/Pensionistas)',
-      emoji: '🧾',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'tributario',
+      label: 'Isenção de IR por Doença Grave',
       leadExample: 'Sr. Antônio José',
-      commGuidance: 'Comunicação B2C acolhedora, clara e de enorme alívio financeiro: aposentados/pensionistas com doenças graves (câncer, cardiopatia grave, Parkinson, etc.) não precisam pagar IR na aposentadoria e ainda podem recuperar os últimos 5 anos pagos!',
-      context: {
-        nicho: 'isenção de Imposto de Renda por doença grave',
-        nicho_plural: 'aposentados e pensionistas com doença grave',
-        oferta: 'pedido administrativo ou judicial de isenção definitiva de Imposto de Renda sobre aposentadoria/pensão/reforma + restituição dos últimos 5 anos pagos',
-        dor_principal: 'enfrentar custos altos com tratamento de saúde enquanto o governo continua descontando Imposto de Renda todo mês na aposentadoria ou pensão',
-        objetivo: 'zerar imediatamente o desconto de Imposto de Renda no benefício e recuperar tudo o que foi pago indevidamente nos últimos 5 anos',
-        prova_social: 'garantimos a isenção definitiva de IR e restituições expressivas dos últimos 5 anos para aposentados e pensionistas portadores de doenças graves previstas em lei',
-        doc_pedir: 'RG/CPF, laudos e exames médicos que comprovem a doença e a data do diagnóstico, contracheques/extrato do benefício e declarações de IR dos últimos 5 anos',
-        diagnostico_nome: 'análise gratuita de direito à isenção e restituição do IR',
-        prazo_urgencia: 'a cada mês que passa sem o pedido, você paga IR sem necessidade e ainda perde um mês da restituição retroativa dos últimos 5 anos',
-        modelo_honorarios: 'começamos analisando o seu diagnóstico e descontos sem custo — com total clareza sobre o valor que você pode deixar de pagar e recuperar',
-        pergunta_situacao_1: 'Você (ou o familiar) recebe aposentadoria, pensão ou reforma (INSS, servidor público ou militar) com desconto de Imposto de Renda?',
-        pergunta_situacao_2: 'Qual é o diagnóstico médico (ex.: câncer, cardiopatia grave, Parkinson, nefropatia, visão monocular, etc.) e em que ano foi descoberto?',
-        pergunta_dor: 'Você sabia que mesmo quem já está curado ou sem sintomas atuais (como em casos de câncer) continua tendo direito à isenção e à restituição dos últimos 5 anos?',
-        objecao_especifica: '4️⃣ "Eu já fiz cirurgia/tratamento do câncer há anos e hoje estou bem, ainda tenho direito?":\n"Sim, #primeiroNome! A Súmula 627 do STJ garante que o aposentado com neoplasia maligna (câncer) não precisa demonstrar sintomas atuais ou recidiva da doença para ter direito à isenção do Imposto de Renda — e ainda pode pedir de volta o que pagou nos últimos 5 anos!"',
-        tom: 'amigavel'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.
+      keywords: 'tributario isencao imposto de renda ir doenca grave cancer cardiopatia aposentado restituicao',
+      nicho: 'isenção de Imposto de Renda por doença grave',
+      nicho_plural: 'aposentados com doença grave',
+      oferta: 'pedido de isenção definitiva de Imposto de Renda na aposentadoria ou pensão com restituição dos últimos 5 anos',
+      dor_principal: 'gastar com cuidados de saúde enquanto continuam descontando Imposto de Renda todo mês na aposentadoria',
+      objetivo: 'parar de pagar IR no benefício e recuperar tudo o que foi descontado nos últimos 5 anos',
+      prova_social: 'garantimos isenção definitiva de IR e restituições dos últimos 5 anos para aposentados e pensionistas',
+      doc_pedir: 'laudos médicos com a data do diagnóstico, contracheques e declarações de IR dos últimos 5 anos',
+      prazo_urgencia: 'cada mês sem pedir significa mais imposto descontado e um mês a menos na restituição de 5 anos',
+      condicao_clara: 'analisamos seu diagnóstico e descontos sem custo antes de qualquer compromisso',
+      p1: 'Você ou o familiar recebe aposentadoria, pensão ou reforma com desconto de Imposto de Renda?',
+      p2: 'Qual foi a doença diagnosticada e em que ano ocorreu o diagnóstico?',
+      p3: 'Você já tem laudos ou exames antigos que comprovam a doença?',
+      obj_especifica: 'Mesmo quem já fez tratamento e hoje está curado, como em casos de câncer, mantém o direito à isenção e à restituição de 5 anos.'
+    }),
 
-Vi seu contato sobre {nicho}. Aposentados, pensionistas e reformados com doenças previstas em lei têm direito a parar de pagar IR no benefício e ainda recuperar o que pagaram nos últimos 5 anos.
-
-Me conta rapidinho: o benefício é aposentadoria/pensão/reforma e qual foi o diagnóstico médico?`
-      }
-    },
-
-    consumidor_geral: {
-      id: 'consumidor_geral',
-      group: '🧾 Tributário PF, Consumidor & Outros (B2C)',
-      label: 'Direito do Consumidor (Aéreo, Redes Sociais, Abusos)',
-      emoji: '🛒',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+    // =========================================================================
+    // 10. DIREITO DO CONSUMIDOR (B2C - 3 TESES PURAS)
+    // =========================================================================
+    defTese({
+      id: 'consumidor_aereo',
+      areaId: 'consumidor',
+      label: 'Direito do Passageiro Aéreo (Voo / Bagagem)',
       leadExample: 'Camila Ferreira',
-      commGuidance: 'Comunicação B2C ágil, prática e 100% digital (público 25–55 anos consciente de seus direitos no CDC): foco em resolver rápido sem burocracia — voo cancelado/atrasado, conta de rede social bloqueada/hackeada, golpe/produto não entregue ou cobrança abusiva.',
-      context: {
-        nicho: 'Direito do Consumidor (CDC)',
-        nicho_plural: 'consumidores lesados',
-        oferta: 'ação rápida pelo Código de Defesa do Consumidor para reparação de danos morais e materiais (voos, redes sociais, produtos/entregas e práticas abusivas)',
-        dor_principal: 'ser lesado por grandes empresas (companhias aéreas, plataformas digitais, lojas ou operadoras) e ficar no prejuízo levando chá de cadeira no SAC',
-        objetivo: 'resolver o problema de forma 100% digital, recuperar o prejuízo financeiro e receber a indenização justa pelo transtorno sofrido',
-        prova_social: 'garantimos indenizações e liminares rápidas para consumidores em casos de voos cancelados/atrasados, recuperação de redes sociais, falhas na entrega e cobranças abusivas',
-        doc_pedir: 'RG/CPF, comprovantes/notas fiscais/bilhetes, prints de protocolos de atendimento e provas do prejuízo ou bloqueio',
-        diagnostico_nome: 'análise expressa de viabilidade do seu caso de consumidor',
-        prazo_urgencia: 'guardar os prints e agir rápido — especialmente em casos de rede social bloqueada ou prejuízo contínuo — aumenta muito a chance de liminar',
-        modelo_honorarios: 'processo 100% digital, prático e explicado com transparência antes de dar entrada',
-        pergunta_situacao_1: 'Qual foi o problema que aconteceu e qual empresa está envolvida (companhia aérea, Instagram/rede social, loja/entrega, operadora ou serviço)?',
-        pergunta_situacao_2: 'Em que data ocorreu o problema e você já tentou resolver direto com a empresa (tem protocolos ou prints)?',
-        pergunta_dor: 'Qual prejuízo financeiro ou transtorno maior essa situação te causou até agora?',
-        objecao_especifica: '4️⃣ "Eu já abri reclamação no Procon/Reclame Aqui e não resolveu":\n"Infelizmente muitas empresas grandes só ignoram reclamações administrativas, #primeiroNome, porque sabem que a maioria desiste. Quando chega a ação judicial pelo CDC (e liminar quando urgente), aí sim elas resolvem e pagam a reparação."',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome! Aqui é {seu_nome}, da {sua_empresa} 👋
+      keywords: 'consumidor direito aereo passageiro voo cancelado atraso overbooking bagagem extraviada',
+      nicho: 'indenização por problema em voo',
+      nicho_plural: 'passageiros lesados por companhias aéreas',
+      oferta: 'ação digital de indenização por atraso de voo, cancelamento, overbooking ou bagagem extraviada',
+      dor_principal: 'ficar horas esperando no aeroporto, perder compromissos ou ter bagagem extraviada sem assistência',
+      objetivo: 'receber reembolso dos gastos extras e indenização justa pelo transtorno sem burocracia',
+      prova_social: 'garantimos indenizações para passageiros em casos de voos cancelados, atrasados e bagagem extraviada',
+      doc_pedir: 'cartão de embarque, prints do aviso de atraso ou cancelamento e recibos de gastos',
+      prazo_urgencia: 'guardar o bilhete e os prints agora facilita muito o protocolo rápido do processo',
+      condicao_clara: 'atendimento 100% digital e transparente sobre todas as condições',
+      p1: 'O que aconteceu no seu voo (cancelamento, atraso acima de 4 horas, overbooking ou bagagem) e qual a companhia?',
+      p2: 'Em qual data foi a viagem e mais alguém viajou com você na mesma reserva?',
+      p3: 'Você teve gastos extras ou perdeu algum compromisso importante por causa disso?',
+      obj_especifica: 'Cada passageiro da reserva tem direito próprio à indenização, e todo o processo corre de forma digital sem precisar ir a audiências presenciais.'
+    }),
 
-Vi seu contato sobre {nicho} (problema com voo, rede social, compra/entrega ou cobrança abusiva). Nosso atendimento é 100% digital e direto ao ponto.
+    defTese({
+      id: 'consumidor_rede_social',
+      areaId: 'consumidor',
+      label: 'Recuperação de Conta de Rede Social',
+      leadExample: 'Beatriz Alves',
+      keywords: 'consumidor recuperacao conta rede social instagram facebook whatsapp bloqueada hackeada',
+      nicho: 'recuperação de conta de rede social',
+      nicho_plural: 'usuários com conta bloqueada ou hackeada',
+      oferta: 'ação com pedido de liminar rápida para recuperar conta bloqueada ou hackeada e pedir indenização',
+      dor_principal: 'perder acesso à conta profissional ou pessoal do Instagram, Facebook ou WhatsApp e o suporte não responder',
+      objetivo: 'restaurar o acesso à conta por liminar judicial e buscar reparação pelos prejuízos',
+      prova_social: 'recuperamos contas de Instagram e redes sociais por liminar rápida com indenização',
+      doc_pedir: 'prints do bloqueio ou invasão, nome de usuário e protocolos enviados ao suporte',
+      prazo_urgencia: 'quanto antes entrar com a liminar, menor o risco de perder a conta definitivamente ou sofrer prejuízo com clientes',
+      condicao_clara: 'verificamos os prints e o histórico da conta rapidamente para orientar o pedido de liminar',
+      p1: 'Qual rede social foi afetada (Instagram, Facebook ou WhatsApp) e a conta foi suspensa ou hackeada?',
+      p2: 'Em que data você perdeu o acesso e você usa a conta para trabalhar ou vender?',
+      p3: 'Você já tentou o suporte da plataforma e tem os prints dos protocolos?',
+      obj_especifica: 'Quando o suporte automático trava, a liminar judicial obriga a plataforma a devolver o acesso sob pena de multa diária.'
+    }),
 
-Me conta rapidinho: qual empresa está envolvida e o que aconteceu?`
-      }
-    },
+    defTese({
+      id: 'consumidor_produto_entrega',
+      areaId: 'consumidor',
+      label: 'Falha na Entrega ou Produto com Defeito',
+      leadExample: 'Leonardo Souza',
+      keywords: 'consumidor cdc falha entrega produto defeito vicio compra online reembolso',
+      nicho: 'falha na entrega ou produto com defeito',
+      nicho_plural: 'consumidores lesados em compras',
+      oferta: 'ação pelo Código de Defesa do Consumidor para exigir entrega, reembolso corrigido e indenização',
+      dor_principal: 'pagar por um produto ou serviço que não chega ou vem com defeito e ficar preso no atendimento sem solução',
+      objetivo: 'receber seu dinheiro de volta ou o produto certo, junto com a reparação pelo transtorno',
+      prova_social: 'resolvemos casos de compras não entregues e produtos com defeito garantindo reembolso e indenização',
+      doc_pedir: 'nota fiscal ou comprovante de pagamento, prints do pedido e protocolos do SAC',
+      prazo_urgencia: 'passados 30 dias sem conserto ou descumprido o prazo de entrega, você já pode exigir a devolução do valor',
+      condicao_clara: 'analisamos seus comprovantes sem custo para confirmar o melhor caminho pelo CDC',
+      p1: 'Qual empresa vendeu o produto e o problema foi falta de entrega ou defeito sem solução?',
+      p2: 'Qual o valor pago e em qual data a compra foi feita?',
+      p3: 'Você já tem protocolos de reclamação onde a empresa não resolveu?',
+      obj_especifica: 'Mesmo quando o SAC ou o Procon não resolvem, a ação pelo CDC obriga a empresa a reembolsar e indenizar o tempo perdido.'
+    }),
 
-    admin_concurseiro: {
+    // =========================================================================
+    // 11. ADMINISTRATIVO E CRIMINAL (B2C - 2 TESES PURAS)
+    // =========================================================================
+    defTese({
       id: 'admin_concurseiro',
-      group: '🧾 Tributário PF, Consumidor & Outros (B2C)',
-      label: 'Direito Administrativo — Direitos do Concurseiro',
-      emoji: '📚',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Validada',
+      areaId: 'admin_criminal',
+      label: 'Direitos do Concurseiro',
       leadExample: 'Gabriel Siqueira',
-      commGuidance: 'Comunicação B2C de urgência técnica e foco no sonho da nomeação: o candidato estudou anos e foi eliminado injustamente (TAF, psicotécnico, exame médico, heteroidentificação, erro de edital ou preterição). Prazos de recurso e Mandado de Segurança são curtíssimos!',
-      context: {
-        nicho: 'direitos do concurseiro (concurso público)',
-        nicho_plural: 'candidatos de concursos públicos',
-        oferta: 'recurso administrativo técnico, Mandado de Segurança ou ação judicial com liminar para garantir permanência no certame ou nomeação',
-        dor_principal: 'estudar anos para um concurso público e ser eliminado injustamente por arbitrariedade da banca (TAF, exame médico, psicotécnico, heteroidentificação ou erro de questão)',
-        objetivo: 'garantir liminar rápida para retornar às próximas fases do concurso ou assegurar o direito líquido e certo à nomeação',
-        prova_social: 'conquistamos liminares e reintegrações em concursos policiais, federais e estaduais revertendo eliminações abusivas de bancas examinadoras',
-        doc_pedir: 'edital do concurso, publicação/boletim da eliminação, cópia do recurso administrativo (se fez) e documentos pessoais',
-        diagnostico_nome: 'análise urgente do edital e da sua eliminação no concurso',
-        prazo_urgencia: 'em concurso público os prazos de recurso administrativo e da próxima etapa são curtíssimos (às vezes 2 a 5 dias) e o Mandado de Segurança tem limite de 120 dias',
-        modelo_honorarios: 'análise técnica imediata para confirmar se há ilegalidade real da banca antes de você investir na medida judicial',
-        pergunta_situacao_1: 'Qual é o concurso/banca e em qual etapa aconteceu o problema (prova objetiva/discursiva, TAF, exame médico, psicotécnico, heteroidentificação ou nomeação)?',
-        pergunta_situacao_2: 'Em que data saiu o resultado da sua eliminação e quando será a próxima fase do certame?',
-        pergunta_dor: 'Você já chegou a interpor recurso administrativo contra a banca ou o prazo ainda está aberto?',
-        objecao_especifica: '4️⃣ "O juiz pode mexer na decisão da banca examinadora?":\n"O Judiciário não substitui a banca no mérito puro, #primeiroNome, mas anula sim qualquer ilegalidade, falta de motivação, violação ao edital, exigência desproporcional no exame médico/TAF ou subjetividade em psicotécnico/heteroidentificação!"',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome! Aqui é {seu_nome}, da {sua_empresa} 📚
+      keywords: 'administrativo direitos concurseiro concurso publico taf psicotecnico exame medico eliminacao',
+      nicho: 'defesa de direitos em concurso público',
+      nicho_plural: 'candidatos eliminados em concurso público',
+      oferta: 'recurso técnico ou mandado de segurança com liminar para retornar ao concurso ou garantir nomeação',
+      dor_principal: 'estudar anos para um concurso e ser eliminado injustamente no TAF, exame médico, psicotécnico ou edital',
+      objetivo: 'garantir liminar rápida para seguir nas próximas etapas ou assegurar sua nomeação',
+      prova_social: 'conquistamos liminares revertendo eliminações abusivas de bancas em concursos públicos',
+      doc_pedir: 'edital do concurso, resultado da eliminação e cópia do recurso administrativo se houver',
+      prazo_urgencia: 'em concurso público os prazos entre fases são curtíssimos, então analisar hoje é essencial',
+      condicao_clara: 'avaliamos o edital e a eliminação primeiro para confirmar se existe ilegalidade da banca',
+      p1: 'Qual é o concurso e em qual etapa ocorreu a eliminação (prova, TAF, exame médico, psicotécnico ou heteroidentificação)?',
+      p2: 'Em que data saiu o resultado e quando acontece a próxima etapa?',
+      p3: 'Você já chegou a protocolar recurso administrativo contra a banca?',
+      obj_especifica: 'A Justiça anula eliminações quando há ilegalidade, falta de motivação, erro de edital ou critério desproporcional da banca.'
+    }),
 
-Vi seu contato sobre {nicho}. Como concurso público tem prazo super apertado entre etapas, vamos direto ao ponto:
-
-Qual é o concurso/banca e em qual fase ocorreu o problema (TAF, exame médico, psicotécnico, heteroidentificação, prova ou nomeação)?`
-      }
-    },
-
-    criminal: {
+    defTese({
       id: 'criminal',
-      group: '🧾 Tributário PF, Consumidor & Outros (B2C)',
-      label: 'Direito Criminal (Urgência, Flagrante & Progressão)',
-      emoji: '🛡️',
-      isB2B: false,
-      commType: 'B2C',
-      status: 'Não validada',
-      leadExample: 'Familiar do Assistido',
-      commGuidance: 'Comunicação B2C extremamente discreta, firme e imediata (muitas vezes o contato vem de um familiar desesperado): zero rodeios, sigilo absoluto, identificar imediatamente se é flagrante/delegacia/custódia ou execução penal (progressão de regime).',
-      context: {
-        nicho: 'defesa criminal ou progressão de regime',
-        nicho_plural: 'assistidos em processos criminais',
-        oferta: 'atuação criminal imediata (delegacia, flagrante, audiência de custódia, habeas corpus, defesa técnica e progressão de regime)',
-        dor_principal: 'enfrentar uma prisão, inquérito, intimação ou demora na progressão de regime sem defesa técnica ágil e especializada',
-        objetivo: 'proteger garantias legais, buscar a liberdade ou progressão de regime com agilidade e construir a defesa mais segura',
-        prova_social: 'atuamos com máxima agilidade e sigilo em audiências de custódia, pedidos de liberdade, habeas corpus, defesas técnicas e progressões de regime',
-        doc_pedir: 'nome completo do envolvido, cidade/delegacia ou número do processo (se já existir)',
-        diagnostico_nome: 'atendimento criminal sigiloso e imediato',
-        prazo_urgencia: 'no Direito Criminal cada hora faz diferença — especialmente em flagrante, audiência de custódia ou prazo de resposta à acusação',
-        modelo_honorarios: 'atendimento sigiloso com clareza imediata sobre os próximos passos e honorários conforme a urgência do caso',
-        pergunta_situacao_1: 'É uma situação de urgência agora (delegacia / prisão em flagrante / custódia), intimação/processo em andamento ou pedido de progressão de regime?',
-        pergunta_situacao_2: 'Em qual cidade/estado ocorreu e você já tem o nome completo da pessoa ou número do processo?',
-        pergunta_dor: 'Já houve algum depoimento prestado na delegacia ou há audiência marcada nos próximos dias?',
-        objecao_especifica: '4️⃣ "A pessoa já tem advogado dativo/Defensoria, mas o processo não anda":\n"A Defensoria faz um trabalho importante, #primeiroNome, mas tem milhares de processos por defensor. Com uma defesa criminal particular focada no caso, conseguimos acompanhar de perto, despachar com urgência e agilizar pedidos de liberdade ou progressão."',
-        tom: 'direto'
-      },
-      customScripts: {
-        'sc-primeiro-contato': `#saudação #primeiroNome. Aqui é {seu_nome}, da {sua_empresa}. Atendimento criminal 100% sigiloso.
+      areaId: 'admin_criminal',
+      label: 'Defesa Criminal e Progressão de Regime',
+      leadExample: 'Carlos Henrique',
+      keywords: 'criminal flagrante delegacia custodia habeas corpus defesa progressao de regime',
+      nicho: 'defesa criminal ou progressão de regime',
+      nicho_plural: 'assistidos em processos criminais',
+      oferta: 'atuação criminal imediata em delegacia, audiência de custódia, defesa técnica e progressão de regime',
+      dor_principal: 'enfrentar prisão, intimação ou demora na progressão de regime sem defesa técnica ágil',
+      objetivo: 'proteger garantias legais e buscar liberdade ou progressão de regime com máxima agilidade',
+      prova_social: 'atuamos com sigilo e rapidez em audiências de custódia, habeas corpus e progressões de regime',
+      doc_pedir: 'nome completo da pessoa, cidade ou delegacia e número do processo se já houver',
+      prazo_urgencia: 'no criminal cada hora faz diferença, principalmente em flagrante, custódia ou prazo de defesa',
+      condicao_clara: 'atendimento 100% sigiloso com transparência imediata sobre os passos e honorários',
+      p1: 'É uma urgência agora (delegacia ou flagrante), intimação em andamento ou pedido de progressão de regime?',
+      p2: 'Em qual cidade aconteceu e você já tem o número do processo?',
+      p3: 'Já houve depoimento prestado ou existe audiência marcada?',
+      obj_especifica: 'Uma defesa particular dedicada acompanha o processo de perto, despacha com urgência e agiliza pedidos de liberdade ou progressão.'
+    })
+  ];
 
-É uma urgência imediata (delegacia/flagrante/custódia), intimação/processo em andamento ou pedido de progressão de regime? Pode me responder aqui agora.`
-      }
-    }
-  };
+  const NICHES_DB = {};
+  NICHES_LIST.forEach(n => { NICHES_DB[n.id] = n; });
 
   // =========================================================================
-  // MOTOR DE TEMPLATES B2B (EXECUTIVO / CONSULTIVO / DECISORES & EMPRESAS)
+  // TEMPLATES HUMANOS E DIRETOS (2 A 3 LINHAS, ZERO TRAVESSÕES, ZERO METADADOS)
   // =========================================================================
   function buildB2BTemplates(niche) {
     const ov = niche.customScripts || {};
+    const c = niche.context;
     return [
       // --- FLUXOGRAMA SDR (B2B) ---
       {
         id: 'sc-primeiro-contato',
-        title: 'Primeiro Contato Automatizado (Lead Novo • B2B)',
+        title: 'Primeiro Contato (Lead Novo)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Lead Novo • B2B',
-        baseBody: ov['sc-primeiro-contato'] || `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, da {sua_empresa}.
-
-Recebi seu contato sobre {oferta}.
-
-Antes de te enviar qualquer material genérico nessa #periodo-dia, me conta de forma objetiva: qual é hoje o principal cenário ou gargalo da sua empresa em relação a {nicho}?`
+        stageTag: 'Dia 0 | Entrada',
+        baseBody: ov['sc-primeiro-contato'] || `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Vi seu interesse em {nicho}. ${c.p1}`
       },
       {
         id: 'sc-gerar-conexao',
-        title: 'Gerar Conexão (Contato Efetivo -> Sim • B2B)',
+        title: 'Gerar Conexão',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Gerar Conexão • B2B',
-        baseBody: ov['sc-gerar-conexao'] || `Excelente retorno, #primeiroNome!
-
-Converso semanalmente com sócios e gestores que enfrentam exatamente isso — {dor_principal} — e sei o peso estratégico que isso tem no caixa e na previsibilidade da operação.
-
-${niche.context.pergunta_situacao_1}`
+        stageTag: 'Dia 0 | Conexão',
+        baseBody: ov['sc-gerar-conexao'] || `Obrigado pelo retorno, #primeiroNome! Sei bem o quanto {dor_principal} pesa na gestão.
+${c.p2}`
       },
       {
         id: 'sc-abordagem-consultiva',
-        title: 'Experiência de Compra — Abordagem Consultiva (B2B)',
+        title: 'Abordagem Consultiva',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Experiência 1/4',
-        baseBody: ov['sc-abordagem-consultiva'] || `#primeiroNome, faz total sentido o cenário que você trouxe.
-
-Aqui na {sua_empresa} trabalhamos no formato consultivo — antes de sugerir qualquer contrato ou medida, mapeamos a fundo a realidade do negócio para estruturar o melhor plano rumo a {objetivo}.
-
-${niche.context.pergunta_situacao_2}`
+        stageTag: 'Qualificação 1/4',
+        baseBody: ov['sc-abordagem-consultiva'] || `Faz total sentido, #primeiroNome. Aqui {no_negocio} {sua_empresa} analisamos bem o cenário antes de sugerir qualquer plano.
+${c.p3}`
       },
       {
         id: 'sc-qualificacao',
-        title: 'Experiência de Compra — Qualificação Perfil de Compra (B2B)',
+        title: 'Qualificação do Perfil',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Experiência 2/4',
-        baseBody: ov['sc-qualificacao'] || `Perfeito, #primeiroNome! Para prepararmos um diagnóstico técnico realmente útil para {objetivo}, consegue me confirmar 2 pontos rápidos?
-
-1) ${niche.context.pergunta_dor}
-2) Você consegue separar previamente as informações principais ({doc_pedir}) para nossa análise?`
+        stageTag: 'Qualificação 2/4',
+        baseBody: ov['sc-qualificacao'] || `Perfeito, #primeiroNome! Para montarmos uma avaliação objetiva visando {objetivo}, você consegue separar {doc_pedir}?
+Se tiver fácil, já adiantamos nossa análise.`
       },
       {
         id: 'sc-oferta-convite',
-        title: 'Experiência de Compra — Convite p/ Reunião Diagnóstica (B2B)',
+        title: 'Convite para Reunião',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Experiência 3/4',
-        baseBody: ov['sc-oferta-convite'] || `#primeiroNome, pelo que você relatou, o cenário da sua operação encaixa exatamente com o que conduzimos aqui na {sua_empresa}. Inclusive, {prova_social}.
-
-Em vez de trocarmos mensagens soltas pelo WhatsApp, o ideal é fazermos um {diagnostico_nome} de 25 minutos por vídeo (com você e, se fizer sentido, seu sócio/financeiro) para apresentarmos o plano prático e tirar todas as dúvidas.
-
-Fica melhor na sua agenda amanhã às 10h ou às 15h?`
+        stageTag: 'Qualificação 3/4',
+        baseBody: ov['sc-oferta-convite'] || `#primeiroNome, seu cenário encaixa certinho com o que resolvemos aqui {no_negocio} {sua_empresa}. Inclusive, {prova_social}.
+Que tal uma conversa rápida de 20 minutos por vídeo amanhã às 10h ou às 15h para te mostrar o caminho?`
       },
       {
         id: 'sc-autoridade-compromisso',
-        title: 'Experiência de Compra — Autoridade & Compromisso (B2B)',
+        title: 'Confirmação e Compromisso',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Experiência 4/4',
-        baseBody: `Excelente, #primeiroNome! Reunião confirmada na agenda ✅
-
-Nossa equipe da {sua_empresa} já vai estudar o cenário antes da call (se puder adiantar {doc_pedir}, conseguimos trazer dados ainda mais assertivos na reunião).
-
-Vou enviar o convite com o link por aqui. Caso haja qualquer imprevisto de agenda, só me sinalizar antes para remanejarmos, combinado?`
+        stageTag: 'Qualificação 4/4',
+        baseBody: `Combinado, #primeiroNome! Sua reunião com {meu_negocio} {sua_empresa} está confirmada na agenda.
+Se puder adiantar {doc_pedir}, nossa conversa fica ainda mais objetiva. Qualquer imprevisto, só avisar antes.`
       },
-      // Cadência Follow Up (D1 a D7 • B2B)
+      // Follow-up Sem Resposta (D1 a D7)
       {
         id: 'sc-fu-d1',
-        title: 'Cadência Follow Up — DIA 1: Contato Imediato (B2B)',
+        title: 'Follow-up Dia 1 (Contato Imediato)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Up • DIA 1',
-        baseBody: ov['sc-fu-d1'] || `#saudação, #primeiroNome! {seu_nome}, da {sua_empresa}, por aqui.
-
-Sei que a agenda de gestão nessa #periodo-dia costuma ser intensa. Retomando rapidamente nosso ponto sobre {oferta}: quando tiver 2 minutos, me sinaliza aqui para alinharmos como avançar para {objetivo}.`
+        stageTag: 'Follow-up | Dia 1',
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Sei que a rotina nessa #periodo-dia é corrida, mas quando tiver 2 minutos me chama aqui para falarmos sobre {nicho}.`
       },
       {
         id: 'sc-fu-d2',
-        title: 'Cadência Follow Up — DIA 2: Nutrição Executiva (B2B)',
+        title: 'Follow-up Dia 2 (Resultado Real)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Up • DIA 2',
-        baseBody: ov['sc-fu-d2'] || `#saudação, #primeiroNome! Passando apenas para compartilhar um ponto prático ligado ao seu cenário.
-
-Recentemente aqui na {sua_empresa}, {prova_social} — e o fator decisivo foi agir antes de o problema escalar ({prazo_urgencia}).
-
-Se fizer sentido, te explico em 1 minuto como funciona nosso {diagnostico_nome}. Vamos alinhar?`
+        stageTag: 'Follow-up | Dia 2',
+        baseBody: `#saudação, #primeiroNome! Lembrei do seu caso agora porque {prova_social}.
+Quer que eu te explique em 1 minuto como funciona nossa avaliação de {nicho}?`
       },
       {
         id: 'sc-fu-d3',
-        title: 'Cadência Follow Up — DIA 3: Chamada pra Decisão (B2B)',
+        title: 'Follow-up Dia 3 (Chamada para Decisão)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Up • DIA 3',
-        baseBody: ov['sc-fu-d3'] || `#primeiroNome, quero ser objetivo e respeitar sua agenda.
-
-Estruturar {nicho} para alcançar {objetivo} ainda está nas prioridades da sua empresa neste trimestre, ou vocês decidiram postergar para outro momento?`
+        stageTag: 'Follow-up | Dia 3',
+        baseBody: `#primeiroNome, quero respeitar sua agenda sem incomodar.
+Resolver a questão de {nicho} para {objetivo} ainda é prioridade para você agora ou ficou para depois?`
       },
       {
         id: 'sc-fu-d5',
-        title: 'Cadência Follow Up — DIA 5: Pré Break (B2B)',
+        title: 'Follow-up Dia 5 (Pré Break)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Up • DIA 5',
-        baseBody: ov['sc-fu-d5'] || `#saudação, #primeiroNome. Como não conseguimos retomar nos últimos dias, normalmente é um destes 3 cenários:
-
-1️⃣ A operação engoliu a semana, mas o tema segue prioritário
-2️⃣ Está alinhando internamente com sócio/financeiro
-3️⃣ Resolveu ou decidiu arquivar por enquanto
-
-Se puder responder apenas com 1, 2 ou 3, eu já organizo nosso acompanhamento por aqui.`
+        stageTag: 'Follow-up | Dia 5',
+        baseBody: `#saudação, #primeiroNome! Como não conseguimos falar nos últimos dias, me diz só com um número: 1 ainda quer avançar, 2 está alinhando com sócio ou 3 resolveu deixar para depois?
+Assim eu já organizo nosso acompanhamento por aqui.`
       },
       {
         id: 'sc-fu-d7',
-        title: 'Cadência Follow Up — DIA 7: Break Final (B2B)',
+        title: 'Follow-up Dia 7 (Break Final)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Up • DIA 7',
-        baseBody: ov['sc-fu-d7'] || `#primeiroNome, tudo bem? Vou encerrar meu follow-up ativo por aqui para respeitar seu tempo e não poluir seu WhatsApp.
-
-Fica salvo o contato da {sua_empresa}. Assim que resolverem priorizar {oferta} para {objetivo}, será um prazer retomar a conversa. Excelentes negócios por aí!`
+        stageTag: 'Follow-up | Dia 7',
+        baseBody: `#primeiroNome, vou encerrar meu acompanhamento por aqui para não encher seu WhatsApp.
+Nosso contato {do_negocio} {sua_empresa} fica salvo para quando você decidir avançar com {nicho}. Sucesso por aí!`
       },
-      // Reunião Marcada / Anti No-Show / Remarcação (B2B)
+      // Reunião Marcada / Anti No-Show / Remarcação
       {
         id: 'sc-noshow',
-        title: 'Cadência Anti No-Show (Reunião Marcada • B2B)',
+        title: 'Lembrete Anti No-Show',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: '1ª Missão • Anti No-Show',
+        stageTag: 'Dia da Call | Lembrete',
         baseBody: `#saudação, #primeiroNome! Tudo certo?
-
-Passando para confirmar nossa reunião diagnóstica de hoje sobre {nicho} com a equipe da {sua_empresa}. Nosso especialista já revisou os pontos preliminares da sua operação.
-
-Tudo confirmado no horário agendado? ✅`
+Passando para confirmar nossa reunião de hoje sobre {nicho} com {meu_negocio} {sua_empresa}. Tudo mantido no horário combinado?`
       },
       {
         id: 'sc-rem-d1',
-        title: 'Fluxo de Remarcação — DIA 1: Justificativa (B2B)',
+        title: 'Remarcação Dia 1 (Justificativa)',
         category: 'sdr',
         channel: 'Ligação',
-        stageTag: 'Remarcação • DIA 1',
-        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, da {sua_empresa}. Ficamos online no horário combinado e imaginei que algum imprevisto operacional tenha surgido aí.
-
-Acontece na rotina de qualquer empresa! Tudo bem por aí? Quer já realocar para amanhã?`
+        stageTag: 'Remarcação | Dia 1',
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}. Fiquei te aguardando no horário combinado e imaginei que surgiu algum imprevisto.
+Está tudo bem por aí? Quer remarcar para amanhã?`
       },
       {
         id: 'sc-rem-d2',
-        title: 'Fluxo de Remarcação — DIA 2: Reagendamento em Vídeo (B2B)',
+        title: 'Remarcação Dia 2 (Recado em Vídeo)',
         category: 'sdr',
         channel: 'Vídeo',
-        stageTag: 'Remarcação • DIA 2',
-        baseBody: `[ROTEIRO DE VÍDEO EXECUTIVO — 30 SEGUNDOS]
-
-"#saudação, #primeiroNome, aqui é {seu_nome} da {sua_empresa}. Gravando este recado rápido porque já havíamos preparado o {diagnostico_nome} focado em resolver {dor_principal}.
-
-Qual janela funciona melhor para remarcarmos esses 25 minutos: amanhã de manhã ou à tarde?"`
+        stageTag: 'Remarcação | Dia 2',
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Já tínhamos separado a análise de {nicho} para resolver {dor_principal}. Fica melhor remarcarmos amanhã de manhã ou à tarde?`
       },
       {
         id: 'sc-rem-d3',
-        title: 'Fluxo de Remarcação — DIA 3: Nutrição em Áudio (B2B)',
+        title: 'Remarcação Dia 3 (Áudio de Nutrição)',
         category: 'sdr',
         channel: 'Áudio Wpp',
-        stageTag: 'Remarcação • DIA 3',
-        baseBody: `[ROTEIRO DE ÁUDIO EXECUTIVO — 40 SEGUNDOS]
-
-"#saudação, #primeiroNome, tudo bem? Acabei de sair de uma reunião com um empresário de cenário muito parecido com o seu — inclusive, {prova_social}. Lembrei na hora do nosso diagnóstico pendente. Vamos encaixar esses 20 minutos ainda esta semana?"`
+        stageTag: 'Remarcação | Dia 3',
+        baseBody: `#saudação, #primeiroNome! Acabei de encerrar uma reunião bem parecida com a sua aqui {no_negocio} {sua_empresa}, onde {prova_social}.
+Lembrei da nossa conversa pendente. Vamos encaixar 20 minutos ainda esta semana?`
       },
       {
         id: 'sc-rem-d5',
-        title: 'Fluxo de Remarcação — DIA 5: Pré Break (B2B)',
+        title: 'Remarcação Dia 5 (Pré Break)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Remarcação • DIA 5',
-        baseBody: `#primeiroNome, ainda faz sentido mantermos a reserva do {diagnostico_nome} na agenda da {sua_empresa} esta semana, ou prefere retomarmos em um próximo ciclo?`
+        stageTag: 'Remarcação | Dia 5',
+        baseBody: `#primeiroNome, ainda faz sentido manter um horário reservado na agenda {do_negocio} {sua_empresa} essa semana para falarmos de {nicho}, ou prefere retomar em outro momento?`
       },
       {
         id: 'sc-rem-d7',
-        title: 'Fluxo de Remarcação — DIA 7: Break Final (B2B)',
+        title: 'Remarcação Dia 7 (Break Final)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Remarcação • DIA 7',
-        baseBody: `#primeiroNome, estou liberando o espaço reservado na agenda do nosso time estratégico para manter o fluxo organizado. Quando decidirem avançar em {nicho}, basta me acionar por aqui. Sucesso na operação!`
+        stageTag: 'Remarcação | Dia 7',
+        baseBody: `#primeiroNome, estou liberando o espaço reservado na nossa agenda para manter tudo organizado.
+Quando quiser retomar sua análise de {nicho}, é só mandar uma mensagem por aqui!`
       },
-      // Follow de Fechamento (D0 a D8 • B2B)
+      // Follow de Fechamento (D0 a D8)
       {
         id: 'sc-ff-d0',
-        title: 'Follow de Fechamento — Dia 0: Reforço de Proposta (B2B)',
+        title: 'Fechamento Dia 0 (Envio da Proposta)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Fechamento • Dia 0',
-        baseBody: `#primeiroNome, excelente reunião hoje!
-
-Conforme alinhamos, segue o resumo da proposta técnica da {sua_empresa} para {oferta}, estruturada para eliminar {dor_principal} e entregar {objetivo}.
-
-Qualquer dúvida ao revisar com seu sócio ou financeiro, estou à disposição direto por aqui.`
+        stageTag: 'Fechamento | Dia 0',
+        baseBody: `#primeiroNome, foi excelente nossa conversa hoje!
+Segue a proposta {do_negocio} {sua_empresa} para {oferta}. Qualquer dúvida olhando com calma, pode me chamar direto aqui.`
       },
       {
         id: 'sc-ff-d1',
-        title: 'Follow de Fechamento — DIA 1: Quebra de Silêncio 1.0 (B2B)',
+        title: 'Fechamento Dia 1 (Quebra de Silêncio)',
         category: 'sdr',
         channel: 'Áudio Wpp',
-        stageTag: 'Fechamento • DIA 1',
-        baseBody: `[ROTEIRO DE ÁUDIO — 35 SEGUNDOS]
-
-"#saudação, #primeiroNome, {seu_nome} da {sua_empresa} aqui. Passando apenas para saber qual foi sua leitura da proposta olhando com calma — ficou alguma dúvida técnica no escopo ou nas condições comerciais?"`
+        stageTag: 'Fechamento | Dia 1',
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Passando só para saber o que você achou da proposta de {nicho} e se ficou alguma dúvida nos detalhes ou nas condições.`
       },
       {
         id: 'sc-ff-d2',
-        title: 'Follow de Fechamento — DIA 2: Prova Social / Case (B2B)',
+        title: 'Fechamento Dia 2 (Case de Resultado)',
         category: 'sdr',
         channel: 'Documento / PDF',
-        stageTag: 'Fechamento • DIA 2',
-        baseBody: `#primeiroNome, compartilho aqui um case bem próximo da realidade que conversamos na {sua_empresa}: {prova_social}.
-
-Assim que formalizarmos a assinatura, já agendamos o onboarding e iniciamos a execução com prioridade.`
+        stageTag: 'Fechamento | Dia 2',
+        baseBody: `#primeiroNome, lembrei de você porque {prova_social}.
+Assim que formalizarmos a assinatura, nossa equipe já dá início imediato à sua demanda de {nicho}.`
       },
       {
         id: 'sc-ff-d4',
-        title: 'Follow de Fechamento — DIA 4: Quebra de Silêncio 2.0 (B2B)',
+        title: 'Fechamento Dia 4 (Alinhamento Direto)',
         category: 'sdr',
         channel: 'Vídeo',
-        stageTag: 'Fechamento • DIA 4',
-        baseBody: `[ROTEIRO DE VÍDEO — 35 SEGUNDOS]
-
-"#primeiroNome, sendo 100% transparente contigo como parceiro de negócios: o que hoje está segurando o sinal verde — algum ponto de escopo, alinhamento com sócio ou formato de investimento? Me fala aberto que ajustamos juntos."`
+        stageTag: 'Fechamento | Dia 4',
+        baseBody: `#primeiroNome, sendo bem transparente contigo: o que hoje está segurando a decisão, alguma dúvida técnica ou a condição comercial?
+Me fala aberto que a gente ajusta juntos.`
       },
       {
         id: 'sc-ff-d6',
-        title: 'Follow de Fechamento — DIA 6: Pré Break (B2B)',
+        title: 'Fechamento Dia 6 (Pré Break)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Fechamento • DIA 6',
-        baseBody: `#saudação, #primeiroNome. Estou fechando a programação de novos projetos/onboardings desta semana na {sua_empresa} e deixei a sua proposta pré-reservada.
-
-Conseguimos concluir até amanhã para já iniciar a execução, ou vocês decidiram segurar para o próximo mês?`
+        stageTag: 'Fechamento | Dia 6',
+        baseBody: `#saudação, #primeiroNome! Estou fechando a programação da semana {no_negocio} {sua_empresa} e deixei sua proposta separada.
+Conseguimos concluir até amanhã ou você decidiu aguardar mais um pouco?`
       },
       {
         id: 'sc-ff-d8',
-        title: 'Follow de Fechamento — DIA 8: Break Final (B2B)',
+        title: 'Fechamento Dia 8 (Break Final)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Fechamento • DIA 8',
-        baseBody: `#primeiroNome, vou encerrar esta proposta em aberto por enquanto para manter nossa pauta organizada e respeitar o timing da sua empresa.
-
-Agradeço pela confiança nas conversas com a {sua_empresa}! Quando decidirem dar o passo em {oferta}, estaremos prontos para acelerar juntos.`
+        stageTag: 'Fechamento | Dia 8',
+        baseBody: `#primeiroNome, vou encerrar essa proposta em aberto por enquanto para respeitar o seu tempo.
+Agradeço pela conversa com {meu_negocio} {sua_empresa}. Quando decidir avançar em {nicho}, é só chamar aqui!`
       },
       {
         id: 'sc-follow-infinito',
-        title: 'Follow Infinito — Reativação B2B (Mensal / Sazonal / Futuro)',
+        title: 'Follow Infinito (Reativação)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Infinito',
-        baseBody: `--- [1] DISPARO MENSAL (LEADS B2B FRIOS) ---
-#saudação, #primeiroNome! {seu_nome} da {sua_empresa} aqui. Levantamos uma atualização estratégica sobre {nicho} que impacta diretamente quem busca {objetivo}. Quer que eu te encaminhe o resumo executivo?
-
---- [2] REATIVAÇÃO SAZONAL (CONDIÇÃO / JANELA) ---
-#saudação, #primeiroNome! Abrimos duas vagas na pauta deste mês da {sua_empresa} para {oferta}. Lembrei da nossa conversa anterior — faz sentido retomarmos a avaliação agora?
-
---- [3] RETORNO TAG "FUTURO" (TIMING) ---
-#saudação, #primeiroNome! Conforme combinamos lá atrás, deixei agendado um lembrete para te chamar nessa #periodo-dia. Como evoluiu o cenário da empresa em relação a {nicho}?`
+        stageTag: 'Reativação Mensal',
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Lembrei da nossa conversa sobre {nicho} porque {prazo_urgencia}. Como ficou esse cenário por aí hoje?`
       },
 
-      // --- ROTEIROS DE ATENDIMENTO / CALL (B2B) ---
+      // --- ROTEIROS DE ATENDIMENTO / REUNIÃO (B2B) ---
       {
         id: 'sc-at-pre',
-        title: 'Atendimento B2B — Pré-Apresentação (Checklist Executivo)',
+        title: 'Abertura da Reunião',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Pré-Apresentação • B2B',
-        baseBody: `CHECKLIST PRÉ-REUNIÃO B2B — {sua_empresa} (${niche.label})
-
-1. Consultor: {seu_nome} | Frente B2B: ${niche.label}
-2. Pesquisa Prévia: Checar site/CNPJ/redes do decisor (#nome — #numero) e dados enviados ({doc_pedir}).
-3. Postura Peer-to-Peer: Falar de igual para igual com o sócio/diretor. Foco em caixa, risco, ROI e tempo de execução.
-4. Meta da Call: Quantificar o custo da inação ({dor_principal}) e provar como {oferta} leva a {objetivo}.`
+        stageTag: 'Call | Abertura',
+        baseBody: `#saudação, #primeiroNome! Prazer falar contigo, sou {seu_nome}, {do_negocio} {sua_empresa}.
+Vi os detalhes iniciais sobre {nicho} e preparei nossa conversa para ser bem direta e prática para você.`
       },
       {
         id: 'sc-at-quebragelo',
-        title: 'Atendimento B2B — Abertura, Rapport & Micropacto',
+        title: 'Alinhamento Inicial (Micropacto)',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Quebra-Gelo • B2B',
-        baseBody: `[ABERTURA EXECUTIVA]
-"#saudação, #primeiroNome! Prazer falar contigo. Aqui é {seu_nome}, da {sua_empresa}. Tudo certo na operação por aí?"
-
-[MICROPACTO ESTRATÉGICO]
-"#primeiroNome, para respeitarmos bem o seu tempo: nos primeiros 10 minutos eu vou te fazer perguntas estratégicas para entender o cenário real da empresa em relação a {nicho}. Se eu identificar que a {sua_empresa} realmente gera retorno claro para vocês, eu apresento o plano completo e as condições no final. Se não for o momento, eu te aviso com transparência. Combinado?"`
+        stageTag: 'Call | Alinhamento',
+        baseBody: `#primeiroNome, primeiro vou fazer algumas perguntas rápidas para entender sua realidade em {nicho}.
+Se eu ver que {meu_negocio} {sua_empresa} realmente gera resultado para você, apresento o plano completo no final. Combinado?`
       },
       {
         id: 'sc-at-spin',
-        title: 'Atendimento B2B — SPIN Selling: Situação',
+        title: 'Perguntas de Situação',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'SPIN • Situação',
-        baseBody: `PERGUNTAS DE SITUAÇÃO B2B (${niche.label}):
-
-1. "${niche.context.pergunta_situacao_1}"
-2. "${niche.context.pergunta_situacao_2}"
-3. "${niche.context.pergunta_dor}"
-4. "Quais documentos ou números você já tem mapeados hoje ({doc_pedir})?"
-5. ⭐ "Se olharmos 6 meses à frente, qual resultado concreto tornaria este projeto um sucesso absoluto para a empresa?"`
+        stageTag: 'Call | Situação',
+        baseBody: `${c.p1}
+${c.p2} Você já tem em mãos {doc_pedir}?`
       },
       {
         id: 'sc-at-spin-prob',
-        title: 'Atendimento B2B — SPIN Selling: Problema (Sim / Não)',
+        title: 'Perguntas de Problema',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'SPIN • Problema',
-        baseBody: `PERGUNTA BASE B2B (${niche.label}):
-"Vocês já tentaram estruturar ou resolver essa frente de {nicho} antes com alguma assessoria interna ou parceiro externo?"
-
-▶ SE RESPONDER "SIM":
-• APROFUNDAMENTO: "Como foi conduzido naquela ocasião e onde exatamente travou?"
-• FRUSTRAÇÃO: "O que faltou para entregar o resultado esperado no caixa da empresa?"
-• ⭐ PERGUNTA MATADORA: "Hoje, quanto você estima que a empresa deixa na mesa ou perde por mês mantendo esse gargalo aberto?"
-
-▶ SE RESPONDER "NÃO":
-• CONSCIÊNCIA: "A maioria das empresas que cresce de forma segura já trata {nicho} de forma estruturada — justamente porque {prazo_urgencia}."
-• OPORTUNIDADE: "Se conseguirmos implementar {oferta} e atingir {objetivo}, o que destrava primeiro na sua gestão?"
-• ⭐ PERGUNTA MATADORA: "O que impediu vocês de priorizarem isso até hoje?"`
+        stageTag: 'Call | Problema',
+        baseBody: `${c.p3}
+Você já tentou resolver essa questão de {nicho} antes e o que travou na época?`
       },
       {
         id: 'sc-at-implicacao',
-        title: 'Atendimento B2B — SPIN Selling: Implicação',
+        title: 'Pergunta de Impacto e Urgência',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'SPIN • Implicação',
-        baseBody: `PERGUNTAS DE IMPLICAÇÃO B2B (${niche.label}):
-
-1. "Se a empresa continuar convivendo com {dor_principal} nos próximos 6 a 12 meses, qual o impacto estimado no caixa e na tranquilidade dos sócios?"
-2. "Lembrando que {prazo_urgencia} — quanto custa adiar essa decisão?"
-3. ⭐ "Esse cenário hoje pesa mais na margem financeira do negócio ou na sobrecarga de risco sobre você e os sócios?"`
+        stageTag: 'Call | Impacto',
+        baseBody: `Lembrando que {prazo_urgencia}.
+Se essa situação de {dor_principal} continuar igual nos próximos meses, quanto isso custa para o seu negócio?`
       },
       {
         id: 'sc-at-recap',
-        title: 'Atendimento B2B — Recap Inteligente (Construir o GAP)',
+        title: 'Resumo do Cenário',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Recap • GAP',
-        baseBody: `[CONSTRUIR O GAP EXECUTIVO: CENÁRIO ATUAL -> CENÁRIO DESEJADO]
-
-"#primeiroNome, recapitulando os pontos-chave que você trouxe:
-1. Hoje a operação enfrenta {dor_principal}.
-2. Isso já gera custo oculto, perda de margem e exposição desnecessária.
-3. E a meta clara de vocês é {objetivo}.
-
-⭐ O que separa o ponto atual dessa meta é uma execução técnica estruturada e previsível — e é exatamente aí que a {sua_empresa} entra."
-
-[MICROPACTO]
-"Faz sentido eu te mostrar agora o plano de ação em 3 pilares?"`
+        stageTag: 'Call | Resumo',
+        baseBody: `#primeiroNome, pelo que você me trouxe, hoje você enfrenta {dor_principal} e quer {objetivo}.
+Posso te mostrar agora como {meu_negocio} {sua_empresa} resolve exatamente esse ponto?`
       },
       {
         id: 'sc-at-apresentacao',
-        title: 'Atendimento B2B — Apresentação do Método & Cases',
+        title: 'Apresentação da Solução',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Apresentação • B2B',
-        baseBody: `[AUTORIDADE + MÉTODO EM 3 PILARES DA {sua_empresa}]
-"#primeiroNome, nossa atuação em {oferta} foi desenhada para entregar resultado sem sobrecarregar o tempo dos sócios:
-1. Auditoria & Diagnóstico completo de {doc_pedir};
-2. Plano estratégico personalizado e execução técnica especializada;
-3. Acompanhamento transparente com reportes objetivos e previsibilidade."
-
-[PROVA SOCIAL B2B]
-"Inclusive, {prova_social}."
-
-[MICROPACTO]
-"Olhando para essa estrutura aplicada à realidade da sua empresa, o que fez mais sentido pra você?"`
+        stageTag: 'Call | Solução',
+        baseBody: `Aqui {no_negocio} {sua_empresa} cuidamos de {oferta} de ponta a ponta, começando pela análise de {doc_pedir}.
+Inclusive, {prova_social}. Ficou claro como funciona na prática?`
       },
       {
         id: 'sc-at-objecoes',
-        title: 'Atendimento B2B — Matriz de Quebra de Objeções',
+        title: 'Quebra de Objeção Principal',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Objeções • B2B',
-        baseBody: `MATRIZ DE OBJEÇÕES B2B ({sua_empresa} — ${niche.label}):
-
-1️⃣ "Preciso alinhar com meu sócio / diretor financeiro":
-"Perfeito, #primeiroNome! Para que você leve segurança total para ele, qual ponto técnico ou financeiro você acha que ele mais vai questionar? Podemos inclusive fazer uma call rápida de 10 minutos com os dois amanhã."
-
-2️⃣ "Preciso avaliar o orçamento / momento do caixa":
-"Entendo totalmente a disciplina financeira — {modelo_honorarios}. Mas compara com o número que você mesmo levantou agora há pouco sobre {dor_principal}: o custo real não é agir agora, é manter esse vazamento de caixa nos próximos meses."
-
-3️⃣ "Vou pensar com calma":
-"Claro! Normalmente quando um gestor pede para pensar, ou ficou uma dúvida técnica no método ou nas condições comerciais. Qual dos dois pontos você quer revisitar comigo agora para ter 100% de clareza?"
-
-${niche.context.objecao_especifica || ''}`.trim()
+        stageTag: 'Call | Objeções',
+        baseBody: `Entendo seu ponto, #primeiroNome. ${c.obj_especifica}
+Além disso, {condicao_clara}. Qual dúvida ainda falta esclarecer para você avançar seguro?`
       },
       {
         id: 'sc-fechamento',
-        title: 'Atendimento B2B — Ancoragem & Fechamento (Check Mate)',
+        title: 'Fechamento da Proposta',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Fechamento • B2B',
-        baseBody: `[ANCORAGEM DE ROI]
-"#primeiroNome, olhando para o impacto de resolver {dor_principal} e conquistar {objetivo}, {modelo_honorarios}."
-
-[FECHAMENTO DIRETO]
-"Diante do plano que alinhamos, prefere seguirmos na condição à vista ou parcelada para já emitirmos o contrato para o WhatsApp (#numero) e agendarmos o onboarding ainda esta semana?"
-
-(Fazer silêncio estratégico e aguardar a decisão ♟️)`
+        stageTag: 'Call | Fechamento',
+        baseBody: `#primeiroNome, diante de tudo que alinhamos para você alcançar {objetivo}, {condicao_clara}.
+Posso enviar o contrato agora no seu WhatsApp (#numero) para iniciarmos ainda esta semana?`
       }
     ];
   }
 
-  // =========================================================================
-  // MOTOR DE TEMPLATES B2C (HUMANO / ACOLHEDOR / SEM JURIDIQUÊS / PF)
-  // Baseado no Manual de Vendas 4juris + Tese Insalubridade & Periculosidade
-  // =========================================================================
   function buildB2CTemplates(niche) {
     const ov = niche.customScripts || {};
+    const c = niche.context;
     return [
       // --- FLUXOGRAMA SDR (B2C) ---
       {
         id: 'sc-primeiro-contato',
-        title: 'Primeiro Contato Automatizado (Lead Novo • B2C)',
+        title: 'Primeiro Contato (Lead Novo)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Lead Novo • B2C',
-        baseBody: ov['sc-primeiro-contato'] || `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da equipe de atendimento da {sua_empresa}! 👋
-
-Vi que você entrou em contato buscando orientação sobre {nicho}. Pode ficar tranquilo(a), vou te atender de forma bem simples e sem complicação.
-
-Me conta rapidinho o que aconteceu no seu caso hoje? (Se preferir, pode mandar um áudio!)`
+        stageTag: 'Dia 0 | Entrada',
+        baseBody: ov['sc-primeiro-contato'] || `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Vi seu contato sobre {nicho}. ${c.p1}`
       },
       {
         id: 'sc-gerar-conexao',
-        title: 'Gerar Conexão & Confiança (Contato Efetivo -> Sim • B2C)',
+        title: 'Gerar Conexão',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Gerar Conexão • B2C',
-        baseBody: ov['sc-gerar-conexao'] || `Entendi perfeitamente, #primeiroNome! Pode ficar tranquilo(a) que você está falando com quem resolve casos assim todos os dias aqui na {sua_empresa}.
-
-Sei o quanto desgasta passar por {dor_principal} — inclusive, {prova_social}.
-
-${niche.context.pergunta_situacao_1}`
+        stageTag: 'Dia 0 | Conexão',
+        baseBody: ov['sc-gerar-conexao'] || `Entendi, #primeiroNome! Pode ficar tranquilo que lidamos com {nicho} todos os dias aqui {no_negocio} {sua_empresa}.
+${c.p2}`
       },
       {
         id: 'sc-abordagem-consultiva',
-        title: 'Experiência de Compra — Explicação Simples & Escuta (B2C)',
+        title: 'Escuta e Esclarecimento',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Experiência 1/4',
-        baseBody: ov['sc-abordagem-consultiva'] || `Obrigado por me contar, #primeiroNome!
-
-Aqui na {sua_empresa} nós explicamos tudo em português claro, sem juridiquês: primeiro analisamos direitinho a sua situação para ter certeza do melhor caminho para {objetivo}.
-
-${niche.context.pergunta_situacao_2}`
+        stageTag: 'Qualificação 1/4',
+        baseBody: ov['sc-abordagem-consultiva'] || `Obrigado por me explicar, #primeiroNome. Aqui a gente explica tudo de forma simples para buscar {objetivo}.
+${c.p3}`
       },
       {
         id: 'sc-qualificacao',
-        title: 'Experiência de Compra — Qualificação do Caso (B2C)',
+        title: 'Qualificação dos Documentos',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Experiência 2/4',
-        baseBody: ov['sc-qualificacao'] || `Perfeito, #primeiroNome! Pelo que você me contou, existem pontos muito importantes no seu caso para buscarmos {objetivo}.
-
-Para o nosso advogado especialista avaliar com segurança, me confirma só 2 coisas:
-1) ${niche.context.pergunta_dor}
-2) Você consegue separar (ou tirar foto) dos documentos básicos: {doc_pedir}? (Se faltar algum, não se preocupe — a gente orienta como conseguir!)`
+        stageTag: 'Qualificação 2/4',
+        baseBody: ov['sc-qualificacao'] || `Perfeito, #primeiroNome! Seu caso tem pontos bem importantes para verificarmos.
+Você consegue separar {doc_pedir}? Se faltar algum, a gente te ajuda a conseguir.`
       },
       {
         id: 'sc-oferta-convite',
-        title: 'Experiência de Compra — Convite p/ Ligação ou Vídeo (B2C)',
+        title: 'Convite para Ligação ou Vídeo',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Experiência 3/4',
-        baseBody: ov['sc-oferta-convite'] || `#primeiroNome, pelo que você relatou, vale muito a pena fazermos uma {diagnostico_nome} com o nosso especialista — aqui na {sua_empresa}, {prova_social}.
-
-Como por texto às vezes fica confuso, o melhor é uma conversa rápida de 10 a 15 minutos onde o especialista analisa seu caso e te explica tudo passo a passo ({modelo_honorarios}).
-
-Você prefere falar por ligação normal/WhatsApp ou videochamada? Fica melhor hoje ainda nessa #periodo-dia ou amanhã às 10h?`
+        stageTag: 'Qualificação 3/4',
+        baseBody: ov['sc-oferta-convite'] || `#primeiroNome, pelo que você contou, vale muito a pena uma conversa rápida com nosso especialista. Aqui {no_negocio} {sua_empresa}, {prova_social}.
+Prefere falar por ligação ou vídeo hoje nessa #periodo-dia ou amanhã às 10h?`
       },
       {
         id: 'sc-autoridade-compromisso',
-        title: 'Experiência de Compra — Confirmação & Credibilidade (B2C)',
+        title: 'Confirmação do Atendimento',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Experiência 4/4',
-        baseBody: `Combinado, #primeiroNome! Seu atendimento está reservado ✅
-
-Para sua total segurança, somos a {sua_empresa} — atendimento 100% transparente e acompanhamento digital em todo o Brasil. Se já puder ir deixando separados {doc_pedir}, ajuda o nosso especialista a adiantar o seu parecer!
-
-Se surgir qualquer imprevisto antes do horário, só me avisar aqui para reorganizarmos, tudo bem?`
+        stageTag: 'Qualificação 4/4',
+        baseBody: `Combinado, #primeiroNome! Seu horário com {meu_negocio} {sua_empresa} está reservado.
+Se puder deixar separados {doc_pedir}, já agiliza sua análise. Qualquer imprevisto, só me avisar aqui.`
       },
-      // Cadência Follow Up (D1 a D7 • B2C — com gatilho de prazo, prova social e risco zero)
+      // Follow-up Sem Resposta (D1 a D7)
       {
         id: 'sc-fu-d1',
-        title: 'Cadência Follow Up — DIA 1: Contato Imediato (B2C)',
+        title: 'Follow-up Dia 1 (Contato Imediato)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Up • DIA 1',
-        baseBody: ov['sc-fu-d1'] || `#saudação #primeiroNome! Aqui é {seu_nome}, da {sua_empresa} 😊
-
-Tentei falar contigo sobre {nicho}, mas imagino que seu dia esteja bem corrido.
-
-Se ficar mais fácil nessa #periodo-dia, pode me responder até por áudio rapidinho que eu já te ajudo a entender seus direitos para {objetivo}!`
+        stageTag: 'Follow-up | Dia 1',
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Sei que o dia é corrido, então se ficar mais fácil pode mandar um áudio rapidinho me contando sobre seu caso de {nicho}.`
       },
       {
         id: 'sc-fu-d2',
-        title: 'Cadência Follow Up — DIA 2: Prova Social Humana (B2C)',
+        title: 'Follow-up Dia 2 (Caso Parecido)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Up • DIA 2',
-        baseBody: ov['sc-fu-d2'] || `#saudação #primeiroNome, tudo bem? Passando rapidinho só para compartilhar algo que pode te animar!
-
-Recentemente aqui na {sua_empresa}, {prova_social}. Muitas pessoas acham que não têm direito ou que dá muito trabalho, mas com orientação certa dá para resolver tudo pelo celular.
-
-Quer que eu te explique em 2 minutinhos como funciona a {diagnostico_nome}?`
+        stageTag: 'Follow-up | Dia 2',
+        baseBody: `#saudação, #primeiroNome! Passando rapidinho porque {prova_social}.
+Você consegue falar 5 minutinhos nessa #periodo-dia para vermos o seu caso de {nicho}?`
       },
       {
         id: 'sc-fu-d3',
-        title: 'Cadência Follow Up — DIA 3: Alerta de Prazo & Cuidado (B2C)',
+        title: 'Follow-up Dia 3 (Alerta de Prazo)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Up • DIA 3',
-        baseBody: ov['sc-fu-d3'] || `#primeiroNome, fico preocupado(a) de ver alguém perder um direito legítimo por falta de orientação — lembrando que {prazo_urgencia}.
-
-Resolver essa questão de {nicho} ainda é importante para você e sua família agora? Se puder falar 5 minutinhos por ligação hoje, me avisa o melhor horário!`
+        stageTag: 'Follow-up | Dia 3',
+        baseBody: `#primeiroNome, lembrando que {prazo_urgencia}.
+Resolver sua questão de {nicho} ainda é prioridade para você agora?`
       },
       {
         id: 'sc-fu-d5',
-        title: 'Cadência Follow Up — DIA 5: Quebra de Medo / Pré Break (B2C)',
+        title: 'Follow-up Dia 5 (Pré Break)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Up • DIA 5',
-        baseBody: ov['sc-fu-d5'] || `#saudação #primeiroNome! Quero deixar algo bem claro para tirar qualquer receio: {modelo_honorarios}.
-
-Como não nos falamos nos últimos dias, me diz só com um número como está aí:
-1️⃣ Estava na correria, mas quero ver meu caso
-2️⃣ Ainda estou juntando documentos ({doc_pedir})
-3️⃣ Resolvi deixar para depois
-
-Só mandar 1, 2 ou 3 que eu já entendo!`
+        stageTag: 'Follow-up | Dia 5',
+        baseBody: `#saudação, #primeiroNome! Só para tirar qualquer dúvida: {condicao_clara}.
+Me responde só 1 se ainda quer ver seu caso, 2 se está juntando documentos ou 3 se deixou para depois.`
       },
       {
         id: 'sc-fu-d7',
-        title: 'Cadência Follow Up — DIA 7: Encerramento Respeitoso (B2C)',
+        title: 'Follow-up Dia 7 (Break Final)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Up • DIA 7',
-        baseBody: ov['sc-fu-d7'] || `#primeiroNome, tudo bem? Vou encerrar meu acompanhamento por aqui para não ficar enchendo o seu WhatsApp.
-
-Mas fica com o contato da {sua_empresa} salvo! Quando você decidir correr atrás de {objetivo}, é só mandar um "oi" aqui que nossa equipe te acolhe na hora. Um grande abraço e tudo de bom! 🤝`
+        stageTag: 'Follow-up | Dia 7',
+        baseBody: `#primeiroNome, vou encerrar meu acompanhamento por aqui para não incomodar no seu WhatsApp.
+Quando quiser correr atrás de {objetivo}, é só chamar {o_negocio} {sua_empresa} aqui. Tudo de bom!`
       },
-      // Reunião Marcada / Anti No-Show / Remarcação (B2C)
+      // Atendimento Agendado / Anti No-Show / Remarcação
       {
         id: 'sc-noshow',
-        title: 'Lembrete & Anti No-Show (Atendimento Agendado • B2C)',
+        title: 'Lembrete Anti No-Show',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: '1ª Missão • Anti No-Show',
+        stageTag: 'Dia da Call | Lembrete',
         baseBody: `#saudação, #primeiroNome! Tudo certinho?
-
-Passando só para lembrar do nosso atendimento de hoje sobre {nicho} aqui na {sua_empresa}. Nosso especialista já separou o seu caso com atenção! (Se for por WhatsApp e você preferir ficar sem câmera, sem problema nenhum 😉)
-
-Tudo mantido no horário combinado? ✅`
+Passando só para confirmar nosso atendimento de hoje sobre {nicho} {no_negocio} {sua_empresa}. Tudo mantido no horário combinado?`
       },
       {
         id: 'sc-rem-d1',
-        title: 'Fluxo de Remarcação — DIA 1: Acolhimento (B2C)',
+        title: 'Remarcação Dia 1 (Acolhimento)',
         category: 'sdr',
         channel: 'Ligação',
-        stageTag: 'Remarcação • DIA 1',
-        baseBody: `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}. Tentei falar contigo no horário que combinamos sobre {nicho} e imaginei que tenha surgido algum imprevisto.
-
-Fica tranquilo(a), acontece! Tá tudo bem por aí? Vamos remarcar para um horário mais calmo pra você?`
+        stageTag: 'Remarcação | Dia 1',
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}. Tentei falar contigo no horário combinado e imaginei que surgiu algum imprevisto.
+Está tudo bem por aí? Vamos remarcar para um horário mais tranquilo?`
       },
       {
         id: 'sc-rem-d2',
-        title: 'Fluxo de Remarcação — DIA 2: Reagendamento em Vídeo (B2C)',
+        title: 'Remarcação Dia 2 (Recado em Vídeo)',
         category: 'sdr',
         channel: 'Vídeo',
-        stageTag: 'Remarcação • DIA 2',
-        baseBody: `[ROTEIRO DE VÍDEO SIMPLES E HUMANO — 30 SEGUNDOS]
-
-"#saudação #primeiroNome! Aqui é {seu_nome} da {sua_empresa}. Gravei esse vídeo curtinho pra você ver quem está falando contigo — nosso especialista já tinha deixado pronto o parecer inicial da sua {diagnostico_nome}.
-
-Qual horário fica melhor pra gente conversar rapidinho: amanhã de manhã ou à tarde?"`
+        stageTag: 'Remarcação | Dia 2',
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Nosso especialista já tinha deixado preparada a análise do seu caso de {nicho}. Prefere remarcar amanhã de manhã ou à tarde?`
       },
       {
         id: 'sc-rem-d3',
-        title: 'Fluxo de Remarcação — DIA 3: Nutrição em Áudio (B2C)',
+        title: 'Remarcação Dia 3 (Áudio Rápido)',
         category: 'sdr',
         channel: 'Áudio Wpp',
-        stageTag: 'Remarcação • DIA 3',
-        baseBody: `[ROTEIRO DE ÁUDIO ACOLHEDOR — 40 SEGUNDOS]
-
-"#saudação #primeiroNome, tudo bem? Olha, lembrei muito do seu caso hoje porque acabamos de ajudar um cliente numa situação bem parecida — inclusive, {prova_social}. Não deixa passar o prazo não, vamos encaixar 10 minutinhos de ligação ainda essa semana?"`
+        stageTag: 'Remarcação | Dia 3',
+        baseBody: `#saudação, #primeiroNome! Lembrei do seu caso hoje porque {prova_social}.
+Não deixa o prazo passar não, vamos encaixar 10 minutinhos de conversa ainda essa semana?`
       },
       {
         id: 'sc-rem-d5',
-        title: 'Fluxo de Remarcação — DIA 5: Pré Break (B2C)',
+        title: 'Remarcação Dia 5 (Pré Break)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Remarcação • DIA 5',
-        baseBody: `#primeiroNome, ainda quer que eu segure uma vaga na agenda do especialista da {sua_empresa} essa semana para a sua {diagnostico_nome}, ou prefere retomar em outro momento?`
+        stageTag: 'Remarcação | Dia 5',
+        baseBody: `#primeiroNome, ainda quer que eu segure um horário na agenda {do_negocio} {sua_empresa} essa semana para ver seu caso de {nicho}, ou prefere deixar para outro momento?`
       },
       {
         id: 'sc-rem-d7',
-        title: 'Fluxo de Remarcação — DIA 7: Break Final (B2C)',
+        title: 'Remarcação Dia 7 (Break Final)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Remarcação • DIA 7',
-        baseBody: `#primeiroNome, vou liberar o horário reservado na agenda para atender outras famílias que estão na fila. Quando quiser retomar seu atendimento sobre {nicho} na {sua_empresa}, é só chamar aqui! Um abraço.`
+        stageTag: 'Remarcação | Dia 7',
+        baseBody: `#primeiroNome, vou liberar o horário reservado na agenda para atender outras pessoas da fila.
+Quando quiser retomar seu atendimento sobre {nicho}, é só mandar um oi aqui!`
       },
-      // Follow de Fechamento (D0 a D8 • B2C)
+      // Follow de Fechamento (D0 a D8)
       {
         id: 'sc-ff-d0',
-        title: 'Follow de Fechamento — Dia 0: Envio do Contrato Digital (B2C)',
+        title: 'Fechamento Dia 0 (Envio do Contrato)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Fechamento • Dia 0',
-        baseBody: `#primeiroNome, foi muito bom conversar contigo hoje! 👏
-
-Conforme combinamos, segue o resumo do atendimento e o contrato digital da {sua_empresa} para buscarmos {objetivo} (tudo simples, você assina direto pelo celular sem precisar sair de casa).
-
-Qualquer dúvida lendo com calma, pode me mandar mensagem ou áudio aqui que eu te explico na hora!`
+        stageTag: 'Fechamento | Dia 0',
+        baseBody: `#primeiroNome, foi muito bom falar com você hoje!
+Segue o contrato digital {do_negocio} {sua_empresa} para darmos andamento em {nicho} direto pelo celular. Qualquer dúvida lendo com calma, me chama aqui.`
       },
       {
         id: 'sc-ff-d1',
-        title: 'Follow de Fechamento — DIA 1: Quebra de Silêncio 1.0 (B2C)',
+        title: 'Fechamento Dia 1 (Quebra de Silêncio)',
         category: 'sdr',
         channel: 'Áudio Wpp',
-        stageTag: 'Fechamento • DIA 1',
-        baseBody: `[ROTEIRO DE ÁUDIO — 35 SEGUNDOS]
-
-"#saudação #primeiroNome, {seu_nome} da {sua_empresa} aqui! Passando só pra saber se conseguiu abrir certinho o contrato digital no celular ou se ficou alguma dúvida sobre os documentos ({doc_pedir}) ou sobre as condições. Pode falar comigo aberto!"`
+        stageTag: 'Fechamento | Dia 1',
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Conseguiu abrir certinho o contrato no celular ou ficou alguma dúvida sobre {doc_pedir} ou sobre as condições?`
       },
       {
         id: 'sc-ff-d2',
-        title: 'Follow de Fechamento — DIA 2: Prova Social & Segurança (B2C)',
+        title: 'Fechamento Dia 2 (Segurança)',
         category: 'sdr',
         channel: 'Documento / PDF',
-        stageTag: 'Fechamento • DIA 2',
-        baseBody: `#primeiroNome, lembrei de você porque hoje saiu mais um resultado positivo aqui na {sua_empresa}: {prova_social}.
-
-Assim que você assinar o contrato digital e enviar os documentos ({doc_pedir}), nossa equipe já dá entrada no seu caso com prioridade!`
+        stageTag: 'Fechamento | Dia 2',
+        baseBody: `#primeiroNome, hoje saiu mais um resultado positivo aqui {no_negocio} {sua_empresa}: {prova_social}.
+Assim que assinar o contrato digital e enviar {doc_pedir}, já protocolamos seu caso com prioridade.`
       },
       {
         id: 'sc-ff-d4',
-        title: 'Follow de Fechamento — DIA 4: Quebra de Silêncio 2.0 (B2C)',
+        title: 'Fechamento Dia 4 (Tira-Dúvidas)',
         category: 'sdr',
         channel: 'Vídeo',
-        stageTag: 'Fechamento • DIA 4',
-        baseBody: `[ROTEIRO DE VÍDEO — 35 SEGUNDOS]
-
-"#primeiroNome, tudo bem? Sei que decidir entrar com um pedido ou ação dá um friozinho na barriga, mas quero te ajudar com total transparência: o que está te travando hoje — falta algum documento, dúvida sobre honorários ou alguma insegurança? Me conta aberto que a gente resolve juntos!"`
+        stageTag: 'Fechamento | Dia 4',
+        baseBody: `#primeiroNome, o que hoje está te travando para darmos entrada em {nicho}: faltou algum documento ou ficou alguma dúvida nas condições?
+Me fala aberto que a gente resolve juntos.`
       },
       {
         id: 'sc-ff-d6',
-        title: 'Follow de Fechamento — DIA 6: Alerta de Prazo / Pré Break (B2C)',
+        title: 'Fechamento Dia 6 (Lembrete de Prazo)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Fechamento • DIA 6',
-        baseBody: `#saudação #primeiroNome! Lembrando que {prazo_urgencia}.
-
-Nossa equipe da {sua_empresa} ainda está com a sua análise separada para protocolar esta semana. Conseguimos finalizar sua assinatura até amanhã, ou você preferiu aguardar mais um pouco?`
+        stageTag: 'Fechamento | Dia 6',
+        baseBody: `#saudação, #primeiroNome! Lembrando que {prazo_urgencia}.
+Conseguimos finalizar sua assinatura até amanhã para iniciar os trabalhos, ou prefere aguardar mais um pouco?`
       },
       {
         id: 'sc-ff-d8',
-        title: 'Follow de Fechamento — DIA 8: Break Final (B2C)',
+        title: 'Fechamento Dia 8 (Break Final)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Fechamento • DIA 8',
-        baseBody: `#primeiroNome, vou encerrar esse atendimento em aberto por enquanto para respeitar o seu tempo e não incomodar.
-
-Agradeço muito pela confiança em contar sua história para a {sua_empresa}! Quando decidir dar andamento em {nicho}, estaremos de portas abertas para te ajudar. Fique com Deus e tudo de bom! 🤝`
+        stageTag: 'Fechamento | Dia 8',
+        baseBody: `#primeiroNome, vou encerrar esse atendimento em aberto por enquanto para respeitar o seu tempo.
+Quando decidir dar andamento em {nicho}, {meu_negocio} {sua_empresa} continua de portas abertas para te ajudar.`
       },
       {
         id: 'sc-follow-infinito',
-        title: 'Follow Infinito — Reativação B2C (Mensal / Prazo / Futuro)',
+        title: 'Follow Infinito (Reativação)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow Infinito',
-        baseBody: `--- [1] MENSAGEM INFORMATIVA MENSAL (LEADS FRIOS) ---
-#saudação #primeiroNome, aqui é {seu_nome} da {sua_empresa}! Passando com uma orientação importante sobre {nicho} que pode ajudar quem busca {objetivo}. Quer que eu te mande um áudio curtinho explicando?
-
---- [2] REATIVAÇÃO DE PRAZO / DOCUMENTOS ---
-#saudação #primeiroNome! Lembrei da nossa conversa sobre {nicho} aqui na {sua_empresa}. Você já conseguiu reunir {doc_pedir} ou resolveu aquela situação?
-
---- [3] RETORNO COMBINADO (TAG "FUTURO") ---
-#saudação #primeiroNome, conforme combinamos lá atrás, deixei anotado pra te chamar nessa #periodo-dia! Como ficaram as coisas aí em relação a {nicho}?`
+        stageTag: 'Reativação Mensal',
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Lembrei do seu caso de {nicho}. Você conseguiu resolver aquela situação ou ainda precisa de ajuda com {objetivo}?`
       },
 
       // --- ROTEIROS DE ATENDIMENTO / LIGAÇÃO (B2C) ---
       {
         id: 'sc-at-pre',
-        title: 'Atendimento B2C — Pré-Ligação (Checklist Humano)',
+        title: 'Abertura da Ligação',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Pré-Atendimento • B2C',
-        baseBody: `CHECKLIST PRÉ-ATENDIMENTO B2C — {sua_empresa} (${niche.label})
-
-1. Especialista/Atendente: {seu_nome} | Tese B2C: ${niche.label}
-2. Preparo: Ler histórico do WhatsApp (#nome — #numero) e documentos enviados ({doc_pedir}).
-3. Regra de Ouro B2C: Falar simples, SEM juridiquês, com empatia genuína. WhatsApp pesca, a VOZ (ligação/áudio) converte!
-4. Gatilho Central: Conectar {dor_principal} -> urgência real ({prazo_urgencia}) -> segurança ({modelo_honorarios}).`
+        stageTag: 'Call | Abertura',
+        baseBody: `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Que bom falar contigo por voz sobre {nicho}, assim consigo te explicar tudo de um jeito bem simples.`
       },
       {
         id: 'sc-at-quebragelo',
-        title: 'Atendimento B2C — Acolhimento, Rapport & Micropacto',
+        title: 'Alinhamento Inicial',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Acolhimento • B2C',
-        baseBody: `[ACOLHIMENTO & RAPPORT]
-"#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}. Que bom conseguir falar com você por voz — assim consigo te explicar tudo bem direitinho!"
-
-[MICROPACTO SIMPLES]
-"#primeiroNome, pra ficar bem fácil: primeiro eu vou te fazer algumas perguntinhas rápidas para entender certinho a sua situação sobre {nicho}. Se eu ver que você realmente tem direito e que vale a pena entrar, eu te explico exatamente como funciona e como a {sua_empresa} cuida de tudo. Se não tiver viabilidade, eu te falo a verdade na hora para você não perder tempo. Combinado?"`
+        stageTag: 'Call | Alinhamento',
+        baseBody: `#primeiroNome, primeiro vou fazer algumas perguntas rápidas para entender certinho sua situação em {nicho}.
+Se tiver direito e valer a pena entrar, eu te explico tudo passo a passo no final. Combinado?`
       },
       {
         id: 'sc-at-spin',
-        title: 'Atendimento B2C — SPIN: Situação (Perguntas Abertas)',
+        title: 'Perguntas de Situação',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'SPIN • Situação',
-        baseBody: `PERGUNTAS DE SITUAÇÃO B2C (${niche.label}) — EVITAR PERGUNTAS FECHADAS:
-
-1. "${niche.context.pergunta_situacao_1}"
-2. "${niche.context.pergunta_situacao_2}"
-3. "${niche.context.pergunta_dor}"
-4. "Quais papéis ou fotos você já tem fáceis hoje ({doc_pedir})?"
-5. ⭐ "Se conseguirmos resolver isso e {objetivo}, o que muda hoje na sua vida e da sua família?"`
+        stageTag: 'Call | Situação',
+        baseBody: `${c.p1}
+${c.p2} Você já tem fáceis {doc_pedir}?`
       },
       {
         id: 'sc-at-spin-prob',
-        title: 'Atendimento B2C — SPIN: Problema (Sim / Não)',
+        title: 'Perguntas de Problema',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'SPIN • Problema',
-        baseBody: `PERGUNTA BASE B2C (${niche.label}):
-"Você já chegou a tentar resolver essa situação de {nicho} sozinho(a) ou procurou ajuda antes?"
-
-▶ SE RESPONDER "SIM":
-• ESCUTA: "E o que aconteceu nessa tentativa? O que falaram pra você?"
-• FRUSTRAÇÃO: "Sei exatamente como é frustrante passar por isso e ficar sem resposta..."
-• ⭐ PERGUNTA DE VALOR: "Quanto você sente que já perdeu de dinheiro ou de paz por ainda estar com esse problema aberto?"
-
-▶ SE RESPONDER "NÃO":
-• CONSCIÊNCIA: "Muita gente que passa por {dor_principal} acaba adiando por achar difícil — mas {prazo_urgencia}."
-• DESEJO: "O que você faria primeiro se conseguíssemos resolver isso e {objetivo}?"
-• ⭐ PERGUNTA DE DESTRAVA: "O que mais te gerou dúvida ou receio de correr atrás disso até hoje?"`
+        stageTag: 'Call | Problema',
+        baseBody: `${c.p3}
+Você já tentou resolver essa questão de {nicho} antes e o que aconteceu?`
       },
       {
         id: 'sc-at-implicacao',
-        title: 'Atendimento B2C — SPIN: Implicação & Prazo Real',
+        title: 'Pergunta de Impacto e Prazo',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'SPIN • Implicação',
-        baseBody: `PERGUNTAS DE IMPLICAÇÃO B2C (${niche.label}):
-
-1. "Se essa situação de {dor_principal} continuar do jeito que está nos próximos meses, como isso pesa para você e sua família?"
-2. "Você sabia que {prazo_urgencia}?"
-3. ⭐ "Deixar um direito que é seu para trás pesa mais no seu bolso hoje ou na sensação de injustiça no dia a dia?"`
+        stageTag: 'Call | Impacto',
+        baseBody: `Você sabia que {prazo_urgencia}?
+Se essa situação de {dor_principal} continuar parada, o quanto isso pesa para você e sua família?`
       },
       {
         id: 'sc-at-recap',
-        title: 'Atendimento B2C — Recap Empático & Encadeamento de "Sins"',
+        title: 'Resumo e Validação',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Recap • SINS',
-        baseBody: `[RECAP SIMPLES + ENCADEAMENTO DE "SINS"]
-
-"#primeiroNome, olha tudo que você me contou até aqui:
-1. Hoje você está enfrentando {dor_principal}.
-2. Isso já tirou sua tranquilidade e trouxe prejuízo para você/sua família.
-3. E o que você precisa agora é {objetivo}.
-
-Diante disso, você concorda que ter uma equipe especializada cuidando de tudo para você — sem você precisar enfrentar burocracia sozinho(a) — é o caminho mais seguro?"
-(Aguardar o "SIM")
-
-"E resolver isso de uma vez é uma prioridade para você agora?"
-(Aguardar o "SIM")`
+        stageTag: 'Call | Resumo',
+        baseBody: `#primeiroNome, pelo que você contou, hoje você enfrenta {dor_principal} e precisa {objetivo}.
+Faz sentido eu te mostrar agora como {meu_negocio} {sua_empresa} cuida de tudo isso para você?`
       },
       {
         id: 'sc-at-apresentacao',
-        title: 'Atendimento B2C — Como Funciona o Nosso Trabalho',
+        title: 'Explicação do Trabalho',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Apresentação • B2C',
-        baseBody: `[EXPLICAÇÃO CLARA SEM JURIDIQUÊS — {sua_empresa}]
-"#primeiroNome, deixa eu te explicar de forma bem simples como nós cuidamos do seu caso aqui na {sua_empresa}:
-1. Você nos manda as fotos dos documentos ({doc_pedir}) direto pelo WhatsApp — não precisa sair de casa;
-2. Nossa equipe jurídica prepara toda a documentação, cálculos e dá entrada no seu pedido/ação de forma 100% digital;
-3. Nós acompanhamos cada andamento e te mantemos atualizado(a) aqui no WhatsApp até a solução final."
-
-[PROVA SOCIAL HUMANA]
-"Inclusive, {prova_social}."
-
-[TRANSPARÊNCIA DE HONORÁRIOS]
-"E sobre custos, quero ser 100% claro contigo: {modelo_honorarios}."`
+        stageTag: 'Call | Solução',
+        baseBody: `Aqui {no_negocio} {sua_empresa} cuidamos de {oferta} de forma 100% digital, começando pela análise de {doc_pedir}.
+Inclusive, {prova_social}, e {condicao_clara}.`
       },
       {
         id: 'sc-at-objecoes',
-        title: 'Atendimento B2C — Quebra de Objeções (Manual Jurídico PF)',
+        title: 'Quebra de Objeção Principal',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Objeções • B2C',
-        baseBody: `MATRIZ DE QUEBRA DE OBJEÇÕES B2C ({sua_empresa} — ${niche.label}):
-
-1️⃣ "Tenho medo de ter que pagar caro / não tenho dinheiro agora":
-"#primeiroNome, nós estamos aqui para te ajudar a resolver um problema, não para criar outra dívida pra você! {modelo_honorarios}."
-
-2️⃣ "E se eu não ganhar nada / tenho medo de demorar":
-"Nossa {diagnostico_nome} existe justamente para evitar aventuras — não prometemos resultado impossível, mas só damos entrada quando há base jurídica forte, e todo o processo hoje é 100% digital e acompanhado de perto por nossa equipe."
-
-3️⃣ "Preciso conversar com meu marido/esposa/família" ou "De onde vocês falam?":
-"Claro, decisão em família é super importante! Só me diz: qual dúvida você acha que eles vão perguntar pra eu já te responder agora? E sobre localização: atendemos 100% digital em todo o Brasil, com advogados registrados na OAB e contrato formal enviado no seu WhatsApp."
-
-${niche.context.objecao_especifica || ''}`.trim()
+        stageTag: 'Call | Objeções',
+        baseBody: `Entendo perfeitamente, #primeiroNome. ${c.obj_especifica}
+Além disso, {condicao_clara}. Ficou alguma dúvida que eu possa te esclarecer agora?`
       },
       {
         id: 'sc-fechamento',
-        title: 'Atendimento B2C — Fechamento Digital (Check Mate)',
+        title: 'Fechamento Digital',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Fechamento • B2C',
-        baseBody: `[ANCORAGEM HUMANA]
-"#primeiroNome, você já passou tempo demais carregando {dor_principal}, e como falamos, {prazo_urgencia}. Agora você tem uma equipe especialista ao seu lado para lutar por {objetivo}."
-
-[FECHAMENTO SIMPLES PELO CELULAR]
-"Em uma escala de 0 a 10, o quanto você quer resolver isso logo? (Aguardar resposta)
-Perfeito! Já posso gerar a procuração e o contrato digital agora e mandar aqui no seu WhatsApp (#numero) — você lê com calma, clica para assinar pelo celular e já iniciamos os trabalhos essa semana. Posso te mandar?"
-
-(Fazer silêncio e aguardar o "sim" ♟️)`
+        stageTag: 'Call | Fechamento',
+        baseBody: `#primeiroNome, como falamos, {prazo_urgencia} e {condicao_clara}.
+Posso enviar o contrato digital agora no seu WhatsApp (#numero) para você assinar pelo celular e já iniciarmos essa semana?`
       }
     ];
   }
 
   // =========================================================================
-  // GERADOR DO PACOTE COMPLETO DE SCRIPTS PARA QUALQUER NICHO / TESE
+  // MOTOR DE GRAMÁTICA DINÂMICA (EMPRESA/ESCRITÓRIO + NOME DO LEAD ON/OFF)
   // =========================================================================
+  function sanitizeNoEmDash(str) {
+    return String(str || '')
+      .replace(/\s*[—–]\s*/g, ', ')
+      .replace(/,{2,}/g, ',')
+      .replace(/  +/g, ' ');
+  }
+
+  function applyLeadNameToggle(text, includeLeadName) {
+    let out = String(text || '');
+    if (includeLeadName !== false) return out;
+
+    // 1. Padrões de início de linha/frase com nome do lead: "#primeiroNome, texto..." -> "Texto..."
+    out = out.replace(/(^|\n)\s*(?:#primeiroNome|#nome)\s*,\s*([a-záéíóúâêôãõçA-ZÁÉÍÓÚÂÊÔÃÕÇ])/g, (_, prefix, ch) => {
+      return prefix + ch.toUpperCase();
+    });
+
+    // 2. Vocativos após saudação ou expressão com vírgula: "#saudação, #primeiroNome!" -> "#saudação!"
+    out = out.replace(/,\s*(?:#primeiroNome|#nome)\s*([!?.:,])/g, '$1');
+
+    // 3. Vocativos diretos sem vírgula antes: "#saudação #primeiroNome!" -> "#saudação!"
+    out = out.replace(/\s+(?:#primeiroNome|#nome)\s*([!?.:,])/g, '$1');
+
+    // 4. Vocativo entre vírgulas no meio da frase: "ponto, #primeiroNome, vamos" -> "ponto, vamos"
+    out = out.replace(/,\s*(?:#primeiroNome|#nome)\s*,/g, ',');
+
+    // 5. Nome solto restante
+    out = out.replace(/(?:#primeiroNome|#nome)/g, '');
+
+    // 6. Limpeza rigorosa de pontuação e espaços
+    out = out
+      .replace(/[ \t]+([!?.,;:])/g, '$1')
+      .replace(/,\s*([!?.])/g, '$1')
+      .replace(/([!?.])\s*,/g, '$1')
+      .replace(/,,+/g, ',')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/^[ \t]+/gm, '')
+      .replace(/[ \t]+$/gm, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+
+    return out;
+  }
+
+  function resolveBusinessTypeMap(businessType) {
+    const isEmpresa = businessType === 'empresa';
+    return {
+      '{tipo_negocio}': isEmpresa ? 'empresa' : 'escritório',
+      '{do_negocio}': isEmpresa ? 'da empresa' : 'do escritório',
+      '{no_negocio}': isEmpresa ? 'na empresa' : 'no escritório',
+      '{meu_negocio}': isEmpresa ? 'nossa empresa' : 'nosso escritório',
+      '{o_negocio}': isEmpresa ? 'a empresa' : 'o escritório',
+      '{pelo_negocio}': isEmpresa ? 'pela empresa' : 'pelo escritório'
+    };
+  }
+
+  function renderNicheTemplate(template, ctx) {
+    let out = FS.renderBusinessContext ? FS.renderBusinessContext(template, ctx) : String(template || '');
+    const c = ctx || {};
+    const bizMap = resolveBusinessTypeMap(c.businessType || 'escritorio');
+    const extra = Object.assign({}, bizMap, {
+      '{doc_pedir}': c.doc_pedir || 'os documentos principais',
+      '{prazo_urgencia}': c.prazo_urgencia || 'agir dentro do prazo protege seus direitos',
+      '{condicao_clara}': c.condicao_clara || 'explicamos tudo com transparência antes de qualquer passo',
+      '{diagnostico_nome}': c.diagnostico_nome || 'análise do seu caso'
+    });
+    Object.keys(extra).forEach(k => {
+      out = out.split(k).join(extra[k]);
+    });
+    out = sanitizeNoEmDash(out);
+    out = applyLeadNameToggle(out, c.includeLeadName !== false);
+    return out;
+  }
+
   function getNiche(id) {
     const resolvedId = LEGACY_ALIASES[id] || id;
     return NICHES_DB[resolvedId] || NICHES_DB.marketing_juridico;
@@ -2473,63 +2130,69 @@ Perfeito! Já posso gerar a procuração e o contrato digital agora e mandar aqu
   function buildScriptsForNiche(nicheId, ctxOverride) {
     const niche = getNiche(nicheId);
     const ctx = Object.assign({}, niche.context, ctxOverride || {}, {
-      nicho: (ctxOverride && ctxOverride.nicho_custom) ? ctxOverride.nicho_custom : niche.context.nicho,
+      nicho: niche.context.nicho,
       nicho_plural: niche.context.nicho_plural,
       nicheId: niche.id,
       isB2B: Boolean(niche.isB2B),
-      commType: niche.commType || (niche.isB2B ? 'B2B' : 'B2C')
+      commType: niche.commType,
+      businessType: (ctxOverride && ctxOverride.businessType) || niche.defaultBusinessType || 'escritorio',
+      includeLeadName: (ctxOverride && typeof ctxOverride.includeLeadName === 'boolean') ? ctxOverride.includeLeadName : true
     });
 
     const templates = niche.isB2B ? buildB2BTemplates(niche) : buildB2CTemplates(niche);
 
-    // Preenche body imediatamente com Atendente, Empresa e Nicho, preservando as 6 tags #...
     return templates.map(t => {
       const fullCtx = Object.assign({}, ctx, {
         doc_pedir: niche.context.doc_pedir,
-        diagnostico_nome: niche.context.diagnostico_nome,
         prazo_urgencia: niche.context.prazo_urgencia,
-        modelo_honorarios: niche.context.modelo_honorarios,
-        objecao_especifica: niche.context.objecao_especifica || ''
+        condicao_clara: niche.context.condicao_clara
       });
       return {
         id: t.id,
-        title: t.title,
+        title: sanitizeNoEmDash(t.title),
         category: t.category,
         channel: t.channel,
-        stageTag: t.stageTag,
+        stageTag: sanitizeNoEmDash(t.stageTag),
         nicheId: niche.id,
+        areaId: niche.areaId,
         commType: niche.commType,
-        baseBody: t.baseBody,
+        baseBody: sanitizeNoEmDash(t.baseBody),
         body: renderNicheTemplate(t.baseBody, fullCtx)
       };
     });
   }
 
-  function renderNicheTemplate(template, ctx) {
-    let out = FS.renderBusinessContext ? FS.renderBusinessContext(template, ctx) : String(template || '');
-    const c = ctx || {};
-    const extra = {
-      '{doc_pedir}': c.doc_pedir || 'documentos principais',
-      '{diagnostico_nome}': c.diagnostico_nome || 'análise personalizada',
-      '{prazo_urgencia}': c.prazo_urgencia || 'agir dentro do prazo evita perda de direitos ou oportunidades',
-      '{modelo_honorarios}': c.modelo_honorarios || 'explicamos todas as condições com total transparência antes de qualquer passo',
-      '{objecao_especifica}': c.objecao_especifica || ''
-    };
-    Object.keys(extra).forEach(k => {
-      out = out.split(k).join(extra[k]);
+  function buildSingleScriptForNiche(scriptId, nicheId, ctxOverride) {
+    const all = buildScriptsForNiche(nicheId, ctxOverride);
+    return all.find(sc => sc.id === scriptId) || all[0];
+  }
+
+  function searchNiches(areaId, query) {
+    const q = String(query || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return NICHES_LIST.filter(n => {
+      if (areaId && areaId !== 'all' && n.areaId !== areaId) return false;
+      if (!q) return true;
+      const hay = (n.keywords + ' ' + n.context.nicho + ' ' + n.context.oferta + ' ' + n.commType)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      return hay.includes(q);
     });
-    return out;
   }
 
   FS.NichesDB = {
-    NICHES_DB,
+    AREAS,
+    AREA_LABELS,
     GROUP_ORDER,
     LEGACY_ALIASES,
+    NICHES_DB,
+    listNiches() { return NICHES_LIST.slice(); },
+    searchNiches,
+    getNiche,
     buildScriptsForNiche,
+    buildSingleScriptForNiche,
     renderNicheTemplate,
-    listNiches() {
-      return Object.values(NICHES_DB);
-    },
-    getNiche
+    applyLeadNameToggle,
+    sanitizeNoEmDash
   };
 })(window.FluxoStudio);

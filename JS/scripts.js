@@ -6,6 +6,8 @@ window.FluxoStudio = window.FluxoStudio || {};
 (function (FS) {
   let filterCat = 'all';
   let searchQuery = '';
+  let nicheAreaFilter = 'all';
+  let nicheSearchQuery = '';
   let viewMode = 'edit'; // 'edit' | 'preview'
   let recognition = null;
   let isRecording = false;
@@ -21,7 +23,9 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function init() {
     renderVarChips();
+    populateAreaFilter();
     populateNicheSelector();
+    populateScriptNicheSelector();
     bindIdentityBarEvents();
     bindSidebarEvents();
     bindEditorEvents();
@@ -30,13 +34,41 @@ window.FluxoStudio = window.FluxoStudio || {};
     render();
   }
 
-  function populateNicheSelector() {
+  function populateAreaFilter() {
+    const sel = document.getElementById('scAreaFilterSelect');
+    if (!sel || !FS.NichesDB || !FS.NichesDB.AREAS) return;
+    sel.innerHTML = '';
+    FS.NichesDB.AREAS.forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = a.id;
+      opt.textContent = a.label;
+      sel.appendChild(opt);
+    });
+    sel.value = nicheAreaFilter;
+  }
+
+  function populateNicheSelector(preserveSelectedId) {
     const sel = document.getElementById('scNicheSelect');
+    const countEl = document.getElementById('nicheCountPill');
     if (!sel || !FS.NichesDB) return;
+
+    const s = FS.Store.getState();
+    const targetId = preserveSelectedId || s.activeNicheId || 'marketing_juridico';
+    const matches = FS.NichesDB.searchNiches(nicheAreaFilter, nicheSearchQuery);
+
+    if (countEl) countEl.textContent = String(matches.length);
     sel.innerHTML = '';
 
+    if (!matches.length) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'Nenhuma tese encontrada para essa busca';
+      sel.appendChild(opt);
+      return;
+    }
+
     const groups = {};
-    FS.NichesDB.listNiches().forEach(n => {
+    matches.forEach(n => {
       if (!groups[n.group]) groups[n.group] = [];
       groups[n.group].push(n);
     });
@@ -53,8 +85,36 @@ window.FluxoStudio = window.FluxoStudio || {};
       items.forEach(n => {
         const opt = document.createElement('option');
         opt.value = n.id;
-        const tag = n.isB2B ? '[B2B]' : '[B2C]';
-        opt.textContent = `${n.emoji} ${n.label} ${tag}`;
+        opt.textContent = `${n.label} (${n.commType})`;
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    });
+
+    const hasTarget = matches.some(n => n.id === targetId);
+    sel.value = hasTarget ? targetId : matches[0].id;
+  }
+
+  function populateScriptNicheSelector() {
+    const sel = document.getElementById('scScriptNicheSelect');
+    if (!sel || !FS.NichesDB) return;
+    sel.innerHTML = '';
+
+    const groups = {};
+    FS.NichesDB.listNiches().forEach(n => {
+      if (!groups[n.group]) groups[n.group] = [];
+      groups[n.group].push(n);
+    });
+
+    (FS.NichesDB.GROUP_ORDER || Object.keys(groups)).forEach(groupName => {
+      const items = groups[groupName];
+      if (!items || !items.length) return;
+      const og = document.createElement('optgroup');
+      og.label = groupName;
+      items.forEach(n => {
+        const opt = document.createElement('option');
+        opt.value = n.id;
+        opt.textContent = `Tese: ${n.label}`;
         og.appendChild(opt);
       });
       sel.appendChild(og);
@@ -62,63 +122,133 @@ window.FluxoStudio = window.FluxoStudio || {};
   }
 
   function buildFullNicheCtx(baseCtx, niche) {
-    if (!niche || !niche.context) return Object.assign({}, baseCtx);
-    return Object.assign({}, baseCtx, {
+    const s = FS.Store.getState();
+    const bizType = (baseCtx && baseCtx.businessType) || (s.context && s.context.businessType) || (niche && niche.defaultBusinessType) || 'escritorio';
+    const incLead = (baseCtx && typeof baseCtx.includeLeadName === 'boolean')
+      ? baseCtx.includeLeadName
+      : (s.context && typeof s.context.includeLeadName === 'boolean' ? s.context.includeLeadName : true);
+
+    if (!niche || !niche.context) {
+      return Object.assign({}, baseCtx, { businessType: bizType, includeLeadName: incLead });
+    }
+    return Object.assign({}, niche.context, baseCtx, {
+      nicho: niche.context.nicho,
+      nicho_plural: niche.context.nicho_plural,
+      oferta: niche.context.oferta,
+      dor_principal: niche.context.dor_principal,
+      objetivo: niche.context.objetivo,
+      prova_social: niche.context.prova_social,
       doc_pedir: niche.context.doc_pedir,
-      diagnostico_nome: niche.context.diagnostico_nome,
       prazo_urgencia: niche.context.prazo_urgencia,
-      modelo_honorarios: niche.context.modelo_honorarios,
-      objecao_especifica: niche.context.objecao_especifica || '',
+      condicao_clara: niche.context.condicao_clara,
       isB2B: Boolean(niche.isB2B),
-      commType: niche.commType || (niche.isB2B ? 'B2B' : 'B2C')
+      commType: niche.commType || (niche.isB2B ? 'B2B' : 'B2C'),
+      businessType: bizType,
+      includeLeadName: incLead
     });
   }
 
-  function renderNicheCommBar() {
-    if (!FS.NichesDB) return;
+  function reRenderAllScriptsForState() {
     const s = FS.Store.getState();
-    const niche = FS.NichesDB.getNiche(s.activeNicheId);
-    const badgeEl = document.getElementById('nicheCommBadge');
-    const statusEl = document.getElementById('nicheStatusBadge');
-    const guideEl = document.getElementById('nicheCommGuidance');
-    if (!niche || !badgeEl || !guideEl) return;
+    s.scripts.forEach(sc => {
+      const scNiche = FS.NichesDB ? FS.NichesDB.getNiche(sc.nicheId || s.activeNicheId) : null;
+      const renderCtx = buildFullNicheCtx(s.context, scNiche);
+      const tpl = sc.baseBody || sc.body;
+      sc.body = FS.NichesDB
+        ? FS.NichesDB.renderNicheTemplate(tpl, renderCtx)
+        : FS.renderBusinessContext(tpl, renderCtx);
+    });
+  }
 
-    const isB2B = Boolean(niche.isB2B);
-    badgeEl.className = 'comm-badge ' + (isB2B ? 'b2b' : 'b2c');
-    badgeEl.textContent = isB2B ? '🏢 B2B • Corporativo' : '👤 B2C • Pessoa Física';
+  function syncLogoUI() {
+    const s = FS.Store.getState();
+    const previewWrap = document.getElementById('agencyLogoPreviewWrap');
+    const previewImg = document.getElementById('agencyLogoPreview');
+    const uploadLabel = document.getElementById('agencyLogoUploadLabel');
+    if (!previewWrap || !previewImg || !uploadLabel) return;
 
-    if (statusEl) {
-      const st = niche.status || 'Validada';
-      statusEl.textContent = st;
-      statusEl.className = 'status-badge ' + (st === 'Validada' ? 'validada' : (st === 'Em validação' ? 'validacao' : ''));
+    if (s.agencyLogo) {
+      previewImg.src = s.agencyLogo;
+      previewWrap.hidden = false;
+      uploadLabel.querySelector('span').textContent = 'Trocar';
+    } else {
+      previewImg.removeAttribute('src');
+      previewWrap.hidden = true;
+      uploadLabel.querySelector('span').textContent = '+ Logo';
     }
+  }
 
-    guideEl.textContent = niche.commGuidance || '';
-    guideEl.title = niche.commGuidance || '';
+  function syncBusinessAndLeadControls() {
+    const s = FS.Store.getState();
+    const bizType = (s.context && s.context.businessType) || 'escritorio';
+    const incLead = !(s.context && s.context.includeLeadName === false);
+
+    const btnEsc = document.getElementById('btnBizEscritorio');
+    const btnEmp = document.getElementById('btnBizEmpresa');
+    const empLbl = document.getElementById('scEmpresaFieldLabel');
+    if (btnEsc) btnEsc.classList.toggle('active', bizType === 'escritorio');
+    if (btnEmp) btnEmp.classList.toggle('active', bizType === 'empresa');
+    if (empLbl) empLbl.textContent = bizType === 'empresa' ? 'Nome da Empresa' : 'Nome do Escritório';
+
+    const chkLead = document.getElementById('chkIncludeLeadName');
+    const lblLead = document.getElementById('leadSwitchLabel');
+    if (chkLead) chkLead.checked = incLead;
+    if (lblLead) lblLead.textContent = incLead ? 'Ativo' : 'Oculto';
+
+    syncLogoUI();
+  }
+
+  function handleLogoUpload(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 520;
+        const maxH = 220;
+        const ratio = Math.min(1, maxW / img.width, maxH / img.height);
+        const w = Math.max(1, Math.round(img.width * ratio));
+        const h = Math.max(1, Math.round(img.height * ratio));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/png');
+        const s = FS.Store.getState();
+        s.agencyLogo = dataUrl;
+        FS.Store.saveState();
+        syncLogoUI();
+        FS.Store.toast('Logo salva e aplicada ao layout do PDF!', 'success');
+      };
+      img.onerror = () => {
+        FS.Store.toast('Não foi possível ler essa imagem. Tente PNG ou JPG.', 'warning');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   function bindIdentityBarEvents() {
     const atInput = document.getElementById('scAtendenteInput');
     const empInput = document.getElementById('scEmpresaInput');
     const nicheSel = document.getElementById('scNicheSelect');
+    const areaSel = document.getElementById('scAreaFilterSelect');
+    const nicheSearch = document.getElementById('scNicheSearchInput');
+    const btnEsc = document.getElementById('btnBizEscritorio');
+    const btnEmp = document.getElementById('btnBizEmpresa');
+    const chkLead = document.getElementById('chkIncludeLeadName');
+    const logoInput = document.getElementById('inputAgencyLogo');
+    const btnRemoveLogo = document.getElementById('btnRemoveAgencyLogo');
 
     function onIdentityTyping() {
       const s = FS.Store.getState();
       s.context.seu_nome = atInput.value.trim() || 'Atendente';
-      s.context.sua_empresa = empInput.value.trim() || 'Sua Empresa';
+      s.context.sua_empresa = empInput.value.trim() || (s.context.businessType === 'empresa' ? 'Sua Empresa' : 'Seu Escritório');
       document.getElementById('ctxSeuNome').value = atInput.value;
       document.getElementById('ctxSuaEmpresa').value = empInput.value;
 
-      const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
-      const renderCtx = buildFullNicheCtx(s.context, niche);
-
-      s.scripts.forEach(sc => {
-        const tpl = sc.baseBody || sc.body;
-        sc.body = FS.NichesDB
-          ? FS.NichesDB.renderNicheTemplate(applyToneToTemplate(tpl, s.context.tom), renderCtx)
-          : FS.renderBusinessContext(applyToneToTemplate(tpl, s.context.tom), renderCtx);
-      });
-
+      reRenderAllScriptsForState();
       FS.Store.saveState();
       renderEditor();
     }
@@ -126,8 +256,74 @@ window.FluxoStudio = window.FluxoStudio || {};
     atInput.addEventListener('input', onIdentityTyping);
     empInput.addEventListener('input', onIdentityTyping);
 
+    [btnEsc, btnEmp].forEach(btn => {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const s = FS.Store.getState();
+        s.context.businessType = btn.dataset.biz;
+        syncBusinessAndLeadControls();
+        reRenderAllScriptsForState();
+        FS.Store.saveState();
+        renderEditor();
+        FS.Store.toast(`Scripts ajustados para: ${btn.dataset.biz === 'empresa' ? 'Empresa' : 'Escritório'}`, 'success');
+      });
+    });
+
+    if (chkLead) {
+      chkLead.addEventListener('change', () => {
+        const s = FS.Store.getState();
+        s.context.includeLeadName = chkLead.checked;
+        syncBusinessAndLeadControls();
+        reRenderAllScriptsForState();
+        FS.Store.saveState();
+        renderEditor();
+        FS.Store.toast(chkLead.checked ? 'Nome do lead ativado nos scripts' : 'Nome do lead ocultado com fluidez natural', 'success');
+      });
+    }
+
+    if (logoInput) {
+      logoInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        handleLogoUpload(file);
+        e.target.value = '';
+      });
+    }
+
+    if (btnRemoveLogo) {
+      btnRemoveLogo.addEventListener('click', () => {
+        const s = FS.Store.getState();
+        s.agencyLogo = '';
+        FS.Store.saveState();
+        syncLogoUI();
+        FS.Store.toast('Logo removida. O PDF se adaptará automaticamente.');
+      });
+    }
+
+    if (areaSel) {
+      areaSel.addEventListener('change', () => {
+        nicheAreaFilter = areaSel.value;
+        populateNicheSelector();
+        if (nicheSel.value && nicheSel.value !== FS.Store.getState().activeNicheId) {
+          switchNicheDatabase(nicheSel.value);
+        }
+      });
+    }
+
+    if (nicheSearch) {
+      nicheSearch.addEventListener('input', () => {
+        nicheSearchQuery = nicheSearch.value;
+        populateNicheSelector();
+      });
+      nicheSearch.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && nicheSel.value) {
+          e.preventDefault();
+          switchNicheDatabase(nicheSel.value);
+        }
+      });
+    }
+
     nicheSel.addEventListener('change', () => {
-      switchNicheDatabase(nicheSel.value);
+      if (nicheSel.value) switchNicheDatabase(nicheSel.value);
     });
   }
 
@@ -137,24 +333,26 @@ window.FluxoStudio = window.FluxoStudio || {};
     const niche = FS.NichesDB.getNiche(nicheId);
     s.activeNicheId = niche.id;
 
-    // Preserva nome do atendente e nome da empresa; ajusta exemplo de lead para B2B ou B2C
+    const currentBiz = (s.context && s.context.businessType) || niche.defaultBusinessType || 'escritorio';
+    const currentIncLead = !(s.context && s.context.includeLeadName === false);
+
     const preserved = {
       seu_nome: document.getElementById('scAtendenteInput').value.trim() || s.context.seu_nome || 'Rafael',
-      sua_empresa: document.getElementById('scEmpresaInput').value.trim() || s.context.sua_empresa || 'Sua Empresa',
-      nome_lead: niche.leadExample || (niche.isB2B ? 'Dr. Marcos Silva' : 'Maria Aparecida')
+      sua_empresa: document.getElementById('scEmpresaInput').value.trim() || s.context.sua_empresa || 'Seu Escritório',
+      nome_lead: niche.leadExample || (niche.isB2B ? 'Carlos Eduardo' : 'Maria Aparecida'),
+      businessType: currentBiz,
+      includeLeadName: currentIncLead
     };
 
     s.context = Object.assign({}, niche.context, preserved, {
       isB2B: Boolean(niche.isB2B),
-      commType: niche.commType || (niche.isB2B ? 'B2B' : 'B2C')
+      commType: niche.commType
     });
 
-    // Mantém scripts criados pelo usuário ("Meus") e carrega o pacote completo do nicho escolhido
     const userCustomScripts = s.scripts.filter(sc => sc.category === 'custom');
     const nicheScripts = FS.NichesDB.buildScriptsForNiche(niche.id, preserved);
     s.scripts = [...nicheScripts, ...userCustomScripts];
 
-    // Mantém na mesma etapa se existir no novo nicho
     const sameStage = s.scripts.find(sc => sc.id === s.activeScriptId);
     if (!sameStage) s.activeScriptId = s.scripts[0].id;
 
@@ -166,7 +364,32 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     FS.Store.saveState();
     render();
-    FS.Store.toast(`Tese carregada (${niche.commType}): ${niche.emoji} ${niche.label}`, 'success');
+    FS.Store.toast(`Tese carregada: ${niche.label}`, 'success');
+  }
+
+  function switchSingleScriptNiche(nicheId) {
+    if (!FS.NichesDB) return;
+    const s = FS.Store.getState();
+    const sc = FS.Store.getActiveScript();
+    if (!sc) return;
+
+    const niche = FS.NichesDB.getNiche(nicheId);
+    const rebuilt = FS.NichesDB.buildSingleScriptForNiche(sc.id, niche.id, {
+      seu_nome: s.context.seu_nome,
+      sua_empresa: s.context.sua_empresa,
+      businessType: s.context.businessType || niche.defaultBusinessType || 'escritorio',
+      includeLeadName: s.context.includeLeadName !== false
+    });
+
+    sc.nicheId = niche.id;
+    sc.areaId = niche.areaId;
+    sc.commType = niche.commType;
+    sc.baseBody = rebuilt.baseBody;
+    sc.body = rebuilt.body;
+
+    FS.Store.saveState();
+    render();
+    FS.Store.toast(`Tese deste script alterada para: ${niche.label}`, 'success');
   }
 
   function renderVarChips() {
@@ -211,15 +434,19 @@ window.FluxoStudio = window.FluxoStudio || {};
     });
 
     document.getElementById('scNewScriptBtn').addEventListener('click', () => {
-      const ctx = FS.Store.getState().context;
-      const base = `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}.\n\nQueria conversar rapidinho sobre como podemos ajudar o seu {nicho} com {oferta} para alcançar {objetivo}.\n\nFaz sentido conversarmos 10 minutos essa semana?`;
+      const s = FS.Store.getState();
+      const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
+      const base = `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\nQueria conversar rapidinho sobre {nicho} para ajudar você a {objetivo}.`;
+      const renderCtx = buildFullNicheCtx(s.context, niche);
       createScript({
         title: 'Novo Script Personalizado',
         category: 'custom',
         channel: 'WhatsApp',
         stageTag: 'Personalizado',
+        nicheId: niche ? niche.id : s.activeNicheId,
+        areaId: niche ? niche.areaId : 'empresarial_b2b',
         baseBody: base,
-        body: FS.renderBusinessContext(base, ctx)
+        body: FS.NichesDB ? FS.NichesDB.renderNicheTemplate(base, renderCtx) : FS.renderBusinessContext(base, renderCtx)
       });
     });
   }
@@ -232,6 +459,13 @@ window.FluxoStudio = window.FluxoStudio || {};
       FS.Store.saveState();
       renderList();
     });
+
+    const scriptNicheSel = document.getElementById('scScriptNicheSelect');
+    if (scriptNicheSel) {
+      scriptNicheSel.addEventListener('change', e => {
+        if (e.target.value) switchSingleScriptNiche(e.target.value);
+      });
+    }
 
     document.getElementById('scCategorySelect').addEventListener('change', e => {
       const sc = FS.Store.getActiveScript();
@@ -331,8 +565,12 @@ window.FluxoStudio = window.FluxoStudio || {};
     document.getElementById('scExportPdfBtn').addEventListener('click', () => {
       scDownloadMenu.hidden = true;
       const sc = FS.Store.getActiveScript();
+      const s = FS.Store.getState();
       if (!sc) return;
-      FS.Exporter.exportScriptsPdf([sc], FS.Store.getState().context, fillVariables, sc.title || 'Script');
+      FS.Exporter.exportScriptsPdf([sc], s.context, fillVariables, sc.title || 'Script', {
+        agencyLogo: s.agencyLogo || '',
+        activeNicheId: sc.nicheId || s.activeNicheId
+      });
     });
 
     document.getElementById('scExportPngBtn').addEventListener('click', () => {
@@ -359,12 +597,18 @@ window.FluxoStudio = window.FluxoStudio || {};
     document.getElementById('scExportAllPdfBtn').addEventListener('click', () => {
       scDownloadMenu.hidden = true;
       const s = FS.Store.getState();
-      FS.Exporter.exportScriptsPdf(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts');
+      FS.Exporter.exportScriptsPdf(s.scripts, s.context, fillVariables, 'Playbook de Scripts Comerciais', {
+        agencyLogo: s.agencyLogo || '',
+        activeNicheId: s.activeNicheId
+      });
     });
 
     document.getElementById('scQuickDownloadAllPdfBtn').addEventListener('click', () => {
       const s = FS.Store.getState();
-      FS.Exporter.exportScriptsPdf(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts');
+      FS.Exporter.exportScriptsPdf(s.scripts, s.context, fillVariables, 'Playbook de Scripts Comerciais', {
+        agencyLogo: s.agencyLogo || '',
+        activeNicheId: s.activeNicheId
+      });
     });
 
     document.getElementById('scExportAllDocBtn').addEventListener('click', () => {
@@ -414,6 +658,8 @@ window.FluxoStudio = window.FluxoStudio || {};
       category: data.category || 'custom',
       channel: data.channel || 'WhatsApp',
       stageTag: data.stageTag || 'Personalizado',
+      nicheId: data.nicheId || s.activeNicheId || 'marketing_juridico',
+      areaId: data.areaId || '',
       baseBody: data.baseBody || data.body || '',
       body: data.body || ''
     };
@@ -711,42 +957,19 @@ window.FluxoStudio = window.FluxoStudio || {};
     return 'WhatsApp';
   }
 
-  function applyToneToTemplate(body, tom) {
-    let text = body;
-    if (tom === 'direto') {
-      text = text
-        .replace(/#saudação #primeiroNome, tudo bem\?/g, '#saudação #primeiroNome, direto ao ponto:')
-        .replace(/Show, #primeiroNome! Obrigado por responder tão rápido\./g, 'Perfeito, #primeiroNome.')
-        .replace(/tudo bem\? Passando sem cobrar nada, só pra compartilhar algo rápido que lembrei de você\./g, 'passando rápido com um dado direto pra você.')
-        .replace(/quando tiver 2 minutinhos, me dá um "oi" aqui/gi, 'me responde com um "sim" aqui');
-    } else if (tom === 'amigavel') {
-      text = text
-        .replace(/#saudação #primeiroNome, tudo bem\?/g, '#saudação #primeiroNome, tudo ótimo por aí? 😊')
-        .replace(/Excelente, #primeiroNome!/g, 'Maravilha, #primeiroNome! 🙌')
-        .replace(/Vou encerrar meu acompanhamento ativo por aqui/g, 'Vou dar uma pausa nas mensagens por aqui pra não te incomodar');
-    } else if (tom === 'executivo') {
-      text = text
-        .replace(/👋|😄|🚀|👏|✅|🤝/g, '')
-        .replace(/Oi #primeiroNome/g, '#saudação, #primeiroNome')
-        .replace(/Fala #primeiroNome/g, '#saudação, #primeiroNome')
-        .replace(/Show, #primeiroNome!/g, 'Excelente retorno, #primeiroNome.')
-        .replace(/rapidinho/g, 'de forma objetiva')
-        .replace(/textão/g, 'uma mensagem extensa')
-        .replace(/bora remarcar/g, 'podemos reagendar');
-    }
-    return text.replace(/  +/g, ' ').trim();
+  function applyToneToTemplate(body) {
+    return FS.NichesDB ? FS.NichesDB.sanitizeNoEmDash(body) : String(body || '').trim();
   }
 
   function moldAllScriptsWithContext(ctx) {
     const s = FS.Store.getState();
-    const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
-    const fullCtx = buildFullNicheCtx(ctx, niche);
     s.scripts.forEach(sc => {
+      const scNiche = FS.NichesDB ? FS.NichesDB.getNiche(sc.nicheId || s.activeNicheId) : null;
+      const fullCtx = buildFullNicheCtx(ctx, scNiche);
       const template = sc.baseBody || sc.body;
-      const toned = applyToneToTemplate(template, ctx.tom);
       sc.body = FS.NichesDB
-        ? FS.NichesDB.renderNicheTemplate(toned, fullCtx)
-        : FS.renderBusinessContext(toned, fullCtx);
+        ? FS.NichesDB.renderNicheTemplate(template, fullCtx)
+        : FS.renderBusinessContext(template, fullCtx);
     });
   }
 
@@ -755,64 +978,19 @@ window.FluxoStudio = window.FluxoStudio || {};
     const s = FS.Store.getState();
     const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
     const isB2B = niche ? Boolean(niche.isB2B) : (ctx.isB2B !== false);
-    const greeting = ctx.tom === 'executivo'
-      ? `#saudação, #primeiroNome. Aqui é {seu_nome}, da {sua_empresa}.`
-      : ctx.tom === 'direto'
-        ? `#saudação #primeiroNome, {seu_nome} da {sua_empresa} aqui — vou ser bem direto:`
-        : `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋`;
-
     const isMeeting = channel === 'Reunião';
+
     const raw = isB2B
       ? (isMeeting
-        ? `[ROTEIRO B2B PERSONALIZADO — MOLDADO A PARTIR DA SUA FALA]
-
-1️⃣ ABERTURA & CONEXÃO (EXECUTIVA):
-"${greeting} Antes de te mostrar qualquer solução, quero entender exatamente como está hoje a operação do seu {nicho}."
-
-2️⃣ DIAGNÓSTICO DA DOR:
-"Tenho visto muitos sócios e gestores de {nicho_plural} travados por {dor_principal}. Hoje, o quanto isso está pesando no caixa ou no crescimento?"
-
-3️⃣ CONSTRUÇÃO DO GAP & OFERTA:
-"Nosso foco aqui na {sua_empresa} é implementar {oferta} para você alcançar {objetivo} com previsibilidade. Inclusive, {prova_social}."
-
-4️⃣ FECHAMENTO / PRÓXIMO PASSO:
-"Pelo que você me contou, faz sentido estruturarmos esse plano juntos ainda esta semana?"
-
----
-📌 Referência da sua fala original:
-"${speechText}"`
-        : `${greeting}
-
-Vi o cenário do seu {nicho} e quis falar contigo sobre um ponto estratégico: hoje muitos gestores de {nicho_plural} acabam sofrendo com {dor_principal}.
-
-Aqui na {sua_empresa}, resolvemos isso com {oferta} — inclusive, {prova_social}.
-
-Se eu te mostrar em 15 minutos como aplicar isso para o seu {nicho} alcançar {objetivo}, faz sentido fazermos uma call rápida nessa #periodo-dia ou amanhã?`)
+        ? `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Quero entender como está hoje sua frente de {nicho} para vermos como alcançar {objetivo}. Faz sentido começarmos?`
+        : `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Vi seu interesse em {nicho} e aqui ajudamos clientes a resolver {dor_principal}. Podemos conversar 15 minutos nessa #periodo-dia ou amanhã?`)
       : (isMeeting
-        ? `[ROTEIRO B2C PERSONALIZADO — LINGUAGEM HUMANA E DIRETA]
-
-1️⃣ ACOLHIMENTO:
-"${greeting} Que bom falar contigo! Quero ouvir sua situação com calma sobre {nicho} para te orientar sem complicação."
-
-2️⃣ ENTENDENDO A DOR:
-"Sei o quanto desgasta passar por {dor_principal}. Como isso tem impactado você e sua família no dia a dia?"
-
-3️⃣ SOLUÇÃO CLARA SEM JURIDIQUÊS:
-"Aqui na {sua_empresa} cuidamos de tudo com foco em {oferta} para buscar {objetivo}. Inclusive, {prova_social}."
-
-4️⃣ PRÓXIMO PASSO SIMPLES:
-"Já posso gerar o contrato digital aqui no seu WhatsApp para darmos andamento com prioridade?"
-
----
-📌 Referência da sua fala original:
-"${speechText}"`
-        : `${greeting}
-
-Vi seu contato buscando ajuda com {nicho}. Sei o quanto é desgastante enfrentar {dor_principal}.
-
-Aqui na {sua_empresa} nós cuidamos de tudo de forma simples e 100% digital com {oferta} — inclusive, {prova_social}.
-
-Me conta rapidinho (pode mandar áudio se preferir!) como está o seu caso hoje para já te orientarmos rumo a {objetivo}?`);
+        ? `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Me conta rapidinho como está sua situação em {nicho} para eu te orientar com calma sobre {objetivo}.`
+        : `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+Vi seu contato sobre {nicho}. Me conta rapidinho o que aconteceu (pode mandar áudio se preferir) para já te orientar!`);
 
     const fullCtx = buildFullNicheCtx(ctx, niche);
     return FS.NichesDB ? FS.NichesDB.renderNicheTemplate(raw, fullCtx) : FS.renderBusinessContext(raw, fullCtx);
@@ -823,7 +1001,7 @@ Me conta rapidinho (pode mandar áudio se preferir!) como está o seu caso hoje 
     if (!sc) return;
     const s = FS.Store.getState();
     const ctx = s.context;
-    const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
+    const niche = FS.NichesDB ? FS.NichesDB.getNiche(sc.nicheId || s.activeNicheId) : null;
     const renderTpl = (tpl, c) => {
       const fullCtx = buildFullNicheCtx(c, niche);
       return FS.NichesDB ? FS.NichesDB.renderNicheTemplate(tpl, fullCtx) : FS.renderBusinessContext(tpl, fullCtx);
@@ -835,9 +1013,9 @@ Me conta rapidinho (pode mandar áudio se preferir!) como está o seu caso hoje 
         const extracted = extractContextFromSpeech(speech, ctx);
         s.context = extracted;
         syncContextInputsFromState();
-        sc.body = renderTpl(applyToneToTemplate(sc.baseBody || sc.body, extracted.tom), extracted);
+        sc.body = renderTpl(sc.baseBody || sc.body, extracted);
       } else {
-        sc.body = renderTpl(applyToneToTemplate(sc.baseBody || sc.body, ctx.tom), ctx);
+        sc.body = renderTpl(sc.baseBody || sc.body, ctx);
       }
       FS.Store.saveState();
       renderEditor();
@@ -847,8 +1025,8 @@ Me conta rapidinho (pode mandar áudio se preferir!) como está o seu caso hoje 
 
     if (action === 'shorten') {
       const lines = sc.body.split('\n').map(l => l.trim()).filter(Boolean);
-      const compact = lines.slice(0, Math.max(2, Math.ceil(lines.length * 0.6))).join('\n\n');
-      sc.body = compact;
+      const compact = lines.slice(0, Math.min(2, lines.length)).join('\n');
+      sc.body = FS.NichesDB ? FS.NichesDB.sanitizeNoEmDash(compact) : compact;
       FS.Store.saveState();
       renderEditor();
       FS.Store.toast('Script encurtado para leitura rápida!');
@@ -856,29 +1034,30 @@ Me conta rapidinho (pode mandar áudio se preferir!) como está o seu caso hoje 
     }
 
     if (action === 'consultive') {
-      if (!sc.body.includes('diagnóstico') && !sc.body.includes('entender melhor')) {
-        const isB2B = niche ? Boolean(niche.isB2B) : true;
-        const addendum = isB2B
-          ? `\n\nAntes de te passar qualquer proposta fechada, quero entender o cenário atual do seu {nicho}: hoje o que mais trava vocês de alcançar {objetivo}?`
-          : `\n\nAntes de qualquer passo, quero entender melhor a sua situação sobre {nicho} para te orientar com segurança: o que mais está te preocupando hoje?`;
-        sc.body = sc.body.trim() + renderTpl(addendum, ctx);
-      }
+      const isB2B = niche ? Boolean(niche.isB2B) : true;
+      const addendum = isB2B
+        ? `\nHoje qual o principal ponto que mais trava você em relação a {nicho}?`
+        : `\nHoje qual a sua maior dúvida ou preocupação sobre {nicho}?`;
+      const base = sc.body.split('\n').filter(Boolean).slice(0, 2).join('\n');
+      sc.body = (base + renderTpl(addendum, ctx)).trim();
       FS.Store.saveState();
       renderEditor();
-      FS.Store.toast('Pergunta consultiva adicionada!');
+      FS.Store.toast('Pergunta direta adicionada!');
       return;
     }
 
     if (action === 'audio') {
       const clean = sc.body
-        .replace(/\[ROTEIRO[^\]]*\]\n*/g, '')
-        .replace(/👋|✅|😄|🚀|👏|⭐|1️⃣|2️⃣|3️⃣/g, '')
-        .replace(/\n+/g, ' ... ');
-      sc.body = `[ROTEIRO DE ÁUDIO NATURAL — FALE COM CALMA E SORRISO NA VOZ]\n\n"${clean.trim()}"\n\n(Pausa de 1 segundo no final — não pareça robótico!)`;
+        .replace(/\[[^\]]*\]\n*/g, '')
+        .replace(/[—–]/g, ', ')
+        .replace(/\n+/g, ' ')
+        .replace(/  +/g, ' ')
+        .trim();
+      sc.body = clean;
       sc.channel = 'Áudio Wpp';
       FS.Store.saveState();
       render();
-      FS.Store.toast('Adaptado para roteiro de áudio!');
+      FS.Store.toast('Adaptado para fala natural em áudio!');
       return;
     }
 
@@ -904,18 +1083,21 @@ Me conta rapidinho (pode mandar áudio se preferir!) como está o seu caso hoje 
     btn.textContent = 'Reescrevendo com Gemini...';
 
     try {
-      const prompt = `Você é um especialista sênior em vendas consultivas, SDR e SPIN Selling.
-Reescreva o script abaixo em português do Brasil, moldando-o completamente para o contexto falado pelo usuário.
-Mantenha a estrutura clara, persuasiva e natural para o canal "${sc.channel}" na etapa "${sc.stageTag}".
-Use APENAS as tags oficiais quando precisar referenciar dados dinâmicos do contato: #nome, #primeiroNome, #numero, #periodo-dia, #saudação, #mencionar-todos.
+      const prompt = `Reescreva o script abaixo em português do Brasil natural, como um humano escrevendo no WhatsApp real.
+Regras obrigatórias:
+1. Máximo de 2 a 3 linhas curtas e diretas.
+2. Nunca use travessões (— ou –).
+3. Não inclua rótulos, instruções internas, títulos ou indicações de tom.
+4. Trate exclusivamente de uma única tese.
+5. Use apenas estas tags se necessário: #nome, #primeiroNome, #numero, #periodo-dia, #saudação, #mencionar-todos.
 
-O que o usuário falou sobre o negócio/objetivo:
+Contexto:
 """${speech || JSON.stringify(s.context)}"""
 
-Script base atual ("${sc.title}"):
+Script atual:
 """${sc.body}"""
 
-Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
+Retorne apenas o texto final pronto para enviar.`;
 
       const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
@@ -930,10 +1112,10 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
       const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!generated) throw new Error('Resposta vazia');
 
-      sc.body = generated.trim();
+      sc.body = FS.NichesDB ? FS.NichesDB.sanitizeNoEmDash(generated.trim()) : generated.trim();
       FS.Store.saveState();
       renderEditor();
-      FS.Store.toast('Script reescrito com Gemini IA! ✨', 'success');
+      FS.Store.toast('Script reescrito com sucesso!', 'success');
     } catch (err) {
       console.error(err);
       FS.Store.toast('Erro ao chamar API Gemini. Verifique a chave ou use o moldador offline.', 'warning');
@@ -946,9 +1128,11 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
   // =========================================================================
   // RENDERIZAÇÃO & HELPERS
   // =========================================================================
-  function fillVariables(template, ctx, highlightHtml = false) {
-    // 1. Resolve qualquer marcador interno de negócio ({seu_nome}, {nicho}, etc.) preservando as tags #...
-    const niche = FS.NichesDB ? FS.NichesDB.getNiche(FS.Store.getState().activeNicheId) : null;
+  function fillVariables(template, ctx, highlightHtml = false, scriptNicheId = null) {
+    const s = FS.Store.getState();
+    const activeSc = FS.Store.getActiveScript();
+    const targetNicheId = scriptNicheId || (activeSc && activeSc.nicheId) || s.activeNicheId;
+    const niche = FS.NichesDB ? FS.NichesDB.getNiche(targetNicheId) : null;
     const fullCtx = buildFullNicheCtx(ctx, niche);
     const resolved = FS.NichesDB
       ? FS.NichesDB.renderNicheTemplate(template || '', fullCtx)
@@ -963,7 +1147,7 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
     const hour = new Date().getHours();
     const saudacao = hour < 12 ? 'Bom dia' : (hour < 18 ? 'Boa tarde' : 'Boa noite');
     const periodo = hour < 12 ? 'manhã' : (hour < 18 ? 'tarde' : 'noite');
-    const fullName = (ctx && ctx.nome_lead) ? ctx.nome_lead : (niche && niche.leadExample ? niche.leadExample : 'Dr. Marcos Silva');
+    const fullName = (ctx && ctx.nome_lead) ? ctx.nome_lead : (niche && niche.leadExample ? niche.leadExample : 'Maria Aparecida');
     const parts = fullName.split(/\s+/);
     const firstName = /^(Dr\.|Dra\.|Sr\.|Sra\.|Dona|Prof\.)$/i.test(parts[0])
       ? parts.slice(0, 2).join(' ')
@@ -995,35 +1179,52 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
     if (empEl) empEl.value = c.sua_empresa || '';
     if (nicheEl && s.activeNicheId) {
       const resolvedNiche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
-      nicheEl.value = resolvedNiche ? resolvedNiche.id : s.activeNicheId;
+      const resolvedId = resolvedNiche ? resolvedNiche.id : s.activeNicheId;
+      if ([...nicheEl.options].some(o => o.value === resolvedId)) {
+        nicheEl.value = resolvedId;
+      }
     }
-    renderNicheCommBar();
+    syncBusinessAndLeadControls();
 
-    document.getElementById('molderSpeechInput').value = s.speechText || '';
-    document.getElementById('ctxSeuNome').value = c.seu_nome || '';
-    document.getElementById('ctxSuaEmpresa').value = c.sua_empresa || '';
-    document.getElementById('ctxNomeLead').value = c.nome_lead || '';
-    document.getElementById('ctxTom').value = c.tom || 'consultivo';
-    document.getElementById('ctxNicho').value = c.nicho || '';
-    document.getElementById('ctxOferta').value = c.oferta || '';
-    document.getElementById('ctxDor').value = c.dor_principal || '';
-    document.getElementById('ctxObjetivo').value = c.objetivo || '';
-    document.getElementById('ctxProvaSocial').value = c.prova_social || '';
+    const speechEl = document.getElementById('molderSpeechInput');
+    if (speechEl) speechEl.value = s.speechText || '';
+    const mapIds = {
+      ctxSeuNome: c.seu_nome || '',
+      ctxSuaEmpresa: c.sua_empresa || '',
+      ctxNomeLead: c.nome_lead || '',
+      ctxTom: c.tom || 'consultivo',
+      ctxNicho: c.nicho || '',
+      ctxOferta: c.oferta || '',
+      ctxDor: c.dor_principal || '',
+      ctxObjetivo: c.objetivo || '',
+      ctxProvaSocial: c.prova_social || ''
+    };
+    Object.keys(mapIds).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = mapIds[id];
+    });
   }
 
   function readContextInputs() {
-    const nicho = document.getElementById('ctxNicho').value.trim() || 'negócio';
+    const s = FS.Store.getState();
+    const nichoEl = document.getElementById('ctxNicho');
+    const nicho = (nichoEl && nichoEl.value.trim()) || 'negócio';
+    const val = id => {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    };
     return {
-      seu_nome: document.getElementById('ctxSeuNome').value.trim(),
-      sua_empresa: document.getElementById('ctxSuaEmpresa').value.trim(),
-      nome_lead: document.getElementById('ctxNomeLead').value.trim(),
-      tom: document.getElementById('ctxTom').value,
+      seu_nome: val('ctxSeuNome'),
+      sua_empresa: val('ctxSuaEmpresa'),
+      nome_lead: val('ctxNomeLead'),
+      businessType: (s.context && s.context.businessType) || 'escritorio',
+      includeLeadName: !(s.context && s.context.includeLeadName === false),
       nicho,
       nicho_plural: nicho.endsWith('s') ? nicho : nicho + 's',
-      oferta: document.getElementById('ctxOferta').value.trim(),
-      dor_principal: document.getElementById('ctxDor').value.trim(),
-      objetivo: document.getElementById('ctxObjetivo').value.trim(),
-      prova_social: document.getElementById('ctxProvaSocial').value.trim()
+      oferta: val('ctxOferta'),
+      dor_principal: val('ctxDor'),
+      objetivo: val('ctxObjetivo'),
+      prova_social: val('ctxProvaSocial')
     };
   }
 
@@ -1039,10 +1240,14 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
     const listEl = document.getElementById('scList');
     listEl.innerHTML = '';
 
+    const uniqueNiches = new Set(s.scripts.map(sc => sc.nicheId || s.activeNicheId));
+    const showPerItemNiche = uniqueNiches.size > 1;
+
     const filtered = s.scripts.filter(sc => {
       if (filterCat !== 'all' && sc.category !== filterCat) return false;
       if (searchQuery) {
-        const hay = `${sc.title} ${sc.stageTag} ${sc.channel} ${sc.body}`.toLowerCase();
+        const nicheLabel = (FS.NichesDB && sc.nicheId) ? FS.NichesDB.getNiche(sc.nicheId).label : '';
+        const hay = `${sc.title} ${sc.stageTag} ${sc.channel} ${nicheLabel} ${sc.body}`.toLowerCase();
         if (!hay.includes(searchQuery)) return false;
       }
       return true;
@@ -1056,12 +1261,16 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
     filtered.forEach(sc => {
       const div = document.createElement('div');
       div.className = 'script-item' + (sc.id === s.activeScriptId ? ' active' : '');
+      const scNiche = (FS.NichesDB && (sc.nicheId || s.activeNicheId))
+        ? FS.NichesDB.getNiche(sc.nicheId || s.activeNicheId)
+        : null;
       div.innerHTML = `
         <div class="script-item-title">${escapeHtml(sc.title)}</div>
         <div class="script-item-meta">
           <span>${escapeHtml(sc.channel)}</span>
           ${sc.stageTag ? `<span>•</span><span class="tag">${escapeHtml(sc.stageTag)}</span>` : ''}
         </div>
+        ${showPerItemNiche && scNiche ? `<div class="script-item-niche">${escapeHtml(scNiche.label)}</div>` : ''}
       `;
       div.addEventListener('click', () => {
         s.activeScriptId = sc.id;
@@ -1073,6 +1282,7 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
   }
 
   function renderEditor() {
+    const s = FS.Store.getState();
     const sc = FS.Store.getActiveScript();
     if (!sc) return;
     document.getElementById('scTitleInput').value = sc.title || '';
@@ -1080,6 +1290,13 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
     document.getElementById('scChannelSelect').value = sc.channel || 'WhatsApp';
     document.getElementById('scStageTagInput').value = sc.stageTag || '';
     document.getElementById('scBodyTextarea').value = sc.body || '';
+
+    const scNicheSel = document.getElementById('scScriptNicheSelect');
+    if (scNicheSel && FS.NichesDB) {
+      const resolved = FS.NichesDB.getNiche(sc.nicheId || s.activeNicheId);
+      scNicheSel.value = resolved.id;
+    }
+
     updateStats();
     renderPreview();
   }
@@ -1087,14 +1304,14 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
   function renderPreview() {
     const sc = FS.Store.getActiveScript();
     if (!sc) return;
-    const html = fillVariables(sc.body, FS.Store.getState().context, true);
+    const html = fillVariables(sc.body, FS.Store.getState().context, true, sc.nicheId);
     document.getElementById('scPreviewBox').innerHTML = html;
   }
 
   function updateStats() {
     const sc = FS.Store.getActiveScript();
     if (!sc) return;
-    const filled = fillVariables(sc.body, FS.Store.getState().context, false);
+    const filled = fillVariables(sc.body, FS.Store.getState().context, false, sc.nicheId);
     const words = filled.trim() ? filled.trim().split(/\s+/).length : 0;
     const secs = Math.max(1, Math.round(words / 2.4));
     document.getElementById('scStats').textContent = `${words} palavras • ~${secs}s de fala`;
