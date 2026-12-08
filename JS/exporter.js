@@ -595,7 +595,10 @@ window.FluxoStudio = window.FluxoStudio || {};
     clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
     check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
     briefcase: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
-    user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+    user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'
   };
 
   const iconCache = {};
@@ -931,7 +934,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     ctx.fillStyle = PALETTE.royalBright;
     ctx.fillRect(mx, listTopY, 2.5, Math.max(32, listY - listTopY - 14));
 
-    // Bloco de Informações da Capa (Mantém Atendente, SEM Data de emissão)
+    // Bloco de Informações da Capa (Atendente, Empresa/Escritório e Resumo)
     const infoY = PDF_H - 420;
     const infoH = 148;
     ctx.fillStyle = 'rgba(15, 30, 61, 0.55)';
@@ -1009,34 +1012,41 @@ window.FluxoStudio = window.FluxoStudio || {};
     ctx.fillRect(mx, y + 20, 72, 3.5);
     y += 66;
 
-    // Itens do Sumário com hierarquia clara e limpa
+    // Itens do Sumário com hierarquia clara e limpa (escala adaptativa quando há muitas teses)
+    const compactToc = tocItems.length > 22;
+    const grpH = compactToc ? 46 : 62;
+    const subH = compactToc ? 39 : 52;
+    const grpFont = compactToc ? 15.5 : 18;
+    const subFont = compactToc ? 14 : 16;
+
     for (let i = 0; i < tocItems.length; i++) {
       const item = tocItems[i];
-      const rowH = item.isGroup ? 62 : 52;
-      if (y + rowH > PDF_H - 104) break;
+      const rowH = item.isGroup ? grpH : subH;
+      if (y + rowH > PDF_H - 96) break;
 
       if (item.isGroup) {
-        drawRoundRect(ctx, mx, y, innerW, rowH - 8, 10);
+        drawRoundRect(ctx, mx, y, innerW, rowH - 7, 10);
         ctx.fillStyle = PALETTE.navy;
         ctx.fill();
 
+        const baseY = y + Math.round((rowH - 7) * 0.62);
         const numStr = String(item.order).padStart(2, '0');
-        ctx.font = `800 15px ${PDF_FONT}`;
+        ctx.font = `800 ${compactToc ? 13.5 : 15}px ${PDF_FONT}`;
         ctx.fillStyle = PALETTE.silver;
-        ctx.fillText(numStr, mx + 22, y + 33);
+        ctx.fillText(numStr, mx + 22, baseY);
 
-        ctx.font = `700 18px ${PDF_FONT}`;
+        ctx.font = `700 ${grpFont}px ${PDF_FONT}`;
         ctx.fillStyle = PALETTE.white;
-        const gLine = wrapCanvasText(ctx, item.title, innerW - 180, `700 18px ${PDF_FONT}`)[0];
-        ctx.fillText(gLine, mx + 60, y + 33);
+        const gLine = wrapCanvasText(ctx, item.title, innerW - 180, `700 ${grpFont}px ${PDF_FONT}`)[0];
+        ctx.fillText(gLine, mx + 60, baseY);
 
         const pgTxt = `Pág. ${String(item.page).padStart(2, '0')}`;
-        ctx.font = `700 14.5px ${PDF_FONT}`;
+        ctx.font = `700 ${compactToc ? 13 : 14.5}px ${PDF_FONT}`;
         const pgW = ctx.measureText(pgTxt).width;
         ctx.fillStyle = PALETTE.silver;
-        ctx.fillText(pgTxt, mx + innerW - pgW - 22, y + 33);
+        ctx.fillText(pgTxt, mx + innerW - pgW - 22, baseY);
       } else {
-        drawRoundRect(ctx, mx, y, innerW, rowH - 8, 8);
+        drawRoundRect(ctx, mx, y, innerW, rowH - 7, 8);
         ctx.fillStyle = PALETTE.white;
         ctx.fill();
         ctx.strokeStyle = PALETTE.silverLight;
@@ -1044,19 +1054,20 @@ window.FluxoStudio = window.FluxoStudio || {};
         ctx.stroke();
 
         ctx.fillStyle = item.accent || PALETTE.royal;
-        ctx.fillRect(mx, y + 8, 4, rowH - 24);
+        ctx.fillRect(mx, y + 7, 4, rowH - 21);
 
+        const baseY = y + Math.round((rowH - 7) * 0.64);
         const titleX = mx + 24;
-        ctx.font = `600 16px ${PDF_FONT}`;
+        ctx.font = `600 ${subFont}px ${PDF_FONT}`;
         ctx.fillStyle = PALETTE.navy;
-        const tLine = wrapCanvasText(ctx, item.title, innerW - 160, `600 16px ${PDF_FONT}`)[0];
-        ctx.fillText(tLine, titleX, y + 28);
+        const tLine = wrapCanvasText(ctx, item.title, innerW - 160, `600 ${subFont}px ${PDF_FONT}`)[0];
+        ctx.fillText(tLine, titleX, baseY);
 
         const pgLabel = `Pág. ${String(item.page).padStart(2, '0')}`;
-        ctx.font = `700 14px ${PDF_FONT}`;
+        ctx.font = `700 ${compactToc ? 12.5 : 14}px ${PDF_FONT}`;
         const pgW = ctx.measureText(pgLabel).width;
         ctx.fillStyle = PALETTE.smokeMid;
-        ctx.fillText(pgLabel, mx + innerW - pgW - 20, y + 28);
+        ctx.fillText(pgLabel, mx + innerW - pgW - 20, baseY);
       }
 
       y += rowH;
@@ -1401,7 +1412,8 @@ window.FluxoStudio = window.FluxoStudio || {};
       const bodyRaw = fillVariablesFn(sc.body, context, false, sc.nicheId);
       const bodyClean = (FS.NichesDB ? FS.NichesDB.sanitizeNoEmDash(bodyRaw) : bodyRaw).trim();
       const bodyLines = wrapCanvasText(probe, bodyClean, bubbleInnerW, `500 17px ${PDF_FONT}`);
-      const cardH = Math.max(150, 94 + bodyLines.length * 27 + 28);
+      const textBlockH = bodyLines.reduce((acc, ln) => acc + (ln === '' ? 11 : 26), 0);
+      const cardH = Math.max(152, 96 + textBlockH + 26);
       grouped[sec.key].items.push({
         index: idx + 1,
         sc,
@@ -1554,10 +1566,207 @@ window.FluxoStudio = window.FluxoStudio || {};
 
         ctx.font = `500 17px ${PDF_FONT}`;
         ctx.fillStyle = PALETTE.navy;
-        bodyLines.forEach((ln, li) => {
-          ctx.fillText(ln, mx + 40, boxY + 33 + li * 27);
+        let curLineY = boxY + 32;
+        bodyLines.forEach(ln => {
+          if (ln === '') {
+            curLineY += 11;
+          } else {
+            ctx.fillText(ln, mx + 40, curLineY);
+            curLineY += 26;
+          }
         });
       }
+    });
+
+    return canvas;
+  }
+
+  // =========================================================================
+  // PÁGINA DE ENCERRAMENTO POR TESE: OBJEÇÕES, QUEBRAS, GATILHOS E ESTRATÉGIAS
+  // =========================================================================
+  function renderNicheClosingPage(opts) {
+    const { canvas, ctx } = createA4Canvas();
+    const { niche, businessName, logoImg, pageNum, totalPages, icons } = opts;
+    const shortTitle = niche.shortLabel || niche.label;
+
+    drawPageChrome(ctx, {
+      headerTitle: `Objeções e Estratégias: ${shortTitle}`,
+      businessName,
+      logoImg,
+      pageNum,
+      totalPages
+    });
+
+    const mx = 72;
+    const innerW = PDF_W - mx * 2;
+    let y = 152;
+
+    // Cabeçalho da página
+    if (icons.shieldRoyal) ctx.drawImage(icons.shieldRoyal, mx, y - 31, 34, 34);
+    ctx.font = `800 28px ${PDF_FONT}`;
+    ctx.fillStyle = PALETTE.navy;
+    ctx.fillText('Objeções, Gatilhos e Estratégias', mx + 46, y);
+
+    const badgeTxt = niche.isB2B ? 'ATENDIMENTO B2B' : 'ATENDIMENTO B2C';
+    ctx.font = `700 12.5px ${PDF_FONT}`;
+    const bW = ctx.measureText(badgeTxt).width + 24;
+    drawRoundRect(ctx, PDF_W - mx - bW, y - 26, bW, 30, 6);
+    ctx.fillStyle = PALETTE.navy;
+    ctx.fill();
+    ctx.fillStyle = PALETTE.white;
+    ctx.fillText(badgeTxt, PDF_W - mx - bW + 12, y - 6);
+
+    y += 28;
+    ctx.font = `600 15px ${PDF_FONT}`;
+    ctx.fillStyle = PALETTE.smokeLight;
+    const subTxt = `${shortTitle}  |  ${niche.group || 'Atendimento'}`;
+    ctx.fillText(wrapCanvasText(ctx, subTxt, innerW, `600 15px ${PDF_FONT}`)[0], mx, y);
+    y += 32;
+
+    // SEÇÃO 1: OBJEÇÕES COMUNS E QUEBRA DE OBJEÇÕES
+    drawRoundRect(ctx, mx, y, innerW, 48, 10);
+    ctx.fillStyle = PALETTE.navy;
+    ctx.fill();
+    if (icons.shieldWhite) ctx.drawImage(icons.shieldWhite, mx + 18, y + 12, 24, 24);
+    ctx.font = `700 17.5px ${PDF_FONT}`;
+    ctx.fillStyle = PALETTE.white;
+    ctx.fillText('Objeções Comuns e Quebra de Objeções', mx + 52, y + 30);
+    y += 62;
+
+    const objecoes = Array.isArray(niche.objecoes) && niche.objecoes.length ? niche.objecoes.slice(0, 3) : [];
+    objecoes.forEach((item, idx) => {
+      const qLines = wrapCanvasText(ctx, `"${item.objecao}"`, innerW - 92, `700 16px ${PDF_FONT}`).slice(0, 2);
+      const rLines = wrapCanvasText(ctx, item.quebra, innerW - 56, `500 15px ${PDF_FONT}`).slice(0, 4);
+      const qH = qLines.length * 22;
+      const rH = rLines.length * 22;
+      const cardH = Math.max(158, 30 + qH + 34 + rH + 22);
+
+      drawRoundRect(ctx, mx, y, innerW, cardH, 11);
+      ctx.fillStyle = PALETTE.white;
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.silverLight;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Acento lateral azul royal
+      ctx.fillStyle = PALETTE.royal;
+      ctx.fillRect(mx, y + 14, 4.5, cardH - 28);
+
+      // Número da objeção
+      drawRoundRect(ctx, mx + 20, y + 16, 34, 26, 6);
+      ctx.fillStyle = '#EFF6FF';
+      ctx.fill();
+      ctx.font = `800 13px ${PDF_FONT}`;
+      ctx.fillStyle = PALETTE.royal;
+      ctx.fillText(String(idx + 1).padStart(2, '0'), mx + 28, y + 34);
+
+      // Texto da objeção
+      ctx.font = `700 16px ${PDF_FONT}`;
+      ctx.fillStyle = PALETTE.navy;
+      qLines.forEach((ln, li) => {
+        ctx.fillText(ln, mx + 66, y + 34 + li * 22);
+      });
+
+      const divY = y + 26 + qH + 8;
+      ctx.fillStyle = PALETTE.silverLight;
+      ctx.fillRect(mx + 22, divY, innerW - 44, 1);
+
+      ctx.font = `700 11.5px ${PDF_FONT}`;
+      ctx.fillStyle = PALETTE.royal;
+      ctx.fillText('QUEBRA DE OBJEÇÃO SUGERIDA', mx + 24, divY + 22);
+
+      ctx.font = `500 15px ${PDF_FONT}`;
+      ctx.fillStyle = PALETTE.smoke;
+      rLines.forEach((ln, li) => {
+        ctx.fillText(ln, mx + 24, divY + 46 + li * 22);
+      });
+
+      y += cardH + 16;
+    });
+
+    // SEÇÃO 2: GATILHOS MENTAIS E ESTRATÉGIAS PRÁTICAS (2 COLUNAS EQUILIBRADAS)
+    const sec2Top = Math.max(y + 10, 956);
+    const colGap = 28;
+    const colW = (innerW - colGap) / 2;
+    const panelH = Math.min(640, Math.max(460, PDF_H - 102 - sec2Top));
+
+    // Coluna Esquerda: Gatilhos Mentais
+    drawRoundRect(ctx, mx, sec2Top, colW, panelH, 12);
+    ctx.fillStyle = PALETTE.white;
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.silver;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    drawRoundRect(ctx, mx, sec2Top, colW, 48, 12);
+    ctx.fillStyle = PALETTE.navy;
+    ctx.fill();
+    ctx.fillRect(mx, sec2Top + 36, colW, 12);
+    if (icons.zapWhite) ctx.drawImage(icons.zapWhite, mx + 18, sec2Top + 12, 22, 22);
+    ctx.font = `700 16px ${PDF_FONT}`;
+    ctx.fillStyle = PALETTE.white;
+    ctx.fillText('Gatilhos Mentais', mx + 48, sec2Top + 30);
+
+    const gatilhos = Array.isArray(niche.gatilhos) ? niche.gatilhos.slice(0, 3) : [];
+    let gy = sec2Top + 76;
+    gatilhos.forEach((g, gi) => {
+      if (gi > 0) {
+        ctx.fillStyle = PALETTE.silverLight;
+        ctx.fillRect(mx + 22, gy - 20, colW - 44, 1);
+      }
+      ctx.font = `700 15px ${PDF_FONT}`;
+      ctx.fillStyle = PALETTE.royal;
+      const gTitle = wrapCanvasText(ctx, `${gi + 1}. ${g.nome}`, colW - 44, `700 15px ${PDF_FONT}`)[0];
+      ctx.fillText(gTitle, mx + 22, gy);
+
+      ctx.font = `500 14px ${PDF_FONT}`;
+      ctx.fillStyle = PALETTE.smoke;
+      const gLines = wrapCanvasText(ctx, g.desc, colW - 44, `500 14px ${PDF_FONT}`).slice(0, 4);
+      gLines.forEach((ln, li) => {
+        ctx.fillText(ln, mx + 22, gy + 24 + li * 21);
+      });
+      gy += 24 + gLines.length * 21 + 32;
+    });
+
+    // Coluna Direita: Estratégias de Condução
+    const rx = mx + colW + colGap;
+    drawRoundRect(ctx, rx, sec2Top, colW, panelH, 12);
+    ctx.fillStyle = PALETTE.white;
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.silver;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    drawRoundRect(ctx, rx, sec2Top, colW, 48, 12);
+    ctx.fillStyle = PALETTE.royal;
+    ctx.fill();
+    ctx.fillRect(rx, sec2Top + 36, colW, 12);
+    if (icons.compassWhite) ctx.drawImage(icons.compassWhite, rx + 18, sec2Top + 12, 22, 22);
+    ctx.font = `700 16px ${PDF_FONT}`;
+    ctx.fillStyle = PALETTE.white;
+    ctx.fillText('Estratégias Práticas', rx + 48, sec2Top + 30);
+
+    const estrategias = Array.isArray(niche.estrategias) ? niche.estrategias.slice(0, 3) : [];
+    let sy = sec2Top + 76;
+    estrategias.forEach((st, si) => {
+      if (si > 0) {
+        ctx.fillStyle = PALETTE.silverLight;
+        ctx.fillRect(rx + 22, sy - 20, colW - 44, 1);
+      }
+      drawRoundRect(ctx, rx + 22, sy - 16, 30, 24, 6);
+      ctx.fillStyle = '#EFF6FF';
+      ctx.fill();
+      ctx.font = `800 12px ${PDF_FONT}`;
+      ctx.fillStyle = PALETTE.royal;
+      ctx.fillText(String(si + 1).padStart(2, '0'), rx + 29, sy);
+
+      ctx.font = `500 14.5px ${PDF_FONT}`;
+      ctx.fillStyle = PALETTE.navy;
+      const sLines = wrapCanvasText(ctx, st, colW - 88, `500 14.5px ${PDF_FONT}`).slice(0, 5);
+      sLines.forEach((ln, li) => {
+        ctx.fillText(ln, rx + 64, sy + li * 22);
+      });
+      sy += Math.max(46, sLines.length * 22) + 32;
     });
 
     return canvas;
@@ -1631,7 +1840,8 @@ window.FluxoStudio = window.FluxoStudio || {};
         bookRoyal, flowRoyal, whatsappRoyal, phoneRoyal, checkRoyal, docNavy, meetingNavy,
         whatsappSmoke, docSmoke, clockSmoke,
         icWppDark, icPhoneDark, icAudioDark, icVideoDark, icMeetingDark, icDocDark,
-        wppWhite, clockWhite, phoneWhite, checkWhite, meetWhite, docWhite
+        wppWhite, clockWhite, phoneWhite, checkWhite, meetWhite, docWhite,
+        shieldRoyal, shieldWhite, zapWhite, compassWhite
       ] = await Promise.all([
         loadImageSafe(options.agencyLogo || ''),
         loadSvgIcon('book', PALETTE.royal),
@@ -1655,7 +1865,11 @@ window.FluxoStudio = window.FluxoStudio || {};
         loadSvgIcon('phone', '#FFFFFF'),
         loadSvgIcon('check', '#FFFFFF'),
         loadSvgIcon('meeting', '#FFFFFF'),
-        loadSvgIcon('doc', '#FFFFFF')
+        loadSvgIcon('doc', '#FFFFFF'),
+        loadSvgIcon('shield', PALETTE.royal),
+        loadSvgIcon('shield', '#FFFFFF'),
+        loadSvgIcon('zap', '#FFFFFF'),
+        loadSvgIcon('compass', '#FFFFFF')
       ]);
 
       const logoInfo = logoImg ? analyzeLogoLuminance(logoImg) : null;
@@ -1663,6 +1877,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       const icons = {
         bookRoyal, flowRoyal, whatsappRoyal, phoneRoyal, checkRoyal, docNavy, meetingNavy,
         whatsappSmoke, docSmoke, clockSmoke,
+        shieldRoyal, shieldWhite, zapWhite, compassWhite,
         whatsappWhite: wppWhite,
         'whatsapp_#475569': icWppDark,
         'phone_#475569': icPhoneDark,
@@ -1678,7 +1893,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         'doc_#FFFFFF': docWhite
       };
 
-      // Pré-pagina sequencialmente por tese: [Tese 1: Fluxograma + Scripts] -> [Tese 2: Fluxograma + Scripts]
+      // Pré-pagina sequencialmente por tese: [Tese 1: Fluxograma + Scripts + Objeções/Estratégias] -> [Tese 2: ...]
       const multiThesis = nicheBlocks.length > 1;
       const tocItems = [];
       const bodyPlan = [];
@@ -1692,6 +1907,9 @@ window.FluxoStudio = window.FluxoStudio || {};
         const { scriptPages, sectionOffsets } = paginateScriptsForSingleNiche(blk.scripts, blk.niche, context, fillVariablesFn);
         const firstScriptPageOfNiche = cursorPage;
         cursorPage += scriptPages.length;
+
+        const closingPageNum = cursorPage;
+        cursorPage++;
 
         if (multiThesis) {
           tocItems.push({
@@ -1710,6 +1928,11 @@ window.FluxoStudio = window.FluxoStudio || {};
             page: firstScriptPageOfNiche,
             accent: PALETTE.smoke
           });
+          tocItems.push({
+            title: `Objeções, Gatilhos e Estratégias: ${shortName}`,
+            page: closingPageNum,
+            accent: PALETTE.navy
+          });
         } else {
           tocItems.push({
             isGroup: true,
@@ -1724,13 +1947,19 @@ window.FluxoStudio = window.FluxoStudio || {};
               accent: sec.meta.accent
             });
           });
+          tocItems.push({
+            title: 'Objeções, Gatilhos e Estratégias',
+            page: closingPageNum,
+            accent: PALETTE.royal
+          });
         }
 
         bodyPlan.push({
           niche: blk.niche,
           flowPageNum,
           firstScriptPageOfNiche,
-          scriptPages
+          scriptPages,
+          closingPageNum
         });
       });
 
@@ -1777,6 +2006,15 @@ window.FluxoStudio = window.FluxoStudio || {};
             icons
           }));
         });
+
+        pageCanvases.push(renderNicheClosingPage({
+          niche: plan.niche,
+          businessName,
+          logoImg,
+          pageNum: plan.closingPageNum,
+          totalPages,
+          icons
+        }));
       });
 
       if (window.jspdf && window.jspdf.jsPDF) {
@@ -1799,25 +2037,82 @@ window.FluxoStudio = window.FluxoStudio || {};
     }
   }
 
-  function exportScriptsTxt(scriptsList, context, fillVariablesFn, docTitle) {
+  function groupScriptsByNicheOrdered(scriptsList, context, options = {}) {
+    const activeNicheId = options.activeNicheId || (FS.Store && FS.Store.getState().activeNicheId) || 'marketing_juridico';
+    const orderedIds = [];
+    if (Array.isArray(options.selectedNicheIds) && options.selectedNicheIds.length) {
+      options.selectedNicheIds.forEach(id => {
+        const rid = FS.NichesDB ? FS.NichesDB.getNiche(id).id : id;
+        if (rid && !orderedIds.includes(rid)) orderedIds.push(rid);
+      });
+    }
+    scriptsList.forEach(sc => {
+      const nid = sc.nicheId || activeNicheId;
+      const rid = FS.NichesDB ? FS.NichesDB.getNiche(nid).id : nid;
+      if (rid && !orderedIds.includes(rid)) orderedIds.push(rid);
+    });
+    const blocks = [];
+    orderedIds.forEach(nid => {
+      const items = scriptsList.filter(sc => {
+        const rid = FS.NichesDB ? FS.NichesDB.getNiche(sc.nicheId || activeNicheId).id : (sc.nicheId || activeNicheId);
+        return rid === nid;
+      });
+      if (!items.length) return;
+      const niche = FS.NichesDB ? FS.NichesDB.getNiche(nid) : { id: nid, label: context.nicho || 'Geral', shortLabel: context.nicho || 'Geral', objecoes: [], gatilhos: [], estrategias: [] };
+      blocks.push({ niche, scripts: items });
+    });
+    return blocks;
+  }
+
+  function exportScriptsTxt(scriptsList, context, fillVariablesFn, docTitle, options = {}) {
     if (!scriptsList || !scriptsList.length) return;
     const bizLabel = (context && context.businessType === 'empresa') ? 'Empresa' : 'Escritório';
+    const blocks = groupScriptsByNicheOrdered(scriptsList, context, options);
     const header = [
       docTitle.toUpperCase(),
-      `${bizLabel}: ${context.sua_empresa || 'FluxoVendas Studio'} | Nicho: ${context.nicho || 'Geral'}`,
+      `${bizLabel}: ${context.sua_empresa || 'FluxoVendas Studio'} | Atendente: ${context.seu_nome || 'Equipe Comercial'}`,
       '='.repeat(68),
       ''
     ].join('\n');
 
-    const body = scriptsList.map((sc, i) => {
-      const text = fillVariablesFn(sc.body, context, false, sc.nicheId);
-      return [
-        `${scriptsList.length > 1 ? (i + 1) + '. ' : ''}${sc.title}`,
-        `Canal: ${sc.channel || 'WhatsApp'} | Etapa: ${sc.stageTag || 'Geral'}`,
-        '-'.repeat(48),
-        text,
-        ''
-      ].join('\n');
+    const body = blocks.map((blk, bIdx) => {
+      const shortName = blk.niche.shortLabel || blk.niche.label;
+      const parts = [];
+      if (blocks.length > 1) {
+        parts.push(`=== TESE ${bIdx + 1}: ${shortName.toUpperCase()} ===`, '');
+      }
+      blk.scripts.forEach((sc, i) => {
+        const text = fillVariablesFn(sc.body, context, false, sc.nicheId);
+        parts.push(
+          `${blk.scripts.length > 1 ? (i + 1) + '. ' : ''}${sc.title}`,
+          `Canal: ${sc.channel || 'WhatsApp'} | Etapa: ${sc.stageTag || 'Geral'}`,
+          '-'.repeat(48),
+          text,
+          ''
+        );
+      });
+
+      const objecoes = Array.isArray(blk.niche.objecoes) ? blk.niche.objecoes : [];
+      const gatilhos = Array.isArray(blk.niche.gatilhos) ? blk.niche.gatilhos : [];
+      const estrategias = Array.isArray(blk.niche.estrategias) ? blk.niche.estrategias : [];
+
+      if (objecoes.length || gatilhos.length || estrategias.length) {
+        parts.push('-'.repeat(68), `OBJEÇÕES E QUEBRA DE OBJEÇÕES (${shortName.toUpperCase()})`, '');
+        objecoes.forEach((o, i) => {
+          parts.push(`${i + 1}. Objeção: "${o.objecao}"`, `   Quebra: ${o.quebra}`, '');
+        });
+        if (gatilhos.length) {
+          parts.push('GATILHOS MENTAIS:', '');
+          gatilhos.forEach((g, i) => parts.push(`${i + 1}. ${g.nome}: ${g.desc}`));
+          parts.push('');
+        }
+        if (estrategias.length) {
+          parts.push('ESTRATÉGIAS PRÁTICAS:', '');
+          estrategias.forEach((st, i) => parts.push(`${i + 1}. ${st}`));
+          parts.push('');
+        }
+      }
+      return parts.join('\n');
     }).join('\n');
 
     const blob = new Blob([header + body], { type: 'text/plain;charset=utf-8' });
@@ -1825,26 +2120,50 @@ window.FluxoStudio = window.FluxoStudio || {};
     FS.Store.toast('Arquivo .txt baixado!', 'success');
   }
 
-  function exportScriptsDoc(scriptsList, context, fillVariablesFn, docTitle) {
+  function exportScriptsDoc(scriptsList, context, fillVariablesFn, docTitle, options = {}) {
     if (!scriptsList || !scriptsList.length) return;
-    const sections = scriptsList.map((sc, i) => {
-      const htmlBody = escapeXml(fillVariablesFn(sc.body, context, false, sc.nicheId)).replace(/\n/g, '<br/>');
-      return `
-        <div style="margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid #cbd5e1;">
-          <h2 style="margin:0 0 4px 0;font-size:15pt;color:#0f172a;">${scriptsList.length > 1 ? (i + 1) + '. ' : ''}${escapeXml(sc.title)}</h2>
-          <p style="margin:0 0 10px 0;font-size:9.5pt;color:#2563eb;font-weight:bold;">Canal: ${escapeXml(sc.channel || 'WhatsApp')} &bull; Etapa: ${escapeXml(sc.stageTag || 'Geral')}</p>
-          <p style="margin:0;font-size:11pt;line-height:1.6;color:#1e293b;">${htmlBody}</p>
+    const blocks = groupScriptsByNicheOrdered(scriptsList, context, options);
+    const sections = blocks.map((blk, bIdx) => {
+      const shortName = blk.niche.shortLabel || blk.niche.label;
+      const groupHead = blocks.length > 1
+        ? `<h1 style="margin:26px 0 14px 0;padding:10px 14px;background:#0F1E3D;color:#ffffff;font-size:14pt;border-radius:6px;">${bIdx + 1}. ${escapeXml(shortName)}</h1>`
+        : '';
+      const scriptsHtml = blk.scripts.map((sc, i) => {
+        const htmlBody = escapeXml(fillVariablesFn(sc.body, context, false, sc.nicheId)).replace(/\n/g, '<br/>');
+        return `
+          <div style="margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #cbd5e1;">
+            <h2 style="margin:0 0 4px 0;font-size:14pt;color:#0F1E3D;">${blk.scripts.length > 1 ? (i + 1) + '. ' : ''}${escapeXml(sc.title)}</h2>
+            <p style="margin:0 0 8px 0;font-size:9.5pt;color:#1D4ED8;font-weight:bold;">Canal: ${escapeXml(sc.channel || 'WhatsApp')} &bull; Etapa: ${escapeXml(sc.stageTag || 'Geral')}</p>
+            <p style="margin:0;font-size:11pt;line-height:1.6;color:#1e293b;">${htmlBody}</p>
+          </div>
+        `;
+      }).join('');
+
+      const objecoes = Array.isArray(blk.niche.objecoes) ? blk.niche.objecoes : [];
+      const gatilhos = Array.isArray(blk.niche.gatilhos) ? blk.niche.gatilhos : [];
+      const estrategias = Array.isArray(blk.niche.estrategias) ? blk.niche.estrategias : [];
+      const closingHtml = (objecoes.length || gatilhos.length || estrategias.length) ? `
+        <div style="margin:22px 0 28px 0;padding:16px 18px;background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #1D4ED8;border-radius:8px;">
+          <h2 style="margin:0 0 12px 0;font-size:13pt;color:#0F1E3D;">Objeções, Gatilhos e Estratégias (${escapeXml(shortName)})</h2>
+          ${objecoes.map((o, i) => `
+            <p style="margin:0 0 4px 0;font-size:10.5pt;font-weight:bold;color:#0F1E3D;">${i + 1}. "${escapeXml(o.objecao)}"</p>
+            <p style="margin:0 0 12px 0;font-size:10.5pt;color:#334155;">${escapeXml(o.quebra)}</p>
+          `).join('')}
+          ${gatilhos.length ? `<h3 style="margin:12px 0 6px 0;font-size:11pt;color:#1D4ED8;">Gatilhos Mentais</h3>` + gatilhos.map(g => `<p style="margin:0 0 6px 0;font-size:10pt;color:#334155;"><strong>${escapeXml(g.nome)}:</strong> ${escapeXml(g.desc)}</p>`).join('') : ''}
+          ${estrategias.length ? `<h3 style="margin:12px 0 6px 0;font-size:11pt;color:#1D4ED8;">Estratégias Práticas</h3>` + estrategias.map((st, i) => `<p style="margin:0 0 6px 0;font-size:10pt;color:#334155;">${i + 1}. ${escapeXml(st)}</p>`).join('') : ''}
         </div>
-      `;
+      ` : '';
+
+      return groupHead + scriptsHtml + closingHtml;
     }).join('');
 
     const docHtml = `
       <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
       <head><meta charset="utf-8"/><title>${escapeXml(docTitle)}</title></head>
       <body style="font-family:Montserrat, Arial, sans-serif;padding:24px;color:#0f172a;">
-        <div style="background:#0f172a;color:#ffffff;padding:18px 22px;border-radius:8px;margin-bottom:24px;">
+        <div style="background:#0F1E3D;color:#ffffff;padding:18px 22px;border-radius:8px;margin-bottom:24px;">
           <h1 style="margin:0 0 4px 0;font-size:18pt;">${escapeXml(docTitle)}</h1>
-          <p style="margin:0;font-size:10pt;color:#94a3b8;">${escapeXml(context.sua_empresa || 'FluxoVendas Studio')} &bull; ${escapeXml(context.nicho || 'Geral')}</p>
+          <p style="margin:0;font-size:10pt;color:#CBD5E1;">${escapeXml(context.sua_empresa || 'FluxoVendas Studio')} &bull; Atendente: ${escapeXml(context.seu_nome || 'Equipe Comercial')}</p>
         </div>
         ${sections}
       </body>

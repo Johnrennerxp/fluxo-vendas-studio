@@ -8,7 +8,7 @@ window.FluxoStudio = window.FluxoStudio || {};
   let searchQuery = '';
   let nicheAreaFilter = 'all';
   let nicheSearchQuery = '';
-  let viewMode = 'edit'; // 'edit' | 'preview'
+  let viewMode = 'edit'; // 'edit' | 'preview' | 'strategy'
   let recognition = null;
   let isRecording = false;
 
@@ -145,6 +145,8 @@ window.FluxoStudio = window.FluxoStudio || {};
     return Object.assign({}, niche.context, baseCtx, {
       nicho: niche.context.nicho,
       nicho_plural: niche.context.nicho_plural,
+      situacao_real: niche.context.situacao_real,
+      gancho_abertura: niche.context.gancho_abertura,
       oferta: niche.context.oferta,
       dor_principal: niche.context.dor_principal,
       objetivo: niche.context.objetivo,
@@ -174,22 +176,40 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function renderActiveNichesChips() {
     const container = document.getElementById('activeNichesChips');
+    const lbl = document.getElementById('activeNichesLabel');
     if (!container || !FS.NichesDB) return;
     const s = FS.Store.getState();
     const ids = getSelectedNicheIds(s);
+    const activeSc = FS.Store.getActiveScript();
+    const activeScNicheId = activeSc ? (activeSc.nicheId || s.activeNicheId) : s.activeNicheId;
+
+    if (lbl) lbl.textContent = `Teses ativas (${ids.length}):`;
     container.innerHTML = '';
 
     ids.forEach((id, idx) => {
       const n = FS.NichesDB.getNiche(id);
       const chip = document.createElement('span');
-      chip.className = 'active-niche-chip';
+      chip.className = 'active-niche-chip' + (activeScNicheId === n.id ? ' current' : '');
+      chip.title = `Ver scripts de ${n.shortLabel || n.label}`;
       chip.innerHTML = `<span class="active-niche-chip-idx">${idx + 1}.</span><span>${escapeHtml(n.shortLabel || n.label)}</span>`;
+      chip.addEventListener('click', () => {
+        const firstSc = s.scripts.find(sc => (sc.nicheId || s.activeNicheId) === n.id);
+        if (firstSc) {
+          s.activeScriptId = firstSc.id;
+          FS.Store.saveState(false);
+          render();
+          renderActiveNichesChips();
+        }
+      });
       if (ids.length > 1) {
         const rm = document.createElement('button');
         rm.type = 'button';
         rm.title = `Remover ${n.shortLabel || n.label}`;
         rm.textContent = '✕';
-        rm.addEventListener('click', () => removeActiveNiche(id));
+        rm.addEventListener('click', e => {
+          e.stopPropagation();
+          removeActiveNiche(id);
+        });
         chip.appendChild(rm);
       }
       container.appendChild(chip);
@@ -252,6 +272,13 @@ window.FluxoStudio = window.FluxoStudio || {};
     }
     s.selectedNicheIds = [...ids, resolved.id];
     rebuildScriptsFromSelectedNiches(`Tese adicionada (${s.selectedNicheIds.length} ativas): ${resolved.shortLabel}`);
+    const firstNew = s.scripts.find(sc => sc.nicheId === resolved.id);
+    if (firstNew) {
+      s.activeScriptId = firstNew.id;
+      FS.Store.saveState(false);
+      render();
+      renderActiveNichesChips();
+    }
   }
 
   function removeActiveNiche(nicheId) {
@@ -361,6 +388,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     const empInput = document.getElementById('scEmpresaInput');
     const nicheSel = document.getElementById('scNicheSelect');
     const btnAddNiche = document.getElementById('btnAddActiveNiche');
+    const btnReplaceNiche = document.getElementById('btnReplaceActiveNiche');
     const areaSel = document.getElementById('scAreaFilterSelect');
     const nicheSearch = document.getElementById('scNicheSearchInput');
     const btnEsc = document.getElementById('btnBizEscritorio');
@@ -460,25 +488,19 @@ window.FluxoStudio = window.FluxoStudio || {};
     if (areaSel) {
       areaSel.addEventListener('change', () => {
         nicheAreaFilter = areaSel.value;
-        populateNicheSelector();
-        const ids = getSelectedNicheIds();
-        if (ids.length === 1 && nicheSel.value && nicheSel.value !== FS.Store.getState().activeNicheId) {
-          switchNicheDatabase(nicheSel.value);
-        }
+        populateNicheSelector(nicheSel.value);
       });
     }
 
     if (nicheSearch) {
       nicheSearch.addEventListener('input', () => {
         nicheSearchQuery = nicheSearch.value;
-        populateNicheSelector();
+        populateNicheSelector(nicheSel.value);
       });
       nicheSearch.addEventListener('keydown', e => {
         if (e.key === 'Enter' && nicheSel.value) {
           e.preventDefault();
-          const ids = getSelectedNicheIds();
-          if (ids.length > 1) addActiveNiche(nicheSel.value);
-          else switchNicheDatabase(nicheSel.value);
+          addActiveNiche(nicheSel.value);
         }
       });
     }
@@ -489,13 +511,11 @@ window.FluxoStudio = window.FluxoStudio || {};
       });
     }
 
-    nicheSel.addEventListener('change', () => {
-      if (!nicheSel.value) return;
-      const ids = getSelectedNicheIds();
-      if (ids.length <= 1) {
-        switchNicheDatabase(nicheSel.value);
-      }
-    });
+    if (btnReplaceNiche) {
+      btnReplaceNiche.addEventListener('click', () => {
+        if (nicheSel.value) switchNicheDatabase(nicheSel.value);
+      });
+    }
   }
 
   function switchNicheDatabase(nicheId) {
@@ -578,7 +598,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     document.getElementById('scNewScriptBtn').addEventListener('click', () => {
       const s = FS.Store.getState();
       const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
-      const base = `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\nQueria conversar rapidinho sobre {nicho} para ajudar você a {objetivo}.`;
+      const base = `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\n\n{gancho_abertura}\n\nMe conta por cima como está a sua situação hoje para eu te orientar melhor.`;
       const renderCtx = buildFullNicheCtx(s.context, niche);
       createScript({
         title: 'Novo Script Personalizado',
@@ -637,6 +657,8 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     document.getElementById('scModeEditBtn').addEventListener('click', () => setViewMode('edit'));
     document.getElementById('scModePreviewBtn').addEventListener('click', () => setViewMode('preview'));
+    const btnModeStrategy = document.getElementById('scModeStrategyBtn');
+    if (btnModeStrategy) btnModeStrategy.addEventListener('click', () => setViewMode('strategy'));
 
     document.getElementById('scCopyBtn').addEventListener('click', () => {
       const sc = FS.Store.getActiveScript();
@@ -758,13 +780,17 @@ window.FluxoStudio = window.FluxoStudio || {};
     document.getElementById('scExportAllDocBtn').addEventListener('click', () => {
       scDownloadMenu.hidden = true;
       const s = FS.Store.getState();
-      FS.Exporter.exportScriptsDoc(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts');
+      FS.Exporter.exportScriptsDoc(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts', {
+        selectedNicheIds: getSelectedNicheIds(s)
+      });
     });
 
     document.getElementById('scExportAllTxtBtn').addEventListener('click', () => {
       scDownloadMenu.hidden = true;
       const s = FS.Store.getState();
-      FS.Exporter.exportScriptsTxt(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts');
+      FS.Exporter.exportScriptsTxt(s.scripts, s.context, fillVariables, 'Playbook Completo de Scripts', {
+        selectedNicheIds: getSelectedNicheIds(s)
+      });
     });
 
     // Quick transformations
@@ -789,9 +815,14 @@ window.FluxoStudio = window.FluxoStudio || {};
     viewMode = mode;
     document.getElementById('scModeEditBtn').classList.toggle('active', mode === 'edit');
     document.getElementById('scModePreviewBtn').classList.toggle('active', mode === 'preview');
+    const stratBtn = document.getElementById('scModeStrategyBtn');
+    if (stratBtn) stratBtn.classList.toggle('active', mode === 'strategy');
     document.getElementById('scBodyTextarea').hidden = mode !== 'edit';
     document.getElementById('scPreviewBox').hidden = mode !== 'preview';
+    const stratBox = document.getElementById('scStrategyBox');
+    if (stratBox) stratBox.hidden = mode !== 'strategy';
     if (mode === 'preview') renderPreview();
+    if (mode === 'strategy') renderStrategyPanel();
   }
 
   function createScript(data) {
@@ -1126,15 +1157,11 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     const raw = isB2B
       ? (isMeeting
-        ? `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
-Quero entender como está hoje sua frente de {nicho} para vermos como alcançar {objetivo}. Faz sentido começarmos?`
-        : `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
-Vi seu interesse em {nicho} e aqui ajudamos clientes a resolver {dor_principal}. Podemos conversar 15 minutos nessa #periodo-dia ou amanhã?`)
+        ? `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\n\n{gancho_abertura}\n\nQuero entender como isso impacta seu resultado hoje. Faz sentido começarmos?`
+        : `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\n\n{gancho_abertura}\n\nConsegue 15 minutos nessa #periodo-dia ou amanhã para vermos o que cabe no seu caso?`)
       : (isMeeting
-        ? `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
-Me conta rapidinho como está sua situação em {nicho} para eu te orientar com calma sobre {objetivo}.`
-        : `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
-Vi seu contato sobre {nicho}. Me conta rapidinho o que aconteceu (pode mandar áudio se preferir) para já te orientar!`);
+        ? `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\n\n{gancho_abertura}\n\nMe conta com calma o que aconteceu para eu te mostrar seus caminhos com clareza.`
+        : `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\n\n{gancho_abertura}\n\nSe preferir, pode mandar um áudio rapidinho me contando o que houve.`);
 
     const fullCtx = buildFullNicheCtx(ctx, niche);
     return FS.NichesDB ? FS.NichesDB.renderNicheTemplate(raw, fullCtx) : FS.renderBusinessContext(raw, fullCtx);
@@ -1169,7 +1196,7 @@ Vi seu contato sobre {nicho}. Me conta rapidinho o que aconteceu (pode mandar á
 
     if (action === 'shorten') {
       const lines = sc.body.split('\n').map(l => l.trim()).filter(Boolean);
-      const compact = lines.slice(0, Math.min(2, lines.length)).join('\n');
+      const compact = lines.slice(0, Math.min(2, lines.length)).join('\n\n');
       sc.body = FS.NichesDB ? FS.NichesDB.sanitizeNoEmDash(compact) : compact;
       FS.Store.saveState();
       renderEditor();
@@ -1180,9 +1207,9 @@ Vi seu contato sobre {nicho}. Me conta rapidinho o que aconteceu (pode mandar á
     if (action === 'consultive') {
       const isB2B = niche ? Boolean(niche.isB2B) : true;
       const addendum = isB2B
-        ? `\nHoje qual o principal ponto que mais trava você em relação a {nicho}?`
-        : `\nHoje qual a sua maior dúvida ou preocupação sobre {nicho}?`;
-      const base = sc.body.split('\n').filter(Boolean).slice(0, 2).join('\n');
+        ? `\n\nHoje o que mais trava esse ponto na sua rotina?`
+        : `\n\nHoje o que mais te preocupa nessa situação?`;
+      const base = sc.body.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 2).join('\n\n');
       sc.body = (base + renderTpl(addendum, ctx)).trim();
       FS.Store.saveState();
       renderEditor();
@@ -1452,6 +1479,7 @@ Retorne apenas o texto final pronto para enviar.`;
         s.activeScriptId = sc.id;
         FS.Store.saveState(false);
         render();
+        renderActiveNichesChips();
       });
       listEl.appendChild(div);
     });
@@ -1475,6 +1503,79 @@ Retorne apenas o texto final pronto para enviar.`;
 
     updateStats();
     renderPreview();
+    if (viewMode === 'strategy') renderStrategyPanel();
+  }
+
+  function renderStrategyPanel() {
+    const box = document.getElementById('scStrategyBox');
+    if (!box || !FS.NichesDB) return;
+    const s = FS.Store.getState();
+    const sc = FS.Store.getActiveScript();
+    const niche = FS.NichesDB.getNiche((sc && sc.nicheId) || s.activeNicheId);
+    const objecoes = Array.isArray(niche.objecoes) ? niche.objecoes : [];
+    const gatilhos = Array.isArray(niche.gatilhos) ? niche.gatilhos : [];
+    const estrategias = Array.isArray(niche.estrategias) ? niche.estrategias : [];
+
+    const objHtml = objecoes.map((o, i) => `
+      <div class="obj-card">
+        <div class="obj-card-top">
+          <div class="obj-quote">${i + 1}. "${escapeHtml(o.objecao)}"</div>
+          <button type="button" class="obj-copy-btn" data-copy-idx="${i}">Copiar quebra</button>
+        </div>
+        <div class="obj-reply">${escapeHtml(o.quebra)}</div>
+      </div>
+    `).join('');
+
+    const gatHtml = gatilhos.map(g => `
+      <div class="gatilho-item">
+        <div class="gatilho-name">${escapeHtml(g.nome)}</div>
+        <div class="gatilho-desc">${escapeHtml(g.desc)}</div>
+      </div>
+    `).join('');
+
+    const stratHtml = estrategias.map((st, i) => `
+      <div class="strat-item">
+        <span class="strat-num">${i + 1}</span>
+        <span>${escapeHtml(st)}</span>
+      </div>
+    `).join('');
+
+    box.innerHTML = `
+      <div class="strategy-head">
+        <div>
+          <div class="strategy-head-title">${escapeHtml(niche.shortLabel || niche.label)}</div>
+          <div class="strategy-head-sub">${escapeHtml(niche.group || '')} • Guia prático incluído ao final desta tese no PDF</div>
+        </div>
+        <span class="strategy-badge">ATENDIMENTO ${escapeHtml(niche.commType || (niche.isB2B ? 'B2B' : 'B2C'))}</span>
+      </div>
+      <div>
+        <div class="strategy-sec-title">Objeções Comuns e Quebra de Objeções</div>
+        <div class="obj-list">${objHtml}</div>
+      </div>
+      <div class="strategy-two-col">
+        <div class="strategy-panel">
+          <div class="strategy-sec-title">Gatilhos Mentais</div>
+          ${gatHtml}
+        </div>
+        <div class="strategy-panel">
+          <div class="strategy-sec-title">Estratégias Práticas</div>
+          ${stratHtml}
+        </div>
+      </div>
+    `;
+
+    box.querySelectorAll('.obj-copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.copyIdx);
+        const reply = objecoes[idx] && objecoes[idx].quebra;
+        if (!reply) return;
+        navigator.clipboard.writeText(reply).then(() => {
+          FS.Store.toast('Quebra de objeção copiada!', 'success');
+        }).catch(() => {
+          FS.Store.toast('Texto pronto para copiar.', 'info');
+        });
+      });
+    });
   }
 
   function renderPreview() {

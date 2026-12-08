@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="CSS/styles.css?v=14" />
+  <link rel="stylesheet" href="CSS/styles.css?v=15" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -257,14 +257,15 @@
                 <div class="id-field id-field-niche">
                   <span class="id-label">Selecionar Tese <span class="niche-count-pill" id="nicheCountPill">62</span></span>
                   <div class="niche-pick-wrap">
-                    <select id="scNicheSelect" class="id-select" title="Trocar tese principal ou escolher para adicionar"></select>
-                    <button type="button" class="btn-add-tese" id="btnAddActiveNiche" title="Adicionar mais uma tese ao playbook (ordem sequencial)">+ Adicionar</button>
+                    <select id="scNicheSelect" class="id-select" title="Escolha a tese e clique em + Adicionar ou Usar só esta"></select>
+                    <button type="button" class="btn-add-tese" id="btnAddActiveNiche" title="Adicionar esta tese à lista de teses ativas (ordem sequencial)">+ Adicionar</button>
+                    <button type="button" class="btn-replace-tese" id="btnReplaceActiveNiche" title="Substituir a lista e usar somente esta tese">Usar só esta</button>
                   </div>
                 </div>
               </div>
 
               <div class="active-niches-bar" id="activeNichesBar">
-                <span class="active-niches-label">Teses ativas:</span>
+                <span class="active-niches-label" id="activeNichesLabel">Teses ativas (1):</span>
                 <div class="active-niches-chips" id="activeNichesChips"></div>
               </div>
             </div>
@@ -296,6 +297,7 @@
                   <div class="mode-switch">
                     <button class="mode-opt active" id="scModeEditBtn">Editar</button>
                     <button class="mode-opt" id="scModePreviewBtn">Pronto p/ Enviar</button>
+                    <button class="mode-opt" id="scModeStrategyBtn">Objeções e Estratégias</button>
                   </div>
                   <button class="btn-accent" id="scCopyBtn">Copiar</button>
                   <div class="menu-wrap">
@@ -348,6 +350,7 @@
               <div class="editor-body-wrap">
                 <textarea id="scBodyTextarea" class="doc-editor" placeholder="Escreva ou edite seu script livremente..."></textarea>
                 <div id="scPreviewBox" class="doc-preview" hidden></div>
+                <div id="scStrategyBox" class="doc-strategy" hidden></div>
               </div>
 
               <div class="editor-bottom-vars">
@@ -433,13 +436,13 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="JS/jspdf.umd.min.js"></script>
-  <script src="JS/data.js?v=14"></script>
-  <script src="JS/niches-db.js?v=14"></script>
-  <script src="JS/state.js?v=14"></script>
-  <script src="JS/exporter.js?v=14"></script>
-  <script src="JS/flowchart.js?v=14"></script>
-  <script src="JS/mindmap.js?v=14"></script>
-  <script src="JS/scripts.js?v=14"></script>
-  <script src="JS/app.js?v=14"></script>
+  <script src="JS/data.js?v=15"></script>
+  <script src="JS/niches-db.js?v=15"></script>
+  <script src="JS/state.js?v=15"></script>
+  <script src="JS/exporter.js?v=15"></script>
+  <script src="JS/flowchart.js?v=15"></script>
+  <script src="JS/mindmap.js?v=15"></script>
+  <script src="JS/scripts.js?v=15"></script>
+  <script src="JS/app.js?v=15"></script>
 </body>
 </html>
