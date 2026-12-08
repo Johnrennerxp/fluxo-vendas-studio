@@ -127,9 +127,20 @@ window.FluxoStudio = window.FluxoStudio || {};
     const incLead = (baseCtx && typeof baseCtx.includeLeadName === 'boolean')
       ? baseCtx.includeLeadName
       : (s.context && typeof s.context.includeLeadName === 'boolean' ? s.context.includeLeadName : true);
+    const useGreet = (baseCtx && typeof baseCtx.useGreetingTag === 'boolean')
+      ? baseCtx.useGreetingTag
+      : (s.context && typeof s.context.useGreetingTag === 'boolean' ? s.context.useGreetingTag : true);
+    const defGreet = (baseCtx && baseCtx.defaultGreeting)
+      || (s.context && s.context.defaultGreeting)
+      || (new Date().getHours() < 12 ? 'Bom dia' : (new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite'));
 
     if (!niche || !niche.context) {
-      return Object.assign({}, baseCtx, { businessType: bizType, includeLeadName: incLead });
+      return Object.assign({}, baseCtx, {
+        businessType: bizType,
+        includeLeadName: incLead,
+        useGreetingTag: useGreet,
+        defaultGreeting: defGreet
+      });
     }
     return Object.assign({}, niche.context, baseCtx, {
       nicho: niche.context.nicho,
@@ -137,15 +148,118 @@ window.FluxoStudio = window.FluxoStudio || {};
       oferta: niche.context.oferta,
       dor_principal: niche.context.dor_principal,
       objetivo: niche.context.objetivo,
-      prova_social: niche.context.prova_social,
+      insight_direito: niche.context.insight_direito,
+      autoridade: niche.context.autoridade,
       doc_pedir: niche.context.doc_pedir,
       prazo_urgencia: niche.context.prazo_urgencia,
       condicao_clara: niche.context.condicao_clara,
       isB2B: Boolean(niche.isB2B),
       commType: niche.commType || (niche.isB2B ? 'B2B' : 'B2C'),
       businessType: bizType,
-      includeLeadName: incLead
+      includeLeadName: incLead,
+      useGreetingTag: useGreet,
+      defaultGreeting: defGreet
     });
+  }
+
+  function getSelectedNicheIds(s) {
+    const st = s || FS.Store.getState();
+    if (Array.isArray(st.selectedNicheIds) && st.selectedNicheIds.length) {
+      return st.selectedNicheIds.map(id => FS.NichesDB ? FS.NichesDB.getNiche(id).id : id);
+    }
+    const single = FS.NichesDB ? FS.NichesDB.getNiche(st.activeNicheId || 'marketing_juridico').id : (st.activeNicheId || 'marketing_juridico');
+    st.selectedNicheIds = [single];
+    return st.selectedNicheIds;
+  }
+
+  function renderActiveNichesChips() {
+    const container = document.getElementById('activeNichesChips');
+    if (!container || !FS.NichesDB) return;
+    const s = FS.Store.getState();
+    const ids = getSelectedNicheIds(s);
+    container.innerHTML = '';
+
+    ids.forEach((id, idx) => {
+      const n = FS.NichesDB.getNiche(id);
+      const chip = document.createElement('span');
+      chip.className = 'active-niche-chip';
+      chip.innerHTML = `<span class="active-niche-chip-idx">${idx + 1}.</span><span>${escapeHtml(n.shortLabel || n.label)}</span>`;
+      if (ids.length > 1) {
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.title = `Remover ${n.shortLabel || n.label}`;
+        rm.textContent = '✕';
+        rm.addEventListener('click', () => removeActiveNiche(id));
+        chip.appendChild(rm);
+      }
+      container.appendChild(chip);
+    });
+  }
+
+  function rebuildScriptsFromSelectedNiches(toastMsg) {
+    if (!FS.NichesDB) return;
+    const s = FS.Store.getState();
+    const ids = getSelectedNicheIds(s);
+    const primary = FS.NichesDB.getNiche(ids[0]);
+    s.activeNicheId = primary.id;
+
+    const currentBiz = (s.context && s.context.businessType) || primary.defaultBusinessType || 'escritorio';
+    const currentIncLead = !(s.context && s.context.includeLeadName === false);
+    const currentUseGreet = !(s.context && s.context.useGreetingTag === false);
+    const currentDefGreet = (s.context && s.context.defaultGreeting) || (new Date().getHours() < 12 ? 'Bom dia' : (new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite'));
+
+    const preserved = {
+      seu_nome: document.getElementById('scAtendenteInput').value.trim() || s.context.seu_nome || 'Rafael',
+      sua_empresa: document.getElementById('scEmpresaInput').value.trim() || s.context.sua_empresa || 'Seu Escritório',
+      nome_lead: primary.leadExample || (primary.isB2B ? 'Carlos Eduardo' : 'Maria Aparecida'),
+      businessType: currentBiz,
+      includeLeadName: currentIncLead,
+      useGreetingTag: currentUseGreet,
+      defaultGreeting: currentDefGreet
+    };
+
+    s.context = Object.assign({}, primary.context, preserved, {
+      isB2B: Boolean(primary.isB2B),
+      commType: primary.commType
+    });
+
+    const userCustomScripts = s.scripts.filter(sc => sc.category === 'custom');
+    const built = FS.NichesDB.buildScriptsForNiches(ids, preserved);
+    s.scripts = [...built, ...userCustomScripts];
+
+    const sameStage = s.scripts.find(sc => sc.id === s.activeScriptId);
+    if (!sameStage) s.activeScriptId = s.scripts[0].id;
+
+    syncContextInputsFromState();
+
+    if (document.getElementById('chkAlsoAdaptMindmap').checked) {
+      FS.Mindmap.adaptQuestionsToContext(s.context);
+    }
+
+    FS.Store.saveState();
+    render();
+    if (toastMsg) FS.Store.toast(toastMsg, 'success');
+  }
+
+  function addActiveNiche(nicheId) {
+    if (!FS.NichesDB || !nicheId) return;
+    const s = FS.Store.getState();
+    const resolved = FS.NichesDB.getNiche(nicheId);
+    const ids = getSelectedNicheIds(s);
+    if (ids.includes(resolved.id)) {
+      FS.Store.toast(`${resolved.shortLabel} já está na lista de teses ativas.`, 'warning');
+      return;
+    }
+    s.selectedNicheIds = [...ids, resolved.id];
+    rebuildScriptsFromSelectedNiches(`Tese adicionada (${s.selectedNicheIds.length} ativas): ${resolved.shortLabel}`);
+  }
+
+  function removeActiveNiche(nicheId) {
+    const s = FS.Store.getState();
+    const ids = getSelectedNicheIds(s);
+    if (ids.length <= 1) return;
+    s.selectedNicheIds = ids.filter(id => id !== nicheId);
+    rebuildScriptsFromSelectedNiches('Tese removida da lista ativa.');
   }
 
   function reRenderAllScriptsForState() {
@@ -182,6 +296,8 @@ window.FluxoStudio = window.FluxoStudio || {};
     const s = FS.Store.getState();
     const bizType = (s.context && s.context.businessType) || 'escritorio';
     const incLead = !(s.context && s.context.includeLeadName === false);
+    const useGreet = !(s.context && s.context.useGreetingTag === false);
+    const defGreet = (s.context && s.context.defaultGreeting) || (new Date().getHours() < 12 ? 'Bom dia' : (new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite'));
 
     const btnEsc = document.getElementById('btnBizEscritorio');
     const btnEmp = document.getElementById('btnBizEmpresa');
@@ -195,7 +311,18 @@ window.FluxoStudio = window.FluxoStudio || {};
     if (chkLead) chkLead.checked = incLead;
     if (lblLead) lblLead.textContent = incLead ? 'Ativo' : 'Oculto';
 
+    const chkGreet = document.getElementById('chkUseGreetingTag');
+    const lblGreet = document.getElementById('greetingSwitchLabel');
+    const selGreet = document.getElementById('scDefaultGreetingSelect');
+    if (chkGreet) chkGreet.checked = useGreet;
+    if (lblGreet) lblGreet.textContent = useGreet ? 'Tag' : 'Fixa';
+    if (selGreet) {
+      selGreet.hidden = useGreet;
+      selGreet.value = defGreet;
+    }
+
     syncLogoUI();
+    renderActiveNichesChips();
   }
 
   function handleLogoUpload(file) {
@@ -204,8 +331,8 @@ window.FluxoStudio = window.FluxoStudio || {};
     reader.onload = ev => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 520;
-        const maxH = 220;
+        const maxW = 720;
+        const maxH = 300;
         const ratio = Math.min(1, maxW / img.width, maxH / img.height);
         const w = Math.max(1, Math.round(img.width * ratio));
         const h = Math.max(1, Math.round(img.height * ratio));
@@ -219,7 +346,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         s.agencyLogo = dataUrl;
         FS.Store.saveState();
         syncLogoUI();
-        FS.Store.toast('Logo salva e aplicada ao layout do PDF!', 'success');
+        FS.Store.toast('Logo salva e ajustada proporcionalmente para o PDF!', 'success');
       };
       img.onerror = () => {
         FS.Store.toast('Não foi possível ler essa imagem. Tente PNG ou JPG.', 'warning');
@@ -233,11 +360,14 @@ window.FluxoStudio = window.FluxoStudio || {};
     const atInput = document.getElementById('scAtendenteInput');
     const empInput = document.getElementById('scEmpresaInput');
     const nicheSel = document.getElementById('scNicheSelect');
+    const btnAddNiche = document.getElementById('btnAddActiveNiche');
     const areaSel = document.getElementById('scAreaFilterSelect');
     const nicheSearch = document.getElementById('scNicheSearchInput');
     const btnEsc = document.getElementById('btnBizEscritorio');
     const btnEmp = document.getElementById('btnBizEmpresa');
     const chkLead = document.getElementById('chkIncludeLeadName');
+    const chkGreet = document.getElementById('chkUseGreetingTag');
+    const selGreet = document.getElementById('scDefaultGreetingSelect');
     const logoInput = document.getElementById('inputAgencyLogo');
     const btnRemoveLogo = document.getElementById('btnRemoveAgencyLogo');
 
@@ -245,8 +375,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       const s = FS.Store.getState();
       s.context.seu_nome = atInput.value.trim() || 'Atendente';
       s.context.sua_empresa = empInput.value.trim() || (s.context.businessType === 'empresa' ? 'Sua Empresa' : 'Seu Escritório');
-      document.getElementById('ctxSeuNome').value = atInput.value;
-      document.getElementById('ctxSuaEmpresa').value = empInput.value;
+      const ctxNome = document.getElementById('ctxSeuNome');
+      const ctxEmp = document.getElementById('ctxSuaEmpresa');
+      if (ctxNome) ctxNome.value = atInput.value;
+      if (ctxEmp) ctxEmp.value = empInput.value;
 
       reRenderAllScriptsForState();
       FS.Store.saveState();
@@ -281,6 +413,32 @@ window.FluxoStudio = window.FluxoStudio || {};
       });
     }
 
+    if (chkGreet) {
+      chkGreet.addEventListener('change', () => {
+        const s = FS.Store.getState();
+        s.context.useGreetingTag = chkGreet.checked;
+        if (!s.context.defaultGreeting) {
+          const h = new Date().getHours();
+          s.context.defaultGreeting = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+        }
+        syncBusinessAndLeadControls();
+        reRenderAllScriptsForState();
+        FS.Store.saveState();
+        renderEditor();
+        FS.Store.toast(chkGreet.checked ? 'Tag #saudação ativada' : `Saudação padrão aplicada: ${s.context.defaultGreeting}`, 'success');
+      });
+    }
+
+    if (selGreet) {
+      selGreet.addEventListener('change', () => {
+        const s = FS.Store.getState();
+        s.context.defaultGreeting = selGreet.value;
+        reRenderAllScriptsForState();
+        FS.Store.saveState();
+        renderEditor();
+      });
+    }
+
     if (logoInput) {
       logoInput.addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
@@ -303,7 +461,8 @@ window.FluxoStudio = window.FluxoStudio || {};
       areaSel.addEventListener('change', () => {
         nicheAreaFilter = areaSel.value;
         populateNicheSelector();
-        if (nicheSel.value && nicheSel.value !== FS.Store.getState().activeNicheId) {
+        const ids = getSelectedNicheIds();
+        if (ids.length === 1 && nicheSel.value && nicheSel.value !== FS.Store.getState().activeNicheId) {
           switchNicheDatabase(nicheSel.value);
         }
       });
@@ -317,13 +476,25 @@ window.FluxoStudio = window.FluxoStudio || {};
       nicheSearch.addEventListener('keydown', e => {
         if (e.key === 'Enter' && nicheSel.value) {
           e.preventDefault();
-          switchNicheDatabase(nicheSel.value);
+          const ids = getSelectedNicheIds();
+          if (ids.length > 1) addActiveNiche(nicheSel.value);
+          else switchNicheDatabase(nicheSel.value);
         }
       });
     }
 
+    if (btnAddNiche) {
+      btnAddNiche.addEventListener('click', () => {
+        if (nicheSel.value) addActiveNiche(nicheSel.value);
+      });
+    }
+
     nicheSel.addEventListener('change', () => {
-      if (nicheSel.value) switchNicheDatabase(nicheSel.value);
+      if (!nicheSel.value) return;
+      const ids = getSelectedNicheIds();
+      if (ids.length <= 1) {
+        switchNicheDatabase(nicheSel.value);
+      }
     });
   }
 
@@ -332,39 +503,8 @@ window.FluxoStudio = window.FluxoStudio || {};
     const s = FS.Store.getState();
     const niche = FS.NichesDB.getNiche(nicheId);
     s.activeNicheId = niche.id;
-
-    const currentBiz = (s.context && s.context.businessType) || niche.defaultBusinessType || 'escritorio';
-    const currentIncLead = !(s.context && s.context.includeLeadName === false);
-
-    const preserved = {
-      seu_nome: document.getElementById('scAtendenteInput').value.trim() || s.context.seu_nome || 'Rafael',
-      sua_empresa: document.getElementById('scEmpresaInput').value.trim() || s.context.sua_empresa || 'Seu Escritório',
-      nome_lead: niche.leadExample || (niche.isB2B ? 'Carlos Eduardo' : 'Maria Aparecida'),
-      businessType: currentBiz,
-      includeLeadName: currentIncLead
-    };
-
-    s.context = Object.assign({}, niche.context, preserved, {
-      isB2B: Boolean(niche.isB2B),
-      commType: niche.commType
-    });
-
-    const userCustomScripts = s.scripts.filter(sc => sc.category === 'custom');
-    const nicheScripts = FS.NichesDB.buildScriptsForNiche(niche.id, preserved);
-    s.scripts = [...nicheScripts, ...userCustomScripts];
-
-    const sameStage = s.scripts.find(sc => sc.id === s.activeScriptId);
-    if (!sameStage) s.activeScriptId = s.scripts[0].id;
-
-    syncContextInputsFromState();
-
-    if (document.getElementById('chkAlsoAdaptMindmap').checked) {
-      FS.Mindmap.adaptQuestionsToContext(s.context);
-    }
-
-    FS.Store.saveState();
-    render();
-    FS.Store.toast(`Tese carregada: ${niche.label}`, 'success');
+    s.selectedNicheIds = [niche.id];
+    rebuildScriptsFromSelectedNiches(`Tese carregada: ${niche.shortLabel || niche.label}`);
   }
 
   function switchSingleScriptNiche(nicheId) {
@@ -374,11 +514,13 @@ window.FluxoStudio = window.FluxoStudio || {};
     if (!sc) return;
 
     const niche = FS.NichesDB.getNiche(nicheId);
-    const rebuilt = FS.NichesDB.buildSingleScriptForNiche(sc.id, niche.id, {
+    const rebuilt = FS.NichesDB.buildSingleScriptForNiche(sc.stageKey || sc.id, niche.id, {
       seu_nome: s.context.seu_nome,
       sua_empresa: s.context.sua_empresa,
       businessType: s.context.businessType || niche.defaultBusinessType || 'escritorio',
-      includeLeadName: s.context.includeLeadName !== false
+      includeLeadName: s.context.includeLeadName !== false,
+      useGreetingTag: s.context.useGreetingTag !== false,
+      defaultGreeting: s.context.defaultGreeting
     });
 
     sc.nicheId = niche.id;
@@ -389,7 +531,7 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     FS.Store.saveState();
     render();
-    FS.Store.toast(`Tese deste script alterada para: ${niche.label}`, 'success');
+    FS.Store.toast(`Tese deste script alterada para: ${niche.shortLabel || niche.label}`, 'success');
   }
 
   function renderVarChips() {
@@ -599,7 +741,8 @@ window.FluxoStudio = window.FluxoStudio || {};
       const s = FS.Store.getState();
       FS.Exporter.exportScriptsPdf(s.scripts, s.context, fillVariables, 'Playbook de Scripts Comerciais', {
         agencyLogo: s.agencyLogo || '',
-        activeNicheId: s.activeNicheId
+        activeNicheId: s.activeNicheId,
+        selectedNicheIds: getSelectedNicheIds(s)
       });
     });
 
@@ -607,7 +750,8 @@ window.FluxoStudio = window.FluxoStudio || {};
       const s = FS.Store.getState();
       FS.Exporter.exportScriptsPdf(s.scripts, s.context, fillVariables, 'Playbook de Scripts Comerciais', {
         agencyLogo: s.agencyLogo || '',
-        activeNicheId: s.activeNicheId
+        activeNicheId: s.activeNicheId,
+        selectedNicheIds: getSelectedNicheIds(s)
       });
     });
 
@@ -1219,6 +1363,8 @@ Retorne apenas o texto final pronto para enviar.`;
       nome_lead: val('ctxNomeLead'),
       businessType: (s.context && s.context.businessType) || 'escritorio',
       includeLeadName: !(s.context && s.context.includeLeadName === false),
+      useGreetingTag: !(s.context && s.context.useGreetingTag === false),
+      defaultGreeting: (s.context && s.context.defaultGreeting) || 'Bom dia',
       nicho,
       nicho_plural: nicho.endsWith('s') ? nicho : nicho + 's',
       oferta: val('ctxOferta'),
@@ -1240,10 +1386,27 @@ Retorne apenas o texto final pronto para enviar.`;
     const listEl = document.getElementById('scList');
     listEl.innerHTML = '';
 
-    const uniqueNiches = new Set(s.scripts.map(sc => sc.nicheId || s.activeNicheId));
-    const showPerItemNiche = uniqueNiches.size > 1;
+    const orderedNicheIds = getSelectedNicheIds(s);
+    const orderedScripts = [];
+    const seen = new Set();
 
-    const filtered = s.scripts.filter(sc => {
+    // Organiza sequencialmente: todos os scripts da Tese 1, depois Tese 2, etc.
+    orderedNicheIds.forEach(nid => {
+      s.scripts.forEach(sc => {
+        if ((sc.nicheId || s.activeNicheId) === nid && !seen.has(sc.id)) {
+          seen.add(sc.id);
+          orderedScripts.push(sc);
+        }
+      });
+    });
+    s.scripts.forEach(sc => {
+      if (!seen.has(sc.id)) {
+        seen.add(sc.id);
+        orderedScripts.push(sc);
+      }
+    });
+
+    const filtered = orderedScripts.filter(sc => {
       if (filterCat !== 'all' && sc.category !== filterCat) return false;
       if (searchQuery) {
         const nicheLabel = (FS.NichesDB && sc.nicheId) ? FS.NichesDB.getNiche(sc.nicheId).label : '';
@@ -1258,19 +1421,32 @@ Retorne apenas o texto final pronto para enviar.`;
       return;
     }
 
+    const uniqueNichesInFiltered = new Set(filtered.map(sc => sc.nicheId || s.activeNicheId));
+    const showGroupHeaders = uniqueNichesInFiltered.size > 1;
+    let lastGroupNicheId = null;
+    let groupCounter = 0;
+
     filtered.forEach(sc => {
+      const nid = sc.nicheId || s.activeNicheId;
+      const scNiche = (FS.NichesDB && nid) ? FS.NichesDB.getNiche(nid) : null;
+
+      if (showGroupHeaders && nid !== lastGroupNicheId) {
+        lastGroupNicheId = nid;
+        groupCounter++;
+        const hdr = document.createElement('div');
+        hdr.className = 'script-group-header';
+        hdr.textContent = `${groupCounter}. ${scNiche ? (scNiche.shortLabel || scNiche.label) : nid}`;
+        listEl.appendChild(hdr);
+      }
+
       const div = document.createElement('div');
       div.className = 'script-item' + (sc.id === s.activeScriptId ? ' active' : '');
-      const scNiche = (FS.NichesDB && (sc.nicheId || s.activeNicheId))
-        ? FS.NichesDB.getNiche(sc.nicheId || s.activeNicheId)
-        : null;
       div.innerHTML = `
         <div class="script-item-title">${escapeHtml(sc.title)}</div>
         <div class="script-item-meta">
           <span>${escapeHtml(sc.channel)}</span>
           ${sc.stageTag ? `<span>•</span><span class="tag">${escapeHtml(sc.stageTag)}</span>` : ''}
         </div>
-        ${showPerItemNiche && scNiche ? `<div class="script-item-niche">${escapeHtml(scNiche.label)}</div>` : ''}
       `;
       div.addEventListener('click', () => {
         s.activeScriptId = sc.id;
@@ -1319,9 +1495,9 @@ Retorne apenas o texto final pronto para enviar.`;
 
   function selectScript(scriptId) {
     const s = FS.Store.getState();
-    const exists = s.scripts.find(sc => sc.id === scriptId);
+    const exists = s.scripts.find(sc => sc.id === scriptId || sc.stageKey === scriptId);
     if (!exists) return;
-    s.activeScriptId = scriptId;
+    s.activeScriptId = exists.id;
     filterCat = 'all';
     document.querySelectorAll('#scCategoryFilters .seg-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.cat === 'all');

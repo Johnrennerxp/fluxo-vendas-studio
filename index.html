@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="CSS/styles.css?v=13" />
+  <link rel="stylesheet" href="CSS/styles.css?v=14" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -215,6 +215,21 @@
                     <span class="lead-switch-text" id="leadSwitchLabel">Ativo</span>
                   </label>
                 </div>
+                <div class="id-field id-field-compact">
+                  <span class="id-label">Tag #saudação</span>
+                  <div class="greeting-control">
+                    <label class="lead-switch" title="Usar tag #saudação ou saudação fixa (Bom dia / Boa tarde / Boa noite)">
+                      <input type="checkbox" id="chkUseGreetingTag" checked />
+                      <span class="lead-switch-track"><span class="lead-switch-thumb"></span></span>
+                      <span class="lead-switch-text" id="greetingSwitchLabel">Tag</span>
+                    </label>
+                    <select id="scDefaultGreetingSelect" class="id-select greeting-select" title="Saudação padrão quando a tag estiver desativada" hidden>
+                      <option value="Bom dia">Bom dia</option>
+                      <option value="Boa tarde">Boa tarde</option>
+                      <option value="Boa noite">Boa noite</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="id-field id-field-logo">
                   <span class="id-label">Logo (opcional)</span>
                   <div class="logo-control">
@@ -239,10 +254,18 @@
                   <span class="id-label">Filtrar por Área</span>
                   <select id="scAreaFilterSelect" class="id-select" title="Filtrar teses por área"></select>
                 </label>
-                <label class="id-field id-field-niche">
-                  <span class="id-label">Tese Ativa <span class="niche-count-pill" id="nicheCountPill">62</span></span>
-                  <select id="scNicheSelect" class="id-select" title="Aplicar tese ao conjunto de scripts"></select>
-                </label>
+                <div class="id-field id-field-niche">
+                  <span class="id-label">Selecionar Tese <span class="niche-count-pill" id="nicheCountPill">62</span></span>
+                  <div class="niche-pick-wrap">
+                    <select id="scNicheSelect" class="id-select" title="Trocar tese principal ou escolher para adicionar"></select>
+                    <button type="button" class="btn-add-tese" id="btnAddActiveNiche" title="Adicionar mais uma tese ao playbook (ordem sequencial)">+ Adicionar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="active-niches-bar" id="activeNichesBar">
+                <span class="active-niches-label">Teses ativas:</span>
+                <div class="active-niches-chips" id="activeNichesChips"></div>
               </div>
             </div>
 
@@ -410,13 +433,13 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="JS/jspdf.umd.min.js"></script>
-  <script src="JS/data.js?v=13"></script>
-  <script src="JS/niches-db.js?v=13"></script>
-  <script src="JS/state.js?v=13"></script>
-  <script src="JS/exporter.js?v=13"></script>
-  <script src="JS/flowchart.js?v=13"></script>
-  <script src="JS/mindmap.js?v=13"></script>
-  <script src="JS/scripts.js?v=13"></script>
-  <script src="JS/app.js?v=13"></script>
+  <script src="JS/data.js?v=14"></script>
+  <script src="JS/niches-db.js?v=14"></script>
+  <script src="JS/state.js?v=14"></script>
+  <script src="JS/exporter.js?v=14"></script>
+  <script src="JS/flowchart.js?v=14"></script>
+  <script src="JS/mindmap.js?v=14"></script>
+  <script src="JS/scripts.js?v=14"></script>
+  <script src="JS/app.js?v=14"></script>
 </body>
 </html>

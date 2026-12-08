@@ -36,10 +36,15 @@ window.FluxoStudio = window.FluxoStudio || {};
           if (!state.activeNicheId) {
             state.activeNicheId = 'marketing_juridico';
           }
-          if (!state.version || state.version < 4) {
+          if (!state.version || state.version < 5) {
             if (FS.NichesDB) {
               const resolved = FS.NichesDB.getNiche(state.activeNicheId);
               state.activeNicheId = resolved.id;
+              if (!Array.isArray(state.selectedNicheIds) || !state.selectedNicheIds.length) {
+                state.selectedNicheIds = [resolved.id];
+              } else {
+                state.selectedNicheIds = state.selectedNicheIds.map(id => FS.NichesDB.getNiche(id).id);
+              }
               state.context = state.context || {};
               state.context.isB2B = Boolean(resolved.isB2B);
               state.context.commType = resolved.commType;
@@ -49,23 +54,31 @@ window.FluxoStudio = window.FluxoStudio || {};
               if (typeof state.context.includeLeadName !== 'boolean') {
                 state.context.includeLeadName = true;
               }
+              if (typeof state.context.useGreetingTag !== 'boolean') {
+                state.context.useGreetingTag = true;
+              }
+              if (!state.context.defaultGreeting) {
+                const h = new Date().getHours();
+                state.context.defaultGreeting = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+              }
               if (typeof state.agencyLogo !== 'string') {
                 state.agencyLogo = '';
               }
-              // Atualiza os scripts padrão para o formato humano de 2-3 linhas sem travessões, mantendo os custom
               const userCustom = (state.scripts || []).filter(sc => sc.category === 'custom');
-              const fresh = FS.NichesDB.buildScriptsForNiche(resolved.id, {
+              const fresh = FS.NichesDB.buildScriptsForNiches(state.selectedNicheIds, {
                 seu_nome: state.context.seu_nome || 'Rafael',
                 sua_empresa: state.context.sua_empresa || 'Acelera Jurídico',
                 businessType: state.context.businessType,
-                includeLeadName: state.context.includeLeadName
+                includeLeadName: state.context.includeLeadName,
+                useGreetingTag: state.context.useGreetingTag,
+                defaultGreeting: state.context.defaultGreeting
               });
               state.scripts = [...fresh, ...userCustom];
               if (!state.scripts.find(sc => sc.id === state.activeScriptId)) {
                 state.activeScriptId = state.scripts[0].id;
               }
             }
-            state.version = 4;
+            state.version = 5;
             saveState(false);
           }
           return state;
@@ -77,20 +90,26 @@ window.FluxoStudio = window.FluxoStudio || {};
     state = FS.createDefaultData();
     if (FS.NichesDB) {
       const defNiche = FS.NichesDB.getNiche(state.activeNicheId || 'marketing_juridico');
+      const h = new Date().getHours();
       state.activeNicheId = defNiche.id;
+      state.selectedNicheIds = [defNiche.id];
       state.context.businessType = defNiche.defaultBusinessType || 'empresa';
       state.context.includeLeadName = true;
+      state.context.useGreetingTag = true;
+      state.context.defaultGreeting = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
       state.context.isB2B = Boolean(defNiche.isB2B);
       state.context.commType = defNiche.commType;
       state.agencyLogo = '';
-      state.scripts = FS.NichesDB.buildScriptsForNiche(defNiche.id, {
+      state.scripts = FS.NichesDB.buildScriptsForNiches(state.selectedNicheIds, {
         seu_nome: state.context.seu_nome,
         sua_empresa: state.context.sua_empresa,
         businessType: state.context.businessType,
-        includeLeadName: true
+        includeLeadName: true,
+        useGreetingTag: true,
+        defaultGreeting: state.context.defaultGreeting
       });
       state.activeScriptId = state.scripts[0].id;
-      state.version = 4;
+      state.version = 5;
     }
     saveState(false);
     return state;
@@ -130,20 +149,26 @@ window.FluxoStudio = window.FluxoStudio || {};
     state = FS.createDefaultData();
     if (FS.NichesDB) {
       const defNiche = FS.NichesDB.getNiche(state.activeNicheId || 'marketing_juridico');
+      const h = new Date().getHours();
       state.activeNicheId = defNiche.id;
+      state.selectedNicheIds = [defNiche.id];
       state.context.businessType = defNiche.defaultBusinessType || 'empresa';
       state.context.includeLeadName = true;
+      state.context.useGreetingTag = true;
+      state.context.defaultGreeting = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
       state.context.isB2B = Boolean(defNiche.isB2B);
       state.context.commType = defNiche.commType;
       state.agencyLogo = '';
-      state.scripts = FS.NichesDB.buildScriptsForNiche(defNiche.id, {
+      state.scripts = FS.NichesDB.buildScriptsForNiches(state.selectedNicheIds, {
         seu_nome: state.context.seu_nome,
         sua_empresa: state.context.sua_empresa,
         businessType: state.context.businessType,
-        includeLeadName: true
+        includeLeadName: true,
+        useGreetingTag: true,
+        defaultGreeting: state.context.defaultGreeting
       });
       state.activeScriptId = state.scripts[0].id;
-      state.version = 4;
+      state.version = 5;
     }
     saveState(true);
     notify();
