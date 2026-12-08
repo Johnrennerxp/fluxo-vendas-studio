@@ -36,6 +36,18 @@ window.FluxoStudio = window.FluxoStudio || {};
           if (!state.activeNicheId) {
             state.activeNicheId = 'marketing_juridico';
           }
+          if (!state.version || state.version < 3) {
+            if (FS.NichesDB) {
+              const resolved = FS.NichesDB.getNiche(state.activeNicheId);
+              state.activeNicheId = resolved.id;
+              if (state.context) {
+                state.context.isB2B = Boolean(resolved.isB2B);
+                state.context.commType = resolved.commType;
+              }
+            }
+            state.version = 3;
+            saveState(false);
+          }
           return state;
         }
       }

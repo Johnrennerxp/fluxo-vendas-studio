@@ -565,16 +565,27 @@ window.FluxoStudio = window.FluxoStudio || {};
     if (!mm) return;
     const nicho = ctx.nicho || 'escritório';
     const nichoPlural = ctx.nicho_plural || (nicho + 's');
+    const isB2B = ctx.isB2B !== false;
 
     function walk(node) {
       if (node.adaptable === 'sit_tempo') {
-        node.text = `Me explica hoje há quanto tempo você atua e como funciona a estrutura do teu ${nicho}?`;
+        node.text = ctx.pergunta_situacao_1
+          || (isB2B
+            ? `Me explica hoje há quanto tempo você atua e como funciona a estrutura do teu ${nicho}?`
+            : `Me conta rapidinho como começou a sua situação em relação a ${nicho}?`);
       } else if (node.adaptable === 'sit_area') {
-        node.text = `Quais serviços ou frentes principais do teu ${nicho} hoje são sua especialidade?`;
+        node.text = ctx.pergunta_situacao_2
+          || (isB2B
+            ? `Quais serviços ou frentes principais do teu ${nicho} hoje são prioridade?`
+            : `Quais documentos ou informações sobre ${nicho} você já conseguiu separar até aqui?`);
       } else if (node.adaptable === 'consciencia') {
-        node.text = `CONSCIÊNCIA (abre a mente)\nHoje a maior parte dos ${nichoPlural} que estão crescendo já têm um processo previsível de entrada de clientes pelo digital...\nvocê já chegou a olhar isso mais a fundo ou ainda não?`;
+        node.text = isB2B
+          ? `CONSCIÊNCIA (B2B — abre a mente)\nHoje a maior parte dos ${nichoPlural} que protegem caixa e crescem já tratam ${nicho} de forma estruturada...\nvocê já chegou a avaliar isso tecnicamente ou ainda não?`
+          : `CONSCIÊNCIA (B2C — acolhimento e clareza)\nMuita gente que passa por ${ctx.dor_principal || nicho} acaba esperando demais e perdendo direitos ou prazos importantes...\nvocê já chegou a buscar orientação especializada antes?`;
       } else if (node.adaptable === 'consequencia') {
-        node.text = `CONSEQUÊNCIA (aqui entra dor)\nE isso hoje te limita mais no crescimento do teu ${nicho}...\nou já impacta teu faturamento também?`;
+        node.text = isB2B
+          ? `CONSEQUÊNCIA (B2B — caixa e risco)\nE isso hoje pesa mais na margem financeira do negócio...\nou já expõe também a tranquilidade dos sócios?`
+          : `CONSEQUÊNCIA (B2C — impacto na vida/família)\nE deixar essa situação de ${nicho} sem resolver hoje pesa mais no seu bolso...\nou na sua paz e da sua família no dia a dia?`;
       }
       (node.children || []).forEach(walk);
     }

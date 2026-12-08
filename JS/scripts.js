@@ -41,8 +41,11 @@ window.FluxoStudio = window.FluxoStudio || {};
       groups[n.group].push(n);
     });
 
-    // Ordem amigável: Teses Jurídicas e Agências & B2B
-    ['Teses Jurídicas', 'Agências & B2B'].forEach(groupName => {
+    const orderedGroups = (FS.NichesDB.GROUP_ORDER && FS.NichesDB.GROUP_ORDER.length)
+      ? FS.NichesDB.GROUP_ORDER
+      : Object.keys(groups);
+
+    orderedGroups.forEach(groupName => {
       const items = groups[groupName];
       if (!items || !items.length) return;
       const og = document.createElement('optgroup');
@@ -50,11 +53,48 @@ window.FluxoStudio = window.FluxoStudio || {};
       items.forEach(n => {
         const opt = document.createElement('option');
         opt.value = n.id;
-        opt.textContent = `${n.emoji} ${n.label}`;
+        const tag = n.isB2B ? '[B2B]' : '[B2C]';
+        opt.textContent = `${n.emoji} ${n.label} ${tag}`;
         og.appendChild(opt);
       });
       sel.appendChild(og);
     });
+  }
+
+  function buildFullNicheCtx(baseCtx, niche) {
+    if (!niche || !niche.context) return Object.assign({}, baseCtx);
+    return Object.assign({}, baseCtx, {
+      doc_pedir: niche.context.doc_pedir,
+      diagnostico_nome: niche.context.diagnostico_nome,
+      prazo_urgencia: niche.context.prazo_urgencia,
+      modelo_honorarios: niche.context.modelo_honorarios,
+      objecao_especifica: niche.context.objecao_especifica || '',
+      isB2B: Boolean(niche.isB2B),
+      commType: niche.commType || (niche.isB2B ? 'B2B' : 'B2C')
+    });
+  }
+
+  function renderNicheCommBar() {
+    if (!FS.NichesDB) return;
+    const s = FS.Store.getState();
+    const niche = FS.NichesDB.getNiche(s.activeNicheId);
+    const badgeEl = document.getElementById('nicheCommBadge');
+    const statusEl = document.getElementById('nicheStatusBadge');
+    const guideEl = document.getElementById('nicheCommGuidance');
+    if (!niche || !badgeEl || !guideEl) return;
+
+    const isB2B = Boolean(niche.isB2B);
+    badgeEl.className = 'comm-badge ' + (isB2B ? 'b2b' : 'b2c');
+    badgeEl.textContent = isB2B ? '🏢 B2B • Corporativo' : '👤 B2C • Pessoa Física';
+
+    if (statusEl) {
+      const st = niche.status || 'Validada';
+      statusEl.textContent = st;
+      statusEl.className = 'status-badge ' + (st === 'Validada' ? 'validada' : (st === 'Em validação' ? 'validacao' : ''));
+    }
+
+    guideEl.textContent = niche.commGuidance || '';
+    guideEl.title = niche.commGuidance || '';
   }
 
   function bindIdentityBarEvents() {
@@ -70,10 +110,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       document.getElementById('ctxSuaEmpresa').value = empInput.value;
 
       const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
-      const renderCtx = Object.assign({}, s.context, niche ? {
-        doc_pedir: niche.context.doc_pedir,
-        diagnostico_nome: niche.context.diagnostico_nome
-      } : {});
+      const renderCtx = buildFullNicheCtx(s.context, niche);
 
       s.scripts.forEach(sc => {
         const tpl = sc.baseBody || sc.body;
@@ -100,14 +137,17 @@ window.FluxoStudio = window.FluxoStudio || {};
     const niche = FS.NichesDB.getNiche(nicheId);
     s.activeNicheId = niche.id;
 
-    // Preserva nome do atendente, nome da empresa e lead de exemplo
+    // Preserva nome do atendente e nome da empresa; ajusta exemplo de lead para B2B ou B2C
     const preserved = {
       seu_nome: document.getElementById('scAtendenteInput').value.trim() || s.context.seu_nome || 'Rafael',
       sua_empresa: document.getElementById('scEmpresaInput').value.trim() || s.context.sua_empresa || 'Sua Empresa',
-      nome_lead: s.context.nome_lead || 'Dr. Marcos'
+      nome_lead: niche.leadExample || (niche.isB2B ? 'Dr. Marcos Silva' : 'Maria Aparecida')
     };
 
-    s.context = Object.assign({}, niche.context, preserved);
+    s.context = Object.assign({}, niche.context, preserved, {
+      isB2B: Boolean(niche.isB2B),
+      commType: niche.commType || (niche.isB2B ? 'B2B' : 'B2C')
+    });
 
     // Mantém scripts criados pelo usuário ("Meus") e carrega o pacote completo do nicho escolhido
     const userCustomScripts = s.scripts.filter(sc => sc.category === 'custom');
@@ -126,7 +166,7 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     FS.Store.saveState();
     render();
-    FS.Store.toast(`Banco de scripts carregado: ${niche.emoji} ${niche.label}`, 'success');
+    FS.Store.toast(`Tese carregada (${niche.commType}): ${niche.emoji} ${niche.label}`, 'success');
   }
 
   function renderVarChips() {
@@ -700,10 +740,7 @@ window.FluxoStudio = window.FluxoStudio || {};
   function moldAllScriptsWithContext(ctx) {
     const s = FS.Store.getState();
     const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
-    const fullCtx = Object.assign({}, ctx, niche ? {
-      doc_pedir: niche.context.doc_pedir,
-      diagnostico_nome: niche.context.diagnostico_nome
-    } : {});
+    const fullCtx = buildFullNicheCtx(ctx, niche);
     s.scripts.forEach(sc => {
       const template = sc.baseBody || sc.body;
       const toned = applyToneToTemplate(template, ctx.tom);
@@ -715,60 +752,92 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function generateCustomScriptBody(speechText, ctx) {
     const channel = detectChannelFromSpeech(speechText);
+    const s = FS.Store.getState();
+    const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
+    const isB2B = niche ? Boolean(niche.isB2B) : (ctx.isB2B !== false);
     const greeting = ctx.tom === 'executivo'
       ? `#saudação, #primeiroNome. Aqui é {seu_nome}, da {sua_empresa}.`
       : ctx.tom === 'direto'
-        ? `#saudação #primeiroNome, {seu_nome} da {sua_empresa} aqui — vou ser super direto:`
+        ? `#saudação #primeiroNome, {seu_nome} da {sua_empresa} aqui — vou ser bem direto:`
         : `#saudação #primeiroNome, tudo bem? Aqui é {seu_nome}, da {sua_empresa}! 👋`;
 
     const isMeeting = channel === 'Reunião';
-    const raw = isMeeting
-      ? `[ROTEIRO PERSONALIZADO — MOLDADO A PARTIR DA SUA FALA]
+    const raw = isB2B
+      ? (isMeeting
+        ? `[ROTEIRO B2B PERSONALIZADO — MOLDADO A PARTIR DA SUA FALA]
 
-1️⃣ ABERTURA & CONEXÃO:
+1️⃣ ABERTURA & CONEXÃO (EXECUTIVA):
 "${greeting} Antes de te mostrar qualquer solução, quero entender exatamente como está hoje a operação do seu {nicho}."
 
 2️⃣ DIAGNÓSTICO DA DOR:
-"Tenho visto muitos líderes de {nicho_plural} travados por {dor_principal}. Hoje, o quanto isso está freando o seu crescimento?"
+"Tenho visto muitos sócios e gestores de {nicho_plural} travados por {dor_principal}. Hoje, o quanto isso está pesando no caixa ou no crescimento?"
 
 3️⃣ CONSTRUÇÃO DO GAP & OFERTA:
 "Nosso foco aqui na {sua_empresa} é implementar {oferta} para você alcançar {objetivo} com previsibilidade. Inclusive, {prova_social}."
 
 4️⃣ FECHAMENTO / PRÓXIMO PASSO:
-"Pelo que você me contou, faz sentido desenharmos esse plano juntos ainda essa semana?"
+"Pelo que você me contou, faz sentido estruturarmos esse plano juntos ainda esta semana?"
 
 ---
 📌 Referência da sua fala original:
 "${speechText}"`
-      : `${greeting}
+        : `${greeting}
 
-Vi o trabalho do seu {nicho} e quis falar contigo sobre um ponto específico: hoje muitos gestores de {nicho_plural} acabam sofrendo com {dor_principal}.
+Vi o cenário do seu {nicho} e quis falar contigo sobre um ponto estratégico: hoje muitos gestores de {nicho_plural} acabam sofrendo com {dor_principal}.
 
-Aqui na {sua_empresa}, a gente resolve isso com {oferta} — inclusive, {prova_social}.
+Aqui na {sua_empresa}, resolvemos isso com {oferta} — inclusive, {prova_social}.
 
-Se eu te mostrar em 15 minutos como adaptar isso para o seu {nicho} alcançar {objetivo}, faz sentido conversarmos nessa #periodo-dia ou amanhã?
+Se eu te mostrar em 15 minutos como aplicar isso para o seu {nicho} alcançar {objetivo}, faz sentido fazermos uma call rápida nessa #periodo-dia ou amanhã?`)
+      : (isMeeting
+        ? `[ROTEIRO B2C PERSONALIZADO — LINGUAGEM HUMANA E DIRETA]
+
+1️⃣ ACOLHIMENTO:
+"${greeting} Que bom falar contigo! Quero ouvir sua situação com calma sobre {nicho} para te orientar sem complicação."
+
+2️⃣ ENTENDENDO A DOR:
+"Sei o quanto desgasta passar por {dor_principal}. Como isso tem impactado você e sua família no dia a dia?"
+
+3️⃣ SOLUÇÃO CLARA SEM JURIDIQUÊS:
+"Aqui na {sua_empresa} cuidamos de tudo com foco em {oferta} para buscar {objetivo}. Inclusive, {prova_social}."
+
+4️⃣ PRÓXIMO PASSO SIMPLES:
+"Já posso gerar o contrato digital aqui no seu WhatsApp para darmos andamento com prioridade?"
 
 ---
-💡 Dica de variação (se o lead perguntar "como funciona?"):
-"Em resumo: montamos o diagnóstico do seu {nicho}, estruturamos {oferta} e acompanhamos a conversão de ponta a ponta. Fica muito mais claro numa call rápida de 15 min — prefere às 10h ou às 15h?"`;
+📌 Referência da sua fala original:
+"${speechText}"`
+        : `${greeting}
 
-    return FS.renderBusinessContext(raw, ctx);
+Vi seu contato buscando ajuda com {nicho}. Sei o quanto é desgastante enfrentar {dor_principal}.
+
+Aqui na {sua_empresa} nós cuidamos de tudo de forma simples e 100% digital com {oferta} — inclusive, {prova_social}.
+
+Me conta rapidinho (pode mandar áudio se preferir!) como está o seu caso hoje para já te orientarmos rumo a {objetivo}?`);
+
+    const fullCtx = buildFullNicheCtx(ctx, niche);
+    return FS.NichesDB ? FS.NichesDB.renderNicheTemplate(raw, fullCtx) : FS.renderBusinessContext(raw, fullCtx);
   }
 
   function applyQuickTransform(action) {
     const sc = FS.Store.getActiveScript();
     if (!sc) return;
-    const ctx = FS.Store.getState().context;
+    const s = FS.Store.getState();
+    const ctx = s.context;
+    const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
+    const renderTpl = (tpl, c) => {
+      const fullCtx = buildFullNicheCtx(c, niche);
+      return FS.NichesDB ? FS.NichesDB.renderNicheTemplate(tpl, fullCtx) : FS.renderBusinessContext(tpl, fullCtx);
+    };
 
     if (action === 'mold-current') {
       const speech = document.getElementById('molderSpeechInput').value.trim();
       if (speech) {
         const extracted = extractContextFromSpeech(speech, ctx);
-        FS.Store.getState().context = extracted;
+        s.context = extracted;
         syncContextInputsFromState();
-        sc.body = FS.renderBusinessContext(applyToneToTemplate(sc.baseBody || sc.body, extracted.tom), extracted);
+        sc.body = renderTpl(applyToneToTemplate(sc.baseBody || sc.body, extracted.tom), extracted);
       } else {
-        sc.body = FS.renderBusinessContext(applyToneToTemplate(sc.baseBody || sc.body, ctx.tom), ctx);
+        sc.body = renderTpl(applyToneToTemplate(sc.baseBody || sc.body, ctx.tom), ctx);
       }
       FS.Store.saveState();
       renderEditor();
@@ -787,8 +856,12 @@ Se eu te mostrar em 15 minutos como adaptar isso para o seu {nicho} alcançar {o
     }
 
     if (action === 'consultive') {
-      if (!sc.body.includes('diagnóstico')) {
-        sc.body = sc.body.trim() + FS.renderBusinessContext(`\n\nAntes de te passar qualquer proposta fechada, quero entender seu momento atual no {nicho}: hoje o que mais trava você de alcançar {objetivo}?`, ctx);
+      if (!sc.body.includes('diagnóstico') && !sc.body.includes('entender melhor')) {
+        const isB2B = niche ? Boolean(niche.isB2B) : true;
+        const addendum = isB2B
+          ? `\n\nAntes de te passar qualquer proposta fechada, quero entender o cenário atual do seu {nicho}: hoje o que mais trava vocês de alcançar {objetivo}?`
+          : `\n\nAntes de qualquer passo, quero entender melhor a sua situação sobre {nicho} para te orientar com segurança: o que mais está te preocupando hoje?`;
+        sc.body = sc.body.trim() + renderTpl(addendum, ctx);
       }
       FS.Store.saveState();
       renderEditor();
@@ -810,7 +883,7 @@ Se eu te mostrar em 15 minutos como adaptar isso para o seu {nicho} alcançar {o
     }
 
     if (action === 'restore') {
-      sc.body = FS.renderBusinessContext(sc.baseBody || sc.body, ctx);
+      sc.body = renderTpl(sc.baseBody || sc.body, ctx);
       FS.Store.saveState();
       renderEditor();
       FS.Store.toast('Texto original deste script restaurado');
@@ -876,10 +949,7 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
   function fillVariables(template, ctx, highlightHtml = false) {
     // 1. Resolve qualquer marcador interno de negócio ({seu_nome}, {nicho}, etc.) preservando as tags #...
     const niche = FS.NichesDB ? FS.NichesDB.getNiche(FS.Store.getState().activeNicheId) : null;
-    const fullCtx = Object.assign({}, ctx, niche ? {
-      doc_pedir: niche.context.doc_pedir,
-      diagnostico_nome: niche.context.diagnostico_nome
-    } : {});
+    const fullCtx = buildFullNicheCtx(ctx, niche);
     const resolved = FS.NichesDB
       ? FS.NichesDB.renderNicheTemplate(template || '', fullCtx)
       : FS.renderBusinessContext(template || '', fullCtx);
@@ -893,10 +963,11 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
     const hour = new Date().getHours();
     const saudacao = hour < 12 ? 'Bom dia' : (hour < 18 ? 'Boa tarde' : 'Boa noite');
     const periodo = hour < 12 ? 'manhã' : (hour < 18 ? 'tarde' : 'noite');
-    const fullName = (ctx && ctx.nome_lead) ? ctx.nome_lead : 'Dr. Marcos Silva';
-    const firstName = fullName.split(/\s+/)[0] === 'Dr.' || fullName.split(/\s+/)[0] === 'Dra.'
-      ? fullName.split(/\s+/).slice(0, 2).join(' ')
-      : fullName.split(/\s+/)[0];
+    const fullName = (ctx && ctx.nome_lead) ? ctx.nome_lead : (niche && niche.leadExample ? niche.leadExample : 'Dr. Marcos Silva');
+    const parts = fullName.split(/\s+/);
+    const firstName = /^(Dr\.|Dra\.|Sr\.|Sra\.|Dona|Prof\.)$/i.test(parts[0])
+      ? parts.slice(0, 2).join(' ')
+      : parts[0];
 
     let out = escapeHtml(resolved);
     const previewTags = {
@@ -922,7 +993,11 @@ Retorne APENAS o texto final do script reescrito, sem explicações extras.`;
     const nicheEl = document.getElementById('scNicheSelect');
     if (atEl) atEl.value = c.seu_nome || '';
     if (empEl) empEl.value = c.sua_empresa || '';
-    if (nicheEl && s.activeNicheId) nicheEl.value = s.activeNicheId;
+    if (nicheEl && s.activeNicheId) {
+      const resolvedNiche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
+      nicheEl.value = resolvedNiche ? resolvedNiche.id : s.activeNicheId;
+    }
+    renderNicheCommBar();
 
     document.getElementById('molderSpeechInput').value = s.speechText || '';
     document.getElementById('ctxSeuNome').value = c.seu_nome || '';

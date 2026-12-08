@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="CSS/styles.css?v=11" />
+  <link rel="stylesheet" href="CSS/styles.css?v=12" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -201,9 +201,14 @@
                   <input type="text" id="scEmpresaInput" class="id-input" placeholder="Nome da empresa" />
                 </label>
                 <label class="id-field id-field-niche">
-                  <span class="id-label">Nicho / Tese (Banco de Scripts)</span>
-                  <select id="scNicheSelect" class="id-select" title="Escolha a tese jurídica ou agência"></select>
+                  <span class="id-label">Nicho / Tese (Banco de Scripts B2B &amp; B2C)</span>
+                  <select id="scNicheSelect" class="id-select" title="Escolha a tese jurídica (B2C) ou frente empresarial/agência (B2B)"></select>
                 </label>
+              </div>
+              <div class="niche-comm-strip" id="nicheCommStrip">
+                <span class="comm-badge b2b" id="nicheCommBadge">🏢 B2B</span>
+                <span class="status-badge" id="nicheStatusBadge">Validada</span>
+                <span class="comm-guidance-text" id="nicheCommGuidance"></span>
               </div>
             </div>
 
@@ -379,13 +384,13 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="JS/jspdf.umd.min.js"></script>
-  <script src="JS/data.js?v=11"></script>
-  <script src="JS/niches-db.js?v=11"></script>
-  <script src="JS/state.js?v=11"></script>
-  <script src="JS/exporter.js?v=11"></script>
-  <script src="JS/flowchart.js?v=11"></script>
-  <script src="JS/mindmap.js?v=11"></script>
-  <script src="JS/scripts.js?v=11"></script>
-  <script src="JS/app.js?v=11"></script>
+  <script src="JS/data.js?v=12"></script>
+  <script src="JS/niches-db.js?v=12"></script>
+  <script src="JS/state.js?v=12"></script>
+  <script src="JS/exporter.js?v=12"></script>
+  <script src="JS/flowchart.js?v=12"></script>
+  <script src="JS/mindmap.js?v=12"></script>
+  <script src="JS/scripts.js?v=12"></script>
+  <script src="JS/app.js?v=12"></script>
 </body>
 </html>
