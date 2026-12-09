@@ -44,6 +44,33 @@ window.FluxoStudio = window.FluxoStudio || {};
     consumidor_geral: 'consumidor_aereo'
   };
 
+  const SERIOUS_THESIS_IDS = new Set([
+    'bancario_golpe_pix',
+    'bancario_consignado_nao_reconhecido',
+    'bancario_busca_apreensao',
+    'bancario_superendividamento',
+    'bancario_superendividamento_servidores',
+    'trab_acidente_trabalho',
+    'trab_doenca_ocupacional',
+    'trab_assedio_moral',
+    'trab_estabilidade_gestante',
+    'trab_reversao_justa_causa',
+    'trab_rescisao_indireta'
+  ]);
+
+  const SERIOUS_AREAS = new Set([
+    'empresarial_b2b',
+    'previdenciario',
+    'saude',
+    'familia',
+    'tributario',
+    'admin_criminal'
+  ]);
+
+  function isSeriousNiche(cfg) {
+    return Boolean(cfg.isB2B || SERIOUS_AREAS.has(cfg.areaId) || SERIOUS_THESIS_IDS.has(cfg.id));
+  }
+
   const AREA_PROFILES = {
     empresarial_b2b: {
       carePhrase: 'olhamos os números reais antes de sugerir qualquer plano',
@@ -51,17 +78,25 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Pelo que você trouxe, vale olharmos os números com calma para entender se há base para agir.\n\nHoje isso já tem gerado impacto direto no seu caixa ou vocês querem se antecipar?',
       inviteLead: 'Em uma conversa objetiva de 15 minutos, conseguimos avaliar se existe base técnica para agir sem tomar tempo da sua operação.',
       confirmNote: 'Não precisa separar nenhum documento agora: vamos só alinhar o cenário com clareza na conversa.',
-      fu1Hook: 'Sei que a agenda nessa #periodo-dia é corrida, por isso mantive aqui bem direto.',
-      fu3Hook: 'Decidir com calma faz parte, só vale lembrar que {prazo_urgencia}.',
+      fu0Line: 'Entender o cenário real da sua operação leva poucos minutos e não exige separar nenhum relatório agora.',
+      fu0Ask: 'Como esse ponto tem impactado a rotina do negócio hoje?',
+      fu1Line: 'Ter clareza técnica para proteger o caixa e tomar decisões mais seguras é bem mais simples do que parece.',
+      fu1Ask: 'Ainda faz sentido olharmos isso juntos por aqui?',
+      fu2Line: 'Se a agenda estiver corrida para digitar, pode mandar um áudio rápido ou marcamos uma ligação curta de 10 minutos.',
+      fu2Ask: 'O que fica mais prático para você hoje?',
+      fu3Line: 'Conversamos toda semana com gestores passando exatamente por esse mesmo gargalo antes de estruturar um caminho organizado.',
+      fu3Ask: 'Quer esclarecer em poucos minutos o que faz sentido no seu cenário?',
+      fu5Line: 'Deixar o tempo correr pode pesar no resultado porque {prazo_urgencia}. Nossa conversa inicial é bem rápida.',
+      fu5Ask: 'Prefere olhar isso ainda esta semana ou deixar para outro momento?',
       callFocus: 'verificar com clareza se existe base técnica para agir e qual o melhor caminho para a empresa',
       gatilhos: [
-        { nome: 'Clareza de Gargalo', desc: 'Mostrar rapidamente um ponto cego no caixa ou na operação antes de qualquer oferta.' },
-        { nome: 'Autoridade Consultiva', desc: 'Conversar de igual para igual com o decisor, com critérios técnicos e sem promessas irreais.' },
-        { nome: 'Baixa Fricção no Próximo Passo', desc: 'Convidar para uma conversa curta de 15 minutos sem pedir papéis ou relatórios no início.' }
+        { nome: 'Autoridade Silenciosa', desc: 'Mostrar com naturalidade que a equipe atende operações parecidas toda semana, sem promessas irreais.' },
+        { nome: 'Engajamento pelo Fôlego do Caixa', desc: 'Conectar com o desejo real do decisor (previsibilidade e proteção financeira) sem burocracia.' },
+        { nome: 'Conveniência e Baixa Fricção', desc: 'Facilitar áudio ou ligação curta de 15 minutos sem pedir relatórios ou contratos no início.' }
       ],
       estrategias: cfg => [
-        `Abrir já na primeira frase falando do impacto prático (${cfg.situacao_real}), sem apresentação longa ou juridiquês.`,
-        'Manter perguntas simples de rotina nas etapas iniciais, sem pedir contratos ou extratos antes do alinhamento.',
+        `Abrir com Boas-Vindas consultivas explicando o propósito (${cfg.situacao_real}) e fechando com pergunta fácil.`,
+        'Nos follow-ups, começar direto pelo alívio financeiro e praticidade, deixando a saudação no segundo parágrafo.',
         `Deixar a solicitação de ${cfg.doc_pedir} apenas para o fechamento, mantendo foco em diagnóstico transparente.`
       ]
     },
@@ -71,18 +106,26 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Tudo que conversamos aqui fica em total sigilo, sem expor você em nada.\n\nPelo seu relato, vale conferir se os cálculos e direitos do período trabalhado foram respeitados. Você já conversou com alguém sobre isso ou seria a primeira vez?',
       inviteLead: 'Posso te explicar em uma ligação rápida de 10 minutos, com total sigilo, como funciona essa conferência e o que vale analisar no seu caso.',
       confirmNote: 'Não precisa separar nenhum papel agora: vamos só conversar com calma para tirar todas as suas dúvidas.',
-      fu1Hook: 'Lembrando que nossa conversa é totalmente sigilosa e sem nenhum compromisso.',
-      fu3Hook: 'Passando só com um cuidado importante para você não sair prejudicado: {prazo_urgencia}.',
+      fu0Line: 'Conversar sobre o que você viveu no trabalho é rápido, sigiloso e não exige separar nenhum papel agora.',
+      fu0Ask: 'Me conta por cima como era a sua rotina lá, no seu tempo.',
+      fu1Line: 'Ter tranquilidade para saber se os direitos do seu período de trabalho foram respeitados é mais simples e discreto do que parece.',
+      fu1Ask: 'Ainda faz sentido conferirmos isso juntos por aqui?',
+      fu2Line: 'Se estiver no trabalho ou sem tempo para digitar, pode mandar um áudio curtinho ou combinamos uma ligação rápida no horário que preferir.',
+      fu2Ask: 'O que fica mais fácil para você hoje?',
+      fu3Line: 'Atendemos todos os dias trabalhadores que passaram por uma situação bem parecida e tinham o mesmo receio antes de entender seus direitos em sigilo.',
+      fu3Ask: 'Quer tirar essa dúvida em poucos minutos e sem compromisso?',
+      fu5Line: 'Não deixar o tempo passar faz diferença porque {prazo_urgencia}. Essa conversa inicial é rápida e sem burocracia.',
+      fu5Ask: 'Quer esclarecer isso ainda esta semana ou prefere aguardar?',
       callFocus: 'conferir se os cálculos e direitos do período trabalhado foram respeitados, sempre com segurança e sigilo',
       gatilhos: [
-        { nome: 'Segurança e Sigilo Absoluto', desc: 'Remover o medo de represália ou de se queimar no mercado antes de avançar na conversa.' },
-        { nome: 'Justiça pelo Esforço Dedicado', desc: 'Focar em conferir se os cálculos e direitos foram respeitados, sem atacar a empresa nem prometer valores.' },
-        { nome: 'Conversa Leve de Rotina', desc: 'Fazer perguntas simples sobre horários, registro e saída, deixando documentos apenas para o fechamento.' }
+        { nome: 'Sigilo e Autoridade Silenciosa', desc: 'Normalizar a situação e remover o receio de exposição ou represália no mercado.' },
+        { nome: 'Engajamento por Justiça e Segurança', desc: 'Conectar ao desejo de não sair prejudicado pelo esforço dedicado, sem atacar a empresa nem prometer valores.' },
+        { nome: 'Conveniência Sem Burocracia', desc: 'Permitir áudio curto ou ligação rápida no tempo do cliente, pedindo documentos apenas no fechamento.' }
       ],
       estrategias: cfg => [
-        `Começar pela rotina real (${cfg.situacao_real}) passando segurança e sigilo, sem estimular raiva contra o antigo empregador.`,
-        'Evitar pedir carteira de trabalho, holerites ou prints no começo; usar perguntas fáceis sobre horários e acerto.',
-        `Solicitar ${cfg.doc_pedir} somente quando o cliente decidir avançar para formalização do contrato.`
+        `Receber o lead com Boas-Vindas de consultor jurídico explicando o propósito (${cfg.situacao_real}) com sigilo.`,
+        'Inverter a ordem nos follow-ups: abrir com alívio e praticidade na primeira linha e saudação no segundo parágrafo.',
+        `Solicitar ${cfg.doc_pedir} somente no fechamento do contrato, mantendo as etapas iniciais leves e sem papéis.`
       ]
     },
     bancario: {
@@ -91,17 +134,25 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Fica tranquilo que isso acontece com muita gente e não é culpa sua. Bancos frequentemente aplicam encargos ou falhas que passam despercebidos.\n\nHoje esse valor ainda está saindo todo mês ou você já tentou resolver direto com o banco?',
       inviteLead: 'Em uma conversa rápida de 10 minutos, conseguimos avaliar se há cobrança indevida e te mostrar as opções para proteger sua renda com segurança.',
       confirmNote: 'Não precisa procurar contrato nem extrato agora: na conversa eu te explico tudo primeiro de forma bem simples.',
-      fu1Hook: 'Sei como assunto de banco dá dor de cabeça, por isso quero deixar esse passo bem leve para você.',
-      fu3Hook: 'Passando com um cuidado importante para proteger sua renda: {prazo_urgencia}.',
+      fu0Line: 'Contar o que aconteceu com o banco é rápido, sem julgamento e você não precisa procurar nenhum extrato agora.',
+      fu0Ask: 'Como essa cobrança tem pesado no seu orçamento hoje?',
+      fu1Line: 'Buscar fôlego financeiro e entender se há cobrança abusiva do banco é bem mais simples do que enfrentar isso sozinho.',
+      fu1Ask: 'Ainda quer avaliar suas opções comigo por aqui?',
+      fu2Line: 'Se não puder digitar agora, pode mandar um áudio de 30 segundos ou combinamos uma ligação rápida para eu te ouvir com calma.',
+      fu2Ask: 'Prefere por áudio ou ligação hoje?',
+      fu3Line: 'Ajudamos todos os dias pessoas que passaram por cobranças ou falhas parecidas do banco e achavam que não havia o que revisar.',
+      fu3Ask: 'Quer entender em poucos minutos se existe irregularidade no seu caso?',
+      fu5Line: 'Olhar para isso cedo protege sua renda porque {prazo_urgencia}. A conversa inicial leva só alguns minutos.',
+      fu5Ask: 'Vamos esclarecer isso ainda esta semana?',
       callFocus: 'avaliar se há cobrança indevida ou juros acima do permitido e mostrar as opções para proteger sua renda',
       gatilhos: [
-        { nome: 'Alívio Sem Culpa ou Julgamento', desc: 'Tratar a situação como falha ou excesso do banco, removendo qualquer vergonha do cliente.' },
-        { nome: 'Proteção da Renda e Patrimônio', desc: 'Mostrar caminho organizado para revisar cobranças sem prometer cancelamento de dívida ou devolução garantida.' },
-        { nome: 'Baixa Fricção Inicial', desc: 'Perguntar apenas impacto prático mensal (se ainda desconta, há quanto tempo) sem exigir extratos no início.' }
+        { nome: 'Autoridade Silenciosa Sem Culpa', desc: 'Normalizar o problema como falha ou excesso do banco, eliminando qualquer vergonha do cliente.' },
+        { nome: 'Engajamento pelo Fôlego Financeiro', desc: 'Conectar ao alívio da pressão financeira e proteção da renda sem prometer cancelamento ou devolução garantida.' },
+        { nome: 'Conveniência Sem Papelada', desc: 'Oferecer áudio curto ou ligação rápida sem exigir contratos ou extratos no início.' }
       ],
       estrategias: cfg => [
-        `Abrir direto no alívio prático (${cfg.situacao_real}) sem fazer o cliente parecer descuidado ou inadimplente.`,
-        'Não pedir extratos, contratos ou boletins no primeiro contato; manter perguntas simples sobre o impacto mensal.',
+        `Iniciar com Boas-Vindas acolhedoras de consultor jurídico sobre ${cfg.situacao_real}, sem julgamento nem juridiquês.`,
+        'Nos follow-ups, abrir direto com alívio financeiro e zero burocracia na primeira frase, deixando a saudação depois.',
         `Pedir ${cfg.doc_pedir} apenas perto do fechamento, mantendo equilíbrio financeiro e zero promessa de resultado.`
       ]
     },
@@ -111,18 +162,26 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Vamos olhar a sua situação com calma e clareza, passo a passo.\n\nO nosso papel aqui é verificar se os requisitos do INSS foram analisados corretamente no seu caso. Você prefere que eu te explique por áudio curto ou em uma ligação tranquila?',
       inviteLead: 'Posso te ligar por 10 minutinhos para ouvir seu histórico com paciência e explicar em linguagem simples o que cabe verificar no INSS.',
       confirmNote: 'Não precisa se preocupar com papéis ou exames agora: vamos só conversar com calma para tirar suas dúvidas.',
-      fu1Hook: 'Sem pressa nenhuma por aqui. Sabemos que a rotina pede calma.',
-      fu3Hook: 'Passando com carinho e respeito só para lembrar um cuidado importante: {prazo_urgencia}.',
+      fu0Line: 'Conversar sobre o seu histórico no INSS é bem tranquilo, sem burocracia e você não precisa separar nenhum papel agora.',
+      fu0Ask: 'Como está a sua situação hoje em relação a esse pedido?',
+      fu1Line: 'Ter segurança para saber se os seus requisitos no INSS foram analisados corretamente traz muita paz para a família.',
+      fu1Ask: 'Ainda faz sentido conversarmos com calma sobre isso?',
+      fu2Line: 'Se achar cansativo digitar no celular, pode mandar um áudio curtinho ou combinamos uma ligação tranquila no horário que ficar melhor.',
+      fu2Ask: 'O que fica mais confortável para você?',
+      fu3Line: 'Atendemos todos os dias famílias com histórias bem parecidas que tinham dúvida se valia a pena conferir o caso no INSS.',
+      fu3Ask: 'Quer esclarecer suas dúvidas em poucos minutos e com toda paciência?',
+      fu5Line: 'Conferir a sua situação no tempo certo faz diferença porque {prazo_urgencia}. Nossa conversa inicial é bem simples.',
+      fu5Ask: 'Vamos alinhar isso com calma ainda esta semana?',
       callFocus: 'verificar com paciência se os requisitos do INSS foram analisados corretamente no seu caso',
       gatilhos: [
-        { nome: 'Respeito, Paciência e Clareza', desc: 'Acolher questões de saúde, idade ou família sem frieza clínica e sem dramatizar a condição da pessoa.' },
-        { nome: 'Estabilidade e Caminho Organizado', desc: 'Focar em conferir os requisitos do INSS corretamente, sem nunca prometer benefício ou atrasados.' },
-        { nome: 'Acesso Simples Sem Burocracia', desc: 'Perguntar apenas o histórico prático (se já pediu no INSS ou faz acompanhamento) sem exigir laudos cedo.' }
+        { nome: 'Respeito e Autoridade Silenciosa', desc: 'Acolher com paciência e normalizar dúvidas sobre o INSS sem frieza clínica e sem dramatização.' },
+        { nome: 'Engajamento por Estabilidade', desc: 'Conectar ao desejo de segurança mensal e tranquilidade familiar sem prometer benefício ou atrasados.' },
+        { nome: 'Conveniência Acessível', desc: 'Facilitar áudio curto ou ligação calma, sem pedir CNIS ou laudos nas etapas iniciais.' }
       ],
       estrategias: cfg => [
-        `Iniciar com acolhimento sereno sobre a rotina real (${cfg.situacao_real}), sem termos técnicos nem tom dramático.`,
-        'Não pedir CNIS, laudos médicos ou carteira de trabalho no aquecimento; manter perguntas fáceis sobre o histórico.',
-        `Solicitar ${cfg.doc_pedir} apenas no momento do fechamento, com orientação clara e sem prometer concessão.`
+        `Receber com Boas-Vindas respeitosas de consultor jurídico sobre ${cfg.situacao_real}, com linguagem simples.`,
+        'Nos follow-ups, abrir direto com tranquilidade e facilidade na primeira frase e saudação no segundo parágrafo.',
+        `Solicitar ${cfg.doc_pedir} apenas no fechamento do contrato, sempre com calma e sem prometer aprovação.`
       ]
     },
     consumidor: {
@@ -131,18 +190,26 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Sei como desgasta tentar resolver no atendimento da empresa e só receber desculpas.\n\nA empresa chegou a dar alguma solução concreta para você ou o problema continua pendente?',
       inviteLead: 'Em uma conversa rápida de 10 minutos, te mostro o caminho mais prático para buscar a regularização e avaliar se cabe reparação pelo transtorno.',
       confirmNote: 'Não precisa juntar protocolos nem notas agora: primeiro te explico como funciona de forma bem direta.',
-      fu1Hook: 'Sem enrolação nem protocolo longo: passamos só para ver se o assunto ainda está pendente.',
-      fu3Hook: 'Passando só para você não deixar esse transtorno esfriar: {prazo_urgencia}.',
+      fu0Line: 'Resolver um transtorno sem ficar preso em protocolos de SAC é bem mais simples do que parece, e você não precisa mandar nenhum comprovante agora.',
+      fu0Ask: 'A empresa chegou a resolver por aí ou ainda continua pendente?',
+      fu1Line: 'Recuperar sua paz e buscar a regularização rápida desse problema leva só alguns minutos de conversa objetiva.',
+      fu1Ask: 'Ainda quer verificar o que cabe fazer no seu caso?',
+      fu2Line: 'Se estiver na correria para digitar, pode mandar um áudio rápido de 30 segundos ou falamos por ligação rapidinho.',
+      fu2Ask: 'O que fica mais prático para você hoje?',
+      fu3Line: 'Atendemos muitos consumidores que passaram exatamente por esse mesmo desgaste com empresas antes de encontrar uma saída organizada.',
+      fu3Ask: 'Quer entender em poucos minutos qual o próximo passo mais prático?',
+      fu5Line: 'Não deixar esse assunto esfriar ajuda bastante porque {prazo_urgencia}. Nossa orientação inicial é super direta.',
+      fu5Ask: 'Vamos ver isso juntos ainda esta semana?',
       callFocus: 'buscar a regularização rápida da situação e avaliar a reparação cabível pelo transtorno',
       gatilhos: [
-        { nome: 'Praticidade Pós-SAC', desc: 'Validar o aborrecimento com sobriedade e oferecer agilidade para quem cansou de protocolos sem resposta.' },
-        { nome: 'Regularização + Equilíbrio', desc: 'Focar em resolver o transtorno rapidamente e avaliar a reparação cabível sem promessas irreais.' },
-        { nome: 'Resposta em 5 Segundos', desc: 'Perguntar objetivamente se o problema ainda está pendente, deixando comprovantes apenas para o fechamento.' }
+        { nome: 'Praticidade Pós-SAC', desc: 'Mostrar agilidade real para quem cansou de protocolos sem solução, sem burocracia inicial.' },
+        { nome: 'Autoridade Silenciosa', desc: 'Normalizar que outras pessoas enfrentam o mesmo transtorno e existem caminhos organizados sem prometer dano moral.' },
+        { nome: 'Conveniência Direta', desc: 'Facilitar áudio curto ou resposta em uma frase, deixando comprovantes apenas para o fechamento.' }
       ],
       estrategias: cfg => [
-        `Validar o desgaste com sobriedade logo na abertura (${cfg.situacao_real}) sem inflamar raiva nem usar juridiquês.`,
-        'Fazer perguntas objetivas sobre se a empresa resolveu ou não, sem pedir notas fiscais ou prints no início.',
-        `Deixar o envio de ${cfg.doc_pedir} para a etapa final de formalização, mantendo zero promessa de dano moral.`
+        `Abrir com Boas-Vindas práticas de consultor jurídico sobre ${cfg.situacao_real}, validando o desgaste com sobriedade.`,
+        'Inverter os follow-ups: primeira frase focada em resolução rápida sem burocracia e saudação no segundo parágrafo.',
+        `Deixar o envio de ${cfg.doc_pedir} para o fechamento do contrato, mantendo zero promessa de indenização.`
       ]
     },
     saude: {
@@ -151,18 +218,26 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Em saúde ninguém deveria ficar travado em burocracia de convênio.\n\nO plano ou o órgão chegou a dar algum retorno definitivo ou a autorização continua parada?',
       inviteLead: 'Posso falar com você em 10 minutinhos para entender a urgência e explicar com clareza quais caminhos existem para buscar essa liberação.',
       confirmNote: 'Não precisa enviar exames nem documentos agora: primeiro vamos conversar rápido para orientar você.',
-      fu1Hook: 'Sei que sua atenção está voltada ao cuidado com a saúde, por isso mantive tudo bem simples por aqui.',
-      fu3Hook: 'Passando com atenção porque em saúde o tempo importa: {prazo_urgencia}.',
+      fu0Line: 'Entender o caminho para destravar uma negativa de saúde é rápido, acolhedor e você não precisa mandar exames agora.',
+      fu0Ask: 'A autorização do tratamento continuou parada por aí?',
+      fu1Line: 'Ter agilidade e orientação clara para não atrasar seu cuidado com a saúde traz muito alívio para toda a família.',
+      fu1Ask: 'Ainda quer verificar conosco quais caminhos existem hoje?',
+      fu2Line: 'Sei que sua atenção está voltada ao cuidado com a saúde: se preferir, pode mandar um áudio curtinho ou combinamos uma ligação rápida.',
+      fu2Ask: 'O que fica mais tranquilo para você agora?',
+      fu3Line: 'Atendemos toda semana famílias que enfrentaram negativas parecidas do plano ou do SUS e precisavam apenas de orientação organizada.',
+      fu3Ask: 'Quer entender em poucos minutos como funciona essa análise?',
+      fu5Line: 'Em questões de saúde o tempo conta muito porque {prazo_urgencia}. Nossa primeira conversa é rápida e sem burocracia.',
+      fu5Ask: 'Vamos conversar rapidinho ainda hoje ou amanhã?',
       callFocus: 'entender a urgência médica e explicar com clareza os caminhos para buscar a regularização da cobertura',
       gatilhos: [
-        { nome: 'Acolhimento com Agilidade', desc: 'Tratar questões de saúde com respeito humano, sem frieza clínica e sem dramatização.' },
-        { nome: 'Praticidade Contra Burocracia', desc: 'Mostrar um caminho organizado para quem já cansou de negativas e protocolos sem solução.' },
-        { nome: 'Baixa Fricção no Contato', desc: 'Confirmar se a autorização segue parada antes de pedir qualquer relatório médico no fechamento.' }
+        { nome: 'Acolhimento e Agilidade', desc: 'Tratar saúde com respeito humano e praticidade, sem frieza clínica nem dramatização.' },
+        { nome: 'Autoridade Silenciosa', desc: 'Mostrar experiência em negativas parecidas para gerar segurança sem prometer liminar.' },
+        { nome: 'Conveniência Sem Exames Cedo', desc: 'Oferecer áudio curto ou ligação rápida sem exigir laudos ou receitas no primeiro contato.' }
       ],
       estrategias: cfg => [
-        `Abrir com respeito e praticidade sobre a negativa (${cfg.situacao_real}), sem dramatizar o quadro de saúde.`,
-        'Evitar pedir relatórios médicos, receitas ou negativas escritas no primeiro contato; focar no status atual.',
-        `Pedir ${cfg.doc_pedir} apenas perto do fechamento, com total transparência e sem prometer liminar garantida.`
+        `Receber com Boas-Vindas serenas e ágeis de consultor jurídico sobre ${cfg.situacao_real}, sem dramatizar o quadro.`,
+        'Inverter os follow-ups: abrir direto com agilidade e acolhimento sem burocracia, deixando a saudação depois.',
+        `Pedir ${cfg.doc_pedir} apenas perto do fechamento, com total transparência e sem prometer decisão judicial.`
       ]
     },
     imobiliario: {
@@ -171,17 +246,25 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Imóvel envolve patrimônio construído com muito esforço, então vale olhar cada detalhe antes de assinar qualquer coisa.\n\nVocê já recebeu alguma proposta da outra parte ou ainda está avaliando o melhor caminho?',
       inviteLead: 'Em uma conversa rápida de 10 minutos, te explico com clareza quais opções existem para proteger seu patrimônio sem dor de cabeça.',
       confirmNote: 'Não precisa separar contrato nem matrícula agora: primeiro alinhamos o cenário na conversa.',
-      fu1Hook: 'Sem pressa por aqui, passamos apenas para saber se esse assunto do imóvel continua aberto.',
-      fu3Hook: 'Passando só com um ponto importante para proteger seu patrimônio: {prazo_urgencia}.',
+      fu0Line: 'Entender o caminho mais seguro para proteger seu imóvel é bem mais direto do que parece, sem precisar separar papéis agora.',
+      fu0Ask: 'Como está essa situação do imóvel hoje?',
+      fu1Line: 'Ter tranquilidade patrimonial e clareza antes de assinar qualquer acordo evita prejuízos difíceis de reverter depois.',
+      fu1Ask: 'Ainda faz sentido conversarmos sobre o seu caso?',
+      fu2Line: 'Se estiver sem tempo para digitar, pode mandar um áudio rápido ou combinamos uma ligação curta de 10 minutos.',
+      fu2Ask: 'O que fica mais prático para você hoje?',
+      fu3Line: 'Atendemos com frequência pessoas que enfrentavam exatamente esse mesmo impasse com imóvel ou construtora antes de organizar tudo.',
+      fu3Ask: 'Quer esclarecer suas opções em poucos minutos e sem compromisso?',
+      fu5Line: 'Agir com calma no momento certo faz diferença porque {prazo_urgencia}. Nossa conversa inicial é bem simples.',
+      fu5Ask: 'Vamos olhar isso ainda esta semana?',
       callFocus: 'analisar a situação do imóvel com segurança para proteger seu patrimônio e orientar o melhor caminho',
       gatilhos: [
-        { nome: 'Proteção Patrimonial', desc: 'Conectar com o desejo real de preservar o investimento e ter tranquilidade jurídica sobre o imóvel.' },
-        { nome: 'Clareza Antes de Assinar', desc: 'Evitar que o cliente aceite acordos ruins ou gaste duas vezes por falta de orientação prévia.' },
-        { nome: 'Sem Papelada no Início', desc: 'Fazer perguntas simples sobre o momento do imóvel e pedir contrato ou matrícula apenas no fechamento.' }
+        { nome: 'Proteção Patrimonial', desc: 'Conectar com o desejo real de preservar o investimento e ter segurança sobre o imóvel.' },
+        { nome: 'Autoridade Silenciosa', desc: 'Normalizar impasses com construtoras ou cartórios para gerar confiança antes de qualquer acordo.' },
+        { nome: 'Conveniência Sem Papelada', desc: 'Manter a conversa leve por áudio ou ligação e pedir contrato ou matrícula apenas no fechamento.' }
       ],
       estrategias: cfg => [
-        `Começar direto na tranquilidade patrimonial (${cfg.situacao_real}), traduzindo qualquer termo de cartório para o dia a dia.`,
-        'Não solicitar contratos, matrículas ou extratos nas primeiras mensagens; manter perguntas leves e diretas.',
+        `Abrir com Boas-Vindas de consultor jurídico conectadas à proteção patrimonial (${cfg.situacao_real}).`,
+        'Nos follow-ups, abrir direto com tranquilidade patrimonial e zero burocracia, colocando a saudação depois.',
         `Solicitar ${cfg.doc_pedir} apenas no fechamento, explicando etapas e critérios sem prometer resultados.`
       ]
     },
@@ -191,17 +274,25 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Quem depende da direção no dia a dia não pode arriscar ficar sem resposta dentro do prazo.\n\nVocê chegou a protocolar alguma defesa antes ou essa é a primeira vez que está olhando o caso?',
       inviteLead: 'Em uma conversa rápida de 10 minutos, te explico como funciona a conferência técnica da notificação e quais etapas existem.',
       confirmNote: 'Não precisa mandar foto da carta nem da CNH agora: na conversa eu te explico tudo primeiro.',
-      fu1Hook: 'Passando rapidinho só para você não perder o prazo da notificação.',
-      fu3Hook: 'Um cuidado rápido para proteger seu direito de dirigir: {prazo_urgencia}.',
+      fu0Line: 'Entender suas opções para proteger o direito de dirigir leva poucos minutos e não exige mandar foto de nenhum documento agora.',
+      fu0Ask: 'Como está a situação dessa notificação hoje?',
+      fu1Line: 'Manter a tranquilidade para continuar dirigindo no trabalho e na rotina começa por uma conferência rápida e organizada.',
+      fu1Ask: 'Ainda quer verificar o que cabe fazer no seu caso?',
+      fu2Line: 'Se estiver no trânsito ou na correria para digitar, pode mandar um áudio curto ou combinamos uma ligação de 5 minutos.',
+      fu2Ask: 'O que fica mais prático para você hoje?',
+      fu3Line: 'Atendemos todos os dias motoristas que receberam avisos parecidos do DETRAN e achavam que já tinham perdido a habilitação.',
+      fu3Ask: 'Quer esclarecer em poucos minutos como funciona a defesa técnica?',
+      fu5Line: 'Cuidar disso dentro da data faz toda diferença porque {prazo_urgencia}. Nossa conversa inicial é super rápida.',
+      fu5Ask: 'Vamos ver isso ainda esta semana?',
       callFocus: 'verificar se existem falhas formais na autuação e explicar as etapas técnicas de defesa dentro do prazo',
       gatilhos: [
-        { nome: 'Tranquilidade para Dirigir', desc: 'Falar direto com quem precisa da CNH no trabalho e na rotina, sem causar alarme.' },
-        { nome: 'Auditoria Técnica Real', desc: 'Diferenciar defesa técnica de modelos genéricos sem nunca prometer anulação garantida.' },
-        { nome: 'Agilidade Sem Fricção', desc: 'Confirmar apenas o momento do prazo nas primeiras trocas e pedir fotos da notificação no fechamento.' }
+        { nome: 'Tranquilidade para Dirigir', desc: 'Falar direto com quem depende do carro todo dia, trazendo calma e direção clara.' },
+        { nome: 'Autoridade Silenciosa', desc: 'Mostrar que atendemos motoristas em situações parecidas diariamente, sem prometer anulação.' },
+        { nome: 'Conveniência Rápida', desc: 'Permitir áudio curto ou ligação rápida, pedindo foto da notificação e CNH apenas no fechamento.' }
       ],
       estrategias: cfg => [
-        `Abrir falando direto da proteção do direito de dirigir (${cfg.situacao_real}) sem termos burocráticos do DETRAN.`,
-        'Evitar pedir foto do auto de infração ou CNH no primeiro contato; perguntar apenas o básico da situação.',
+        `Abrir com Boas-Vindas claras de consultor jurídico sobre ${cfg.situacao_real}, sem burocracia do DETRAN.`,
+        'Inverter os follow-ups: abrir falando da proteção do direito de dirigir sem papéis e deixar a saudação depois.',
         `Solicitar ${cfg.doc_pedir} apenas no fechamento, mantendo clareza sobre prazos e sem prometer anulação.`
       ]
     },
@@ -211,17 +302,25 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Pode ficar totalmente à vontade: nossa conversa aqui é 100% reservada e sem julgamentos.\n\nHoje existe espaço para conversar de forma amigável ou o cenário está mais travado?',
       inviteLead: 'Podemos fazer uma conversa reservada de 10 minutos para eu te ouvir com calma e explicar os caminhos mais tranquilos para o seu caso.',
       confirmNote: 'Não precisa separar nenhuma certidão ou documento agora: vamos só conversar com calma e sigilo.',
-      fu1Hook: 'Respeito totalmente o seu momento. Quando sentir que é uma boa hora, pode responder por aqui no seu ritmo.',
-      fu3Hook: 'Passando de forma discreta só para lembrar que {prazo_urgencia}.',
+      fu0Line: 'Conversar sobre esse assunto em sigilo total ajuda a trazer clareza, e você não precisa separar nenhum papel agora.',
+      fu0Ask: 'Como você está se sentindo em relação a dar esse próximo passo hoje?',
+      fu1Line: 'Ter paz, organização e segurança para proteger quem você ama fica muito mais leve com orientação reservada.',
+      fu1Ask: 'Ainda faz sentido conversarmos com calma sobre o seu caso?',
+      fu2Line: 'Se preferir não escrever mensagens longas agora, pode mandar um áudio reservado ou combinamos uma ligação tranquila no horário mais discreto.',
+      fu2Ask: 'O que fica mais confortável para você?',
+      fu3Line: 'Acompanhamos muitas famílias em momentos delicados parecidos, sempre com sigilo absoluto e foco em reduzir desgastes.',
+      fu3Ask: 'Quer entender em poucos minutos qual o caminho mais sereno para o seu caso?',
+      fu5Line: 'Se orientar antes de tomar decisões importantes traz proteção porque {prazo_urgencia}. Tudo acontece sempre no seu ritmo.',
+      fu5Ask: 'Prefere conversarmos ainda esta semana ou aguardar um pouco mais?',
       callFocus: 'ouvir sua situação com discrição e mostrar o caminho mais seguro para proteger sua paz e sua família',
       gatilhos: [
-        { nome: 'Discrição e Respeito Absoluto', desc: 'Garantir sigilo total em momentos delicados sem jamais expor ou pressionar a pessoa.' },
-        { nome: 'Paz e Organização', desc: 'Mostrar que existe um passo a passo estruturado para resolver o assunto sem desgastes desnecessários.' },
-        { nome: 'Ritmo Humano Sem Papelada', desc: 'Deixar certidões e listas de bens apenas para o momento de formalizar a decisão.' }
+        { nome: 'Discrição e Autoridade Silenciosa', desc: 'Garantir sigilo absoluto e acolhimento maduro sem jamais expor ou pressionar a pessoa.' },
+        { nome: 'Engajamento por Paz e Proteção', desc: 'Conectar ao desejo real de tranquilidade para os filhos e patrimônio com passo a passo organizado.' },
+        { nome: 'Conveniência no Ritmo do Cliente', desc: 'Oferecer áudio ou ligação no horário mais discreto, pedindo certidões apenas no fechamento.' }
       ],
       estrategias: cfg => [
-        `Acolher com discrição logo na primeira frase (${cfg.situacao_real}), sem invadir a dor emocional.`,
-        'Manter perguntas simples e respeitosas sobre o cenário atual, sem pedir certidões ou documentos cedo.',
+        `Receber com Boas-Vindas acolhedoras e sigilosas de consultor jurídico sobre ${cfg.situacao_real}.`,
+        'Nos follow-ups, começar pela discrição e tranquilidade emocional na primeira frase, com saudação depois.',
         `Solicitar ${cfg.doc_pedir} apenas quando o cliente estiver seguro para formalizar o atendimento.`
       ]
     },
@@ -231,18 +330,26 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Tratamos esse assunto com todo cuidado e respeito.\n\nO nosso objetivo aqui é verificar se o seu histórico preenche os requisitos da lei. Esse desconto do Imposto de Renda ainda vem caindo todo mês?',
       inviteLead: 'Posso te ligar por 10 minutinhos para explicar de forma simples como funciona essa conferência e tirar todas as suas dúvidas.',
       confirmNote: 'Não precisa separar exames nem declarações agora: primeiro vamos conversar com calma.',
-      fu1Hook: 'Sem pressa por aqui, passamos apenas para saber se você ainda quer conferir essa isenção.',
-      fu3Hook: 'Passando com respeito só para lembrar um cuidado de prazo: {prazo_urgencia}.',
+      fu0Line: 'Conferir se existe direito à isenção no benefício é um processo simples, respeitoso e sem precisar enviar exames agora.',
+      fu0Ask: 'Esse desconto de Imposto de Renda ainda vem caindo todo mês?',
+      fu1Line: 'Ter alívio legítimo no orçamento da aposentadoria começa por uma verificação simples e transparente do que a lei prevê.',
+      fu1Ask: 'Ainda faz sentido olharmos isso com calma por aqui?',
+      fu2Line: 'Se preferir não digitar no celular, pode mandar um áudio curtinho ou combinamos uma ligação tranquila no horário que preferir.',
+      fu2Ask: 'O que fica mais confortável para você hoje?',
+      fu3Line: 'Atendemos muitos aposentados e pensionistas na mesma situação que nem sabiam que podiam pedir essa análise mesmo sem sintomas atuais.',
+      fu3Ask: 'Quer tirar essa dúvida em poucos minutos e com toda calma?',
+      fu5Line: 'Fazer essa conferência agora ajuda a proteger seus últimos anos porque {prazo_urgencia}.',
+      fu5Ask: 'Vamos conversar rapidinho ainda esta semana?',
       callFocus: 'verificar com clareza se o seu caso preenche os requisitos da lei para isenção e eventual revisão',
       gatilhos: [
-        { nome: 'Respeito e Alívio Legítimo', desc: 'Abordar temas ligados à saúde com delicadeza, sem frieza clínica nem promessas financeiras.' },
-        { nome: 'Direito Pouco Conhecido', desc: 'Esclarecer que mesmo sem sintomas atuais vale conferir o enquadramento previsto em lei.' },
-        { nome: 'Conversa Simples Sem Exames Cedo', desc: 'Não pedir laudos ou declarações no início; focar em perguntas leves sobre o desconto mensal.' }
+        { nome: 'Respeito e Autoridade Silenciosa', desc: 'Abordar saúde com delicadeza e normalizar que outros aposentados na mesma situação buscam essa conferência.' },
+        { nome: 'Engajamento pelo Alívio Legítimo', desc: 'Focar na possibilidade legal de aliviar o orçamento sem nunca prometer restituição garantida.' },
+        { nome: 'Conveniência Acessível', desc: 'Facilitar áudio ou ligação calma, deixando exames e declarações apenas para o fechamento.' }
       ],
       estrategias: cfg => [
-        `Abrir com delicadeza sobre o alívio no benefício (${cfg.situacao_real}), sem citar doença de forma fria ou sensacionalista.`,
-        'Evitar pedir laudos médicos ou declarações de IR no aquecimento; confirmar apenas a rotina do desconto.',
-        `Solicitar ${cfg.doc_pedir} apenas perto do fechamento, mantendo zero promessa de restituição garantida.`
+        `Abrir com Boas-Vindas respeitosas de consultor jurídico sobre ${cfg.situacao_real}, sem frieza clínica.`,
+        'Inverter os follow-ups: começar com alívio e simplicidade na primeira linha e saudação no segundo parágrafo.',
+        `Solicitar ${cfg.doc_pedir} apenas perto do fechamento, mantendo zero promessa financeira.`
       ]
     },
     admin_criminal: {
@@ -251,17 +358,25 @@ window.FluxoStudio = window.FluxoStudio || {};
       qualifyMsg: 'Nosso atendimento aqui é totalmente sigiloso e direto ao ponto.\n\nVocê já tem algum prazo correndo agora ou quer entender com calma quais medidas cabem?',
       inviteLead: 'Podemos falar rápido por 10 minutos para eu entender o cenário com sigilo e te explicar o caminho técnico mais seguro.',
       confirmNote: 'Não precisa enviar nenhum documento agora: primeiro fazemos esse alinhamento rápido com total discrição.',
-      fu1Hook: 'Sei que é um assunto que exige cuidado, sigilo e agilidade.',
-      fu3Hook: 'Passando só por atenção ao tempo: {prazo_urgencia}.',
+      fu0Line: 'Fazer um primeiro alinhamento com sigilo absoluto leva poucos minutos e não exige mandar nenhum papel agora.',
+      fu0Ask: 'Qual ponto mais exige atenção no seu caso hoje?',
+      fu1Line: 'Ter orientação técnica rápida e segura traz calma imediata para agir certo dentro da lei.',
+      fu1Ask: 'Ainda precisa de apoio técnico para esse caso?',
+      fu2Line: 'Se preferir não digitar sobre o assunto, pode mandar um áudio reservado ou fazemos uma ligação rápida agora mesmo.',
+      fu2Ask: 'O que fica mais seguro e prático para você?',
+      fu3Line: 'Acompanhamos situações urgentes e prazos parecidos com frequência, sempre com discrição total e critério técnico.',
+      fu3Ask: 'Quer entender em poucos minutos quais medidas cabem no seu caso?',
+      fu5Line: 'Agir com atenção ao tempo é decisivo porque {prazo_urgencia}. Nossa conversa inicial é imediata e sigilosa.',
+      fu5Ask: 'Vamos fazer esse alinhamento rápido ainda hoje?',
       callFocus: 'analisar a situação com sigilo e agilidade para orientar a defesa técnica dentro do prazo',
       gatilhos: [
-        { nome: 'Sigilo e Segurança Técnica', desc: 'Passar calma, discrição e domínio técnico sem jamais julgar ou expor o cliente.' },
-        { nome: 'Atenção aos Prazos', desc: 'Orientar rapidamente sobre o tempo de defesa sem gerar pânico nem prometer resultados.' },
-        { nome: 'Triagem Rápida Sem Burocracia', desc: 'Confirmar apenas o momento e urgência no início, deixando papéis para o fechamento.' }
+        { nome: 'Sigilo e Autoridade Silenciosa', desc: 'Passar calma, discrição e domínio técnico sem julgar ou expor o cliente.' },
+        { nome: 'Aversão à Perda Ética', desc: 'Lembrar a importância dos prazos curtos sem gerar pânico nem prometer resultados.' },
+        { nome: 'Conveniência Discreta', desc: 'Facilitar áudio reservado ou ligação rápida, pedindo papéis apenas no fechamento.' }
       ],
       estrategias: cfg => [
-        `Passar sigilo e calma logo na abertura (${cfg.situacao_real}), sem expor a situação de forma sensacionalista.`,
-        'Fazer perguntas curtas sobre o momento atual sem exigir editais ou processos nas primeiras mensagens.',
+        `Abrir com Boas-Vindas sigilosas de consultor jurídico sobre ${cfg.situacao_real}, sem tom sensacionalista.`,
+        'Nos follow-ups, abrir direto com sigilo e agilidade sem papéis na primeira frase, deixando a saudação depois.',
         `Pedir ${cfg.doc_pedir} apenas no fechamento da contratação, com transparência total sobre os passos.`
       ]
     }
@@ -274,6 +389,7 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function defTese(cfg) {
     const isB2B = Boolean(cfg.isB2B);
+    const serious = isSeriousNiche(cfg);
     const profile = getAreaProfile(cfg.areaId, isB2B);
 
     const defaultObj2 = isB2B
@@ -312,6 +428,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       label: cfg.label,
       shortLabel: cfg.shortLabel || cfg.label.replace(/\s*\([^)]*\)/g, '').trim(),
       isB2B,
+      isSerious: serious,
       commType: isB2B ? 'B2B' : 'B2C',
       defaultBusinessType: cfg.defaultBusinessType || (cfg.id === 'marketing_juridico' ? 'empresa' : 'escritorio'),
       leadExample: cfg.leadExample || (isB2B ? 'Carlos Eduardo' : 'Maria Aparecida'),
@@ -382,7 +499,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Parcelas de empréstimo e capital de giro pesando no caixa podem ser auditadas antes de qualquer renegociação.',
       oferta: 'auditoria técnica dos contratos bancários da empresa para identificar encargos excessivos',
       dor_principal: 'ver parcelas bancárias e renovações drenando o capital de giro mês após mês',
-      objetivo: 'enxergar os números reais do contrato e avaliar estratégias para aliviar o passivo',
+      objetivo: 'enxergar os números reais da operação bancária e avaliar caminhos para aliviar o caixa da empresa',
       insight_direito: 'muitas empresas renovam capital de giro no automático sem nunca conferir se a taxa aplicada passou bem acima da média de mercado',
       autoridade: 'fazemos auditoria técnica de contratos bancários empresariais antes de sugerir qualquer medida',
       doc_pedir: 'os contratos bancários (CCBs) e o extrato das parcelas pagas',
@@ -555,7 +672,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Quando o dia a dia no trabalho desgasta e há pendências no contrato, vale conferir seus direitos em sigilo antes de tomar qualquer decisão.',
       oferta: 'análise sobre falhas graves da empresa para avaliar saída pela Justiça sem precisar pedir demissão',
       dor_principal: 'não aguentar mais continuar na empresa, mas ter medo de pedir as contas e abrir mão de FGTS e seguro',
-      objetivo: 'verificar se as irregularidades da empresa permitem encerrar o contrato preservando os seus direitos',
+      objetivo: 'verificar se as irregularidades no trabalho permitem encerrar o vínculo preservando os seus direitos',
       insight_direito: 'muita gente pede demissão por cansaço sem saber que falta de depósito de FGTS ou atraso frequente de salário podem abrir caminho para sair sem perder as verbas',
       autoridade: 'orientamos trabalhadores em sigilo antes de assinarem pedido de demissão para evitar decisões irreversíveis',
       doc_pedir: 'extrato do FGTS no aplicativo da Caixa e últimos holerites',
@@ -627,7 +744,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Quando a rotina pesada do trabalho acaba refletindo na saúde, vale entender seus direitos com calma e total sigilo.',
       oferta: 'análise dos exames e da sua atividade profissional para verificar ligação da doença com o trabalho',
       dor_principal: 'conviver com dor na coluna, nos braços ou esgotamento emocional causados pelo esforço no trabalho e ficar sem apoio',
-      objetivo: 'avaliar seus exames e sua função para ver quais proteções e reparações cabem no seu caso',
+      objetivo: 'avaliar a ligação do seu quadro de saúde com a rotina de trabalho e ver quais proteções cabem no seu caso',
       insight_direito: 'pouca gente sabe que mesmo quando a pessoa já tinha alguma predisposição, se o esforço repetitivo ou o ambiente agravaram o quadro, a lei permite analisar responsabilidade',
       autoridade: 'analisamos documentação médica e rotina profissional em conjunto para dar um retorno técnico sincero',
       doc_pedir: 'exames recentes, laudos com CID, receitas e carteira de trabalho',
@@ -723,7 +840,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Passar por um desligamento durante a gestação traz preocupação imediata, e vale conferir suas datas com calma e acolhimento.',
       oferta: 'conferência das datas do exame e do desligamento para orientar os direitos de proteção da gestante',
       dor_principal: 'perder a renda justamente durante a gestação, quando você mais precisa de tranquilidade',
-      objetivo: 'conferir a data provável do início da gravidez frente ao contrato para orientar seus direitos',
+      objetivo: 'conferir a data provável do início da gravidez frente ao desligamento para orientar seus direitos',
       insight_direito: 'muitas mães acham que não têm direito porque só descobriram a gravidez depois da demissão ou estavam na experiência, mas a lei olha a data em que a gestação começou',
       autoridade: 'conferimos rapidamente o exame e a rescisão para te dar clareza imediata sobre o enquadramento legal',
       doc_pedir: 'foto do exame ou ultrassom com as semanas e o termo de demissão',
@@ -798,7 +915,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Ver um empréstimo pessoal multiplicar por causa de juros excessivos acontece com muita gente, e vale avaliar se a taxa cobrada está acima do permitido.',
       oferta: 'cálculo comparativo do seu empréstimo frente à taxa média oficial do Banco Central',
       dor_principal: 'pegar um valor pequeno na hora do aperto e ver que no final vai pagar três ou quatro vezes mais',
-      objetivo: 'conferir a taxa real do contrato para saber se os juros fugiram da média de mercado',
+      objetivo: 'avaliar se a taxa aplicada no seu empréstimo fugiu da média permitida e entender suas opções',
       insight_direito: 'muita gente aceita pagar sem questionar porque assinou o contrato, mas quando a taxa foge muito da média do Banco Central o contrato pode ser revisto',
       autoridade: 'fazemos primeiro a conta exata dos juros do seu contrato para te mostrar se realmente existe abuso',
       doc_pedir: 'o contrato ou extratos bancários mostrando quanto entrou e o valor das parcelas',
@@ -822,7 +939,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Parcelas puxadas no financiamento do carro ou da moto muitas vezes escondem taxas extras do banco que podem ser revisadas.',
       oferta: 'auditoria técnica do contrato de financiamento de veículo (juros, tarifas e seguros embutidos)',
       dor_principal: 'pagar em dia todo mês e sentir que no final vai pagar quase dois carros pelo preço de um',
-      objetivo: 'conferir os encargos do contrato para ver se existe diferença real que justifique revisão',
+      objetivo: 'avaliar se existem encargos excessivos no financiamento do seu veículo e quais caminhos cabem',
       insight_direito: 'além da taxa de juros, muitos contratos de veículos colocam tarifas de cadastro, avaliação e seguros sem o cliente perceber',
       autoridade: 'comparamos o contrato com os índices oficiais antes de recomendar qualquer medida judicial',
       doc_pedir: 'contrato do financiamento ou carnê com valor financiado e parcelas',
@@ -894,7 +1011,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Descobrir um desconto de empréstimo no benefício ou salário sem ter pedido revolta qualquer um, e vale verificar rápido a origem dessa cobrança.',
       oferta: 'análise urgente de descontos de empréstimo não contratado no benefício ou salário',
       dor_principal: 'ter dinheiro descontado todo mês por um empréstimo que você nunca pediu nem assinou',
-      objetivo: 'identificar qual banco lançou esse contrato e orientar as medidas para suspender o desconto',
+      objetivo: 'identificar a origem dessa cobrança que você não reconhece e orientar as medidas para suspender o desconto',
       insight_direito: 'quando alguém não contratou o empréstimo, é o banco quem precisa provar que houve contratação legítima e regular',
       autoridade: 'conferimos o histórico de consignados para localizar exatamente o contrato irregular e orientar a contestação',
       doc_pedir: 'extrato de descontos (Meu INSS ou contracheque) e extrato bancário do período',
@@ -918,7 +1035,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Um desconto mensal no benefício ou contracheque que nunca termina costuma ser sinal de cartão consignado embutido sem explicação clara.',
       oferta: 'auditoria de descontos de cartão consignado na folha para verificar irregularidade na contratação',
       dor_principal: 'pagar todo mês um desconto no benefício achando que era empréstimo normal e ver a dívida não acabar nunca',
-      objetivo: 'conferir no seu extrato se colocaram um cartão consignado sem explicação clara e orientar a revisão',
+      objetivo: 'verificar se incluíram um cartão consignado sem explicação clara e orientar a revisão dessa cobrança',
       insight_direito: 'muita gente pediu um empréstimo consignado normal e só anos depois descobriu que o banco colocou um cartão consignado sem prazo final',
       autoridade: 'revisamos extratos do INSS e contracheques todos os dias para identificar esse tipo de desconto',
       doc_pedir: 'extrato de empréstimos do Meu INSS ou contracheque recente',
@@ -966,7 +1083,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Ter o nome restrito por uma conta já paga ou desconhecida gera um transtorno enorme, e vale avaliar a retirada rápida dessa cobrança.',
       oferta: 'análise da restrição indevida para orientar pedido urgente de retirada do nome e avaliação de reparação',
       dor_principal: 'ter o crédito bloqueado e passar constrangimento por uma dívida que já pagou ou nem conhece',
-      objetivo: 'conferir seus comprovantes e orientar a retirada rápida do apontamento',
+      objetivo: 'entender essa restrição indevida no seu nome e orientar o caminho rápido para regularizar',
       insight_direito: 'quando não há outras restrições legítimas no CPF, a negativação sem dívida real permite pedir urgência na exclusão do nome e avaliar reparação',
       autoridade: 'conferimos seus prints e comprovantes antes de tudo para te orientar com clareza',
       doc_pedir: 'print da consulta no Serasa ou SPC e comprovante de pagamento se tiver',
@@ -990,7 +1107,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'É muito comum o banco incluir seguro ou título junto do empréstimo sem dar escolha livre, e vale conferir se houve cobrança indevida.',
       oferta: 'revisão do contrato bancário para identificar seguros ou títulos embutidos sem escolha livre',
       dor_principal: 'descobrir que pagou mais caro no empréstimo por causa de um seguro que o gerente disse ser obrigatório',
-      objetivo: 'conferir as cláusulas do contrato para avaliar pedido de cancelamento e restituição',
+      objetivo: 'verificar se houve seguro ou produto embutido sem sua escolha livre e orientar o que pode ser revisto',
       insight_direito: 'a Justiça já proíbe bancos de obrigarem o cliente a contratar seguro da própria instituição para liberar crédito',
       autoridade: 'revisamos contratos bancários para separar exatamente o que foi embutido sem autorização livre',
       doc_pedir: 'cópia do contrato ou demonstrativo de valores do empréstimo',
@@ -1089,7 +1206,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Cuidar de quem convive com autismo ou TDAH envolve dedicação diária, e vale verificar com calma se a família preenche os requisitos do apoio mensal do INSS.',
       oferta: 'análise de elegibilidade, laudos e CadÚnico para orientar o pedido assistencial corretamente',
       dor_principal: 'arcar com terapias e cuidados diários sem saber se a família tem direito ao apoio mensal ou após uma negativa do INSS',
-      objetivo: 'conferir laudos, renda da casa e CadÚnico para estruturar o pedido com mais segurança',
+      objetivo: 'verificar com calma se a sua família preenche os requisitos para o apoio mensal do INSS',
       insight_direito: 'muitas famílias desistem achando que a renda passou um pouco do limite, sem saber que gastos comprovados com terapias, remédios e saúde podem ser analisados na Justiça',
       autoridade: 'ajudamos famílias a organizarem laudos e CadÚnico de forma clara antes de enfrentar a avaliação do INSS',
       doc_pedir: 'laudo médico com CID, comprovante do CadÚnico e dados da renda da casa',
@@ -1161,7 +1278,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Quem dedicou a vida ao trabalho na roça tem regras próprias no INSS, e vale verificar com paciência se já fechou os requisitos.',
       oferta: 'levantamento e organização de provas rurais para pedido de aposentadoria no campo',
       dor_principal: 'ter trabalhado a vida inteira na roça e ficar perdido com os papéis que o INSS pede para comprovar',
-      objetivo: 'ver quais documentos da família já servem como prova rural e conferir se você já fechou os requisitos',
+      objetivo: 'verificar com paciência se o tempo trabalhado no campo já preenche os requisitos do INSS',
       insight_direito: 'muita gente do campo desiste achando que precisa de nota fiscal no próprio nome, mas certidões antigas, documento dos pais e declaração do sindicato podem ajudar muito',
       autoridade: 'orientamos trabalhadores rurais na organização das provas para evitar negativas por documento incompleto',
       doc_pedir: 'RG/CPF e documentos antigos que mostrem a atividade na roça (sindicato, notas, certidões)',
@@ -1185,7 +1302,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Anos trabalhados em fábrica com barulho forte, calor ou químicos podem contar de forma diferenciada no INSS, e vale conferir se esse período foi considerado.',
       oferta: 'auditoria de PPPs e períodos especiais na indústria para melhorar ou antecipar a aposentadoria',
       dor_principal: 'trabalhar décadas em fábrica barulhenta ou quente e ver o INSS ignorar esse tempo por erro no documento da empresa',
-      objetivo: 'revisar seus PPPs e períodos trabalhados para verificar o que pode contar como tempo especial',
+      objetivo: 'verificar se os seus anos de trabalho em ambiente industrial podem contar como tempo especial no INSS',
       insight_direito: 'muitos PPPs vêm preenchidos de forma incompleta ou dizendo que o EPI resolveu tudo, o que leva o INSS a cortar anos importantes sem que o trabalhador saiba',
       autoridade: 'auditamos PPPs e carteiras de trabalhadores industriais para corrigir falhas antes de protocolar',
       doc_pedir: 'carteiras de trabalho, extrato CNIS e os PPPs das fábricas onde trabalhou',
@@ -1209,7 +1326,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Quem passou anos na estrada dirigindo caminhão merece atenção especial na contagem do INSS para não deixar tempo de fora.',
       oferta: 'análise previdenciária do tempo de estrada para caminhoneiros registrados ou autônomos',
       dor_principal: 'passar décadas na boleia enfrentando vibração e peso e não saber como comprovar isso no INSS',
-      objetivo: 'conferir seu histórico de contribuições e documentos da estrada para verificar o enquadramento especial',
+      objetivo: 'verificar se o seu tempo de estrada no caminhão preenche os requisitos especiais no INSS',
       insight_direito: 'muitos caminhoneiros autônomos acham que só quem tem carteira assinada consegue analisar tempo especial, quando notas de frete, CNH e laudo também entram na avaliação',
       autoridade: 'analisamos históricos de motoristas CLT e autônomos para orientar quais documentos realmente contam',
       doc_pedir: 'CNH, extrato CNIS, PPPs se registrado ou notas e recibos de frete se autônomo',
@@ -1233,7 +1350,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Não conseguir trabalhar como antes por uma questão de saúde e enfrentar negativa no INSS traz muita insegurança, e vale verificar se o seu caso foi analisado corretamente.',
       oferta: 'análise dos laudos médicos e da carta do INSS para orientar recurso ou ação de benefício por incapacidade',
       dor_principal: 'não ter condições físicas de voltar ao trabalho e ouvir na perícia rápida que estaria apto',
-      objetivo: 'revisar seus exames, laudos e a negativa para organizar o pedido com base técnica sólida',
+      objetivo: 'verificar se os requisitos do INSS foram analisados corretamente diante da sua situação de saúde',
       insight_direito: 'muitos pedidos são negados no INSS por um detalhe simples faltando no laudo médico (como prazo de afastamento ou ligação com a função), e não porque a pessoa não tem direito',
       autoridade: 'olhamos cada detalhe dos seus exames e da carta de indeferimento para orientar o caminho mais seguro',
       doc_pedir: 'laudos e atestados recentes com CID, exames e a carta de negativa do INSS',
@@ -1257,7 +1374,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Quando um acidente deixa alguma limitação no dia a dia, muita gente não sabe que o INSS prevê análise de um apoio mensal mesmo continuando no trabalho.',
       oferta: 'análise de elegibilidade para o benefício mensal do INSS destinado a quem ficou com sequela após acidente',
       dor_principal: 'conviver com uma limitação no corpo depois de um acidente sem saber que pode existir um apoio mensal mesmo trabalhando',
-      objetivo: 'checar seus exames, a data do acidente e seu histórico no INSS para confirmar se existe direito ao benefício',
+      objetivo: 'verificar com calma o seu histórico após o acidente e entender se há direito ao apoio mensal do INSS',
       insight_direito: 'muita gente que sofreu acidente (no trabalho ou até no trânsito) não sabe que a lei prevê análise de um benefício mensal pago mesmo continuando de carteira assinada',
       autoridade: 'conferimos seus exames antigos e sua situação no INSS para confirmar se existe elegibilidade real',
       doc_pedir: 'exames e laudos da lesão, prontuário da época e carteira de trabalho',
@@ -1305,7 +1422,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Mães que trabalham com pesca artesanal têm regras próprias no INSS, e vale verificar com simplicidade o que cabe no seu caso.',
       oferta: 'análise dos comprovantes da pesca artesanal e orientação para pedido no INSS',
       dor_principal: 'esbarrar na burocracia do INSS por causa do registro da pesca ou ter o pedido negado',
-      objetivo: 'conferir seus documentos da pesca para encaminhar o pedido certinho sem dor de cabeça',
+      objetivo: 'verificar com simplicidade se os requisitos do benefício maternidade na pesca artesanal já estão completos',
       insight_direito: 'a pescadora artesanal tem regras próprias como segurada especial e não precisa pagar carnê mensal quando comprova a atividade na pesca',
       autoridade: 'ajudamos mães pescadoras a organizarem as provas da atividade pesqueira de forma simples pelo celular',
       doc_pedir: 'RG/CPF, certidão de nascimento do bebê e comprovantes da pesca ou colônia',
@@ -1329,7 +1446,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Organizar suas contribuições no INSS com calma ajuda a evitar pagamentos desnecessários e escolher o melhor caminho para o seu futuro.',
       oferta: 'estudo matemático completo do seu CNIS com projeção de cenários de aposentadoria',
       dor_principal: 'pagar guia do INSS no escuro sem saber se está contribuindo no valor certo ou deixando lacunas no cadastro',
-      objetivo: 'corrigir falhas no CNIS e traçar um plano claro de contribuição para o melhor retorno futuro',
+      objetivo: 'organizar seu histórico previdenciário e traçar um plano claro de contribuição para o melhor futuro',
       insight_direito: 'muita gente descobre tarde demais que pagou anos acima do necessário ou deixou pendências simples no CNIS que mudam todo o cálculo',
       autoridade: 'montamos estudos previdenciários personalizados com números reais para guiar sua decisão',
       doc_pedir: 'extrato CNIS completo do Meu INSS e carteiras de trabalho',
@@ -1353,7 +1470,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Ficar com a sensação de que a aposentadoria veio abaixo do esperado é muito comum, e vale conferir se os cálculos do INSS foram feitos corretamente.',
       oferta: 'auditoria matemática da carta de concessão para checar erros de cálculo ou períodos esquecidos',
       dor_principal: 'contribuir por anos e receber um benefício abaixo do esperado sem saber se o INSS errou na conta',
-      objetivo: 'auditar a carta de concessão com transparência para ver se existe erro real ou revisão viável',
+      objetivo: 'verificar com transparência se houve erro de cálculo ou períodos esquecidos na sua aposentadoria',
       insight_direito: 'muitos benefícios têm erros simples de cálculo, salários mal lançados ou períodos antigos que ficaram fora da conta do INSS',
       autoridade: 'fazemos sempre o cálculo prévio na carta de concessão antes de recomendar qualquer passo',
       doc_pedir: 'carta de concessão, extrato CNIS e comprovantes antigos se tiver',
@@ -1380,7 +1497,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Precisar cancelar a compra de um imóvel ou lote sem abrir mão do que pagou exige cuidado antes de assinar o termo da construtora.',
       oferta: 'revisão contratual e orientação jurídica para cancelar a compra com proteção dos valores pagos',
       dor_principal: 'precisar encerrar o contrato e ver a construtora querer reter uma fatia enorme do dinheiro que você pagou',
-      objetivo: 'analisar o contrato e calcular o percentual justo antes de assinar qualquer termo de cancelamento',
+      objetivo: 'avaliar o percentual justo de devolução antes de você assinar qualquer cancelamento com a construtora',
       insight_direito: 'muita gente assina o papel pronto da construtora sem saber que cláusulas de perda total ou multas exageradas podem ser questionadas',
       autoridade: 'revisamos contratos e extratos pagos para mostrar exatamente o que a lei prevê antes de qualquer acordo',
       doc_pedir: 'contrato de compra e venda e extrato das parcelas pagas',
@@ -1452,7 +1569,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Deixar a documentação de um imóvel em dia protege o patrimônio da família e evita perder bons negócios por pendência de cartório.',
       oferta: 'diagnóstico documental completo para regularizar matrícula, escritura ou averbação do imóvel',
       dor_principal: 'perder compradores ou travar financiamento porque a papelada do imóvel não está regular no cartório',
-      objetivo: 'descobrir exatamente o que trava a matrícula e conduzir a regularização sem retrabalho',
+      objetivo: 'identificar o que está travando a situação do seu imóvel e orientar a regularização com segurança',
       insight_direito: 'um imóvel sem documentação em dia costuma desvalorizar bastante e afasta qualquer comprador que dependa de financiamento bancário',
       autoridade: 'analisamos toda a cadeia documental antes de ir ao cartório para evitar gastos repetidos',
       doc_pedir: 'contrato de compra, matrícula atual se tiver e carnê de IPTU',
@@ -1479,7 +1596,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Ter um medicamento receitado pelo médico negado pelo plano ou pelo SUS atrasa o cuidado que você precisa, e vale avaliar rápido os caminhos para regularizar.',
       oferta: 'análise prioritária da receita, relatório médico e negativa para avaliar pedido urgente',
       dor_principal: 'estar com o tratamento travado por causa de um remédio caro que o convênio ou o SUS se recusa a liberar',
-      objetivo: 'revisar o relatório médico e orientar os requisitos para pedido judicial de urgência',
+      objetivo: 'entender a recusa do plano ou do SUS e orientar o caminho mais rápido para buscar a liberação do medicamento',
       insight_direito: 'mesmo quando o plano diz que o remédio está fora do rol da ANS, um relatório médico bem detalhado permite avaliar o pedido de urgência na Justiça',
       autoridade: 'revisamos prescrições e negativas com agilidade para orientar o que o relatório precisa demonstrar',
       doc_pedir: 'receita médica, relatório detalhado do médico e a negativa ou protocolo',
@@ -1503,7 +1620,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Depois de vencer a bariátrica, ouvir do plano de saúde que a cirurgia reparadora seria apenas estética frustra muito, e vale revisar a indicação do seu médico.',
       oferta: 'análise do relatório médico e da negativa do convênio para cobertura de cirurgias pós-bariátrica',
       dor_principal: 'sofrer com excesso de pele, assaduras e desconforto físico depois de vencer a obesidade e ouvir negativa do plano',
-      objetivo: 'revisar o laudo médico e orientar o pedido de cobertura pelo convênio',
+      objetivo: 'entender a negativa do convênio e orientar o caminho para buscar a cobertura da cirurgia reparadora',
       insight_direito: 'a Justiça diferencia cirurgia puramente estética de cirurgia reparadora pós-bariátrica, entendendo-a como continuidade do tratamento da obesidade quando há indicação médica',
       autoridade: 'conferimos se o relatório médico descreve bem as complicações físicas para fortalecer a análise',
       doc_pedir: 'laudo do médico detalhando o excesso de pele e incômodos, pedido cirúrgico e negativa do plano',
@@ -1755,7 +1872,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Passar por cancelamento de voo, atraso longo ou bagagem extraviada cansa qualquer passageiro, ainda mais quando o atendimento não resolve.',
       oferta: 'análise rápida dos bilhetes e comprovantes para verificar reembolso e reparação pelo transtorno',
       dor_principal: 'perder horas no aeroporto ou compromissos importantes sem assistência decente da companhia aérea',
-      objetivo: 'avaliar os comprovantes da viagem e orientar se cabe pedido de reembolso e reparação',
+      objetivo: 'entender o transtorno ocorrido na sua viagem e orientar se cabe pedido de reembolso e reparação',
       insight_direito: 'muita gente aceita só a remarcação ou um voucher simples sem saber que cada passageiro da reserva pode ter o transtorno avaliado individualmente',
       autoridade: 'analisamos os prints do voo e gastos extras pelo WhatsApp para te dar uma resposta rápida',
       doc_pedir: 'cartão de embarque, prints do atraso ou cancelamento e recibos de gastos',
@@ -1779,7 +1896,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Perder o acesso à sua rede social e receber só resposta automática do suporte desgasta demais, e existem caminhos rápidos para buscar a recuperação.',
       oferta: 'análise urgente dos prints do bloqueio ou invasão para avaliar pedido judicial de recuperação',
       dor_principal: 'ficar sem sua conta pessoal ou de trabalho travando contatos, vendas e deixando seguidores em risco',
-      objetivo: 'revisar os registros e protocolos para avaliar pedido rápido de devolução do acesso',
+      objetivo: 'entender o bloqueio ou invasão da sua conta e orientar o caminho rápido para buscar a recuperação do acesso',
       insight_direito: 'quando o suporte automático da plataforma ignora o usuário, a via judicial permite solicitar análise de urgência para restabelecer o acesso',
       autoridade: 'avaliamos os prints da invasão ou suspensão e o impacto profissional para agir com rapidez',
       doc_pedir: 'prints do bloqueio ou invasão, nome de usuário e protocolos enviados ao suporte',
@@ -1803,7 +1920,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Pagar por um produto que não chegou ou veio com defeito e ficar preso em protocolos de SAC sem solução cansa qualquer um.',
       oferta: 'análise pelo Código de Defesa do Consumidor para exigir entrega, devolução corrigida ou reparação',
       dor_principal: 'pagar em dia, ficar sem o produto e perder horas no atendimento levando desculpas',
-      objetivo: 'avaliar nota fiscal e protocolos para orientar a medida mais rápida pelo CDC',
+      objetivo: 'entender essa falha na compra e orientar a medida mais rápida para regularizar ou reaver o valor pago',
       insight_direito: 'pelo Código de Defesa do Consumidor, se o defeito passa de 30 dias sem conserto ou o prazo de entrega não é cumprido, você pode escolher receber seu dinheiro de volta corrigido',
       autoridade: 'analisamos nota fiscal, prazo e protocolos do SAC para indicar o caminho mais efetivo',
       doc_pedir: 'nota fiscal ou comprovante de pagamento, prints do pedido e protocolos do SAC',
@@ -1830,7 +1947,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       gancho_abertura: 'Dedicar meses de estudo a um concurso e ser barrado em uma etapa duvidosa exige leitura rápida e técnica dentro do prazo.',
       oferta: 'leitura técnica do edital e da eliminação para avaliar recurso ou medida judicial urgente',
       dor_principal: 'ver anos de estudo ameaçados por uma avaliação desproporcional no TAF, exame médico, psicotécnico ou edital',
-      objetivo: 'checar rapidamente se a banca descumpriu o edital ou agiu com ilegalidade para agir dentro do prazo',
+      objetivo: 'verificar rapidamente se houve ilegalidade na eliminação do concurso para orientar sua defesa no prazo',
       insight_direito: 'a Justiça não corrige prova comum no lugar da banca, mas analisa ilegalidades, falta de motivação e exigências fora do edital ou desproporcionais',
       autoridade: 'cruzamos o edital com o boletim da sua eliminação rapidamente para verificar se existe ilegalidade questionável',
       doc_pedir: 'edital do concurso, resultado da eliminação e recurso administrativo se fez',
@@ -1878,16 +1995,19 @@ window.FluxoStudio = window.FluxoStudio || {};
   function buildB2BTemplates(niche) {
     const c = niche.context;
     const p = getAreaProfile(niche.areaId, true);
+    const roleLabel = niche.id === 'marketing_juridico' ? 'consultor comercial' : 'consultor jurídico';
     return [
       {
         id: 'sc-primeiro-contato',
-        title: 'Primeiro Contato (Lead Novo)',
+        title: 'Boas-Vindas (Acolhimento + Autoridade)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Dia 0 | Entrada',
-        baseBody: `#saudação, #primeiroNome! ${c.gancho_abertura}
+        stageTag: 'Dia 0 | Boas-Vindas',
+        baseBody: `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.
 
-Sou {seu_nome}, {do_negocio} {sua_empresa}. ${c.p1}`
+Sou ${roleLabel} aqui e serei o responsável em te ajudar a {objetivo}.
+
+{abertura_nome}${c.p1}`
       },
       {
         id: 'sc-gerar-conexao',
@@ -1933,60 +2053,70 @@ Fica melhor na sua agenda amanhã às 10h ou às 15h?`
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Qualificação 4/4',
-        baseBody: `Combinado, #primeiroNome! Horário confirmado na agenda {do_negocio} {sua_empresa} ✅
+        baseBody: `Combinado, #primeiroNome! Horário confirmado na agenda {do_negocio} {sua_empresa}.
 
 ${p.confirmNote}`
       },
-      // Follow-up Sem Resposta (D1 a D7)
+      // Follow-up Sem Resposta (Ordem Invertida: Gancho + Quebra na 1ª linha, Saudação no 2º parágrafo)
+      {
+        id: 'sc-fu-d0',
+        title: 'Follow-up Dia 0 (Reapresentação)',
+        category: 'sdr',
+        channel: 'WhatsApp',
+        stageTag: 'Follow-up | Dia 0',
+        baseBody: `${p.fu0Line}
+
+#saudação, #primeiroNome! ${p.fu0Ask}`
+      },
       {
         id: 'sc-fu-d1',
-        title: 'Follow-up Dia 1 (Leveza)',
+        title: 'Follow-up Dia 1 (Engajamento)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 1',
-        baseBody: `#saudação, #primeiroNome! ${p.fu1Hook}
+        baseBody: `${p.fu1Line}
 
-Se preferir, pode me responder em uma frase ou áudio rápido quando respirar por aí.`
+#saudação, #primeiroNome! ${p.fu1Ask}`
       },
       {
         id: 'sc-fu-d2',
-        title: 'Follow-up Dia 2 (Ponto Cego)',
+        title: 'Follow-up Dia 2 (Conveniência)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 2',
-        baseBody: `#saudação, #primeiroNome! Um detalhe importante que lembrei sobre sua operação: {insight_direito}.
+        baseBody: `${p.fu2Line}
 
-Quer que eu te explique em 2 minutos como avaliamos isso na prática?`
+#saudação, #primeiroNome! ${p.fu2Ask}`
       },
       {
         id: 'sc-fu-d3',
-        title: 'Follow-up Dia 3 (Senso de Momento)',
+        title: 'Follow-up Dia 3 (Autoridade Silenciosa)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 3',
-        baseBody: `#primeiroNome, ${p.fu3Hook}
+        baseBody: `${p.fu3Line}
 
-Olhar para isso ainda está nas prioridades da sua gestão agora ou ficou para outro momento?`
+#saudação, #primeiroNome! ${p.fu3Ask}`
       },
       {
         id: 'sc-fu-d5',
-        title: 'Follow-up Dia 5 (Resposta Rápida)',
+        title: 'Follow-up Dia 5 (Aversão à Perda)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 5',
-        baseBody: `#saudação, #primeiroNome! Para não tomar seu tempo, me responde só com um número:
+        baseBody: `${p.fu5Line}
 
-1 quero retomar, 2 estou alinhando internamente ou 3 deixei para depois.`
+#saudação, #primeiroNome! ${p.fu5Ask}`
       },
       {
         id: 'sc-fu-d7',
-        title: 'Follow-up Dia 7 (Pausa Elegante)',
+        title: 'Follow-up Dia 7 (Despedida Estratégica)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 7',
-        baseBody: `#primeiroNome, vou pausar minhas mensagens por aqui para respeitar seu espaço.
+        baseBody: `Vou encerrar esse atendimento por enquanto para respeitar sua agenda e não incomodar no WhatsApp.
 
-Nosso contato {do_negocio} {sua_empresa} fica salvo para quando fizer sentido retomar. Excelentes negócios!`
+#saudação, #primeiroNome! Quando fizer sentido retomar com calma, a porta segue aberta por aqui.`
       },
       // Reunião Marcada / Anti No-Show / Remarcação
       {
@@ -2215,16 +2345,19 @@ Posso enviar o contrato agora no seu WhatsApp (#numero)? Assim que formalizarmos
   function buildB2CTemplates(niche) {
     const c = niche.context;
     const p = getAreaProfile(niche.areaId, false);
+    const confirmMark = niche.isSerious ? '.' : ' ✅';
     return [
       {
         id: 'sc-primeiro-contato',
-        title: 'Primeiro Contato (Lead Novo)',
+        title: 'Boas-Vindas (Acolhimento + Autoridade)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Dia 0 | Entrada',
-        baseBody: `#saudação, #primeiroNome! ${c.gancho_abertura}
+        stageTag: 'Dia 0 | Boas-Vindas',
+        baseBody: `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.
 
-Sou {seu_nome}, {do_negocio} {sua_empresa}. ${c.p1}`
+Sou consultor jurídico aqui e serei o responsável em te ajudar a {objetivo}.
+
+{abertura_nome}${c.p1}`
       },
       {
         id: 'sc-gerar-conexao',
@@ -2270,60 +2403,70 @@ Fica melhor falarmos hoje nessa #periodo-dia ou amanhã às 10h?`
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Qualificação 4/4',
-        baseBody: `Combinado, #primeiroNome! Seu horário com {meu_negocio} {sua_empresa} está confirmado ✅
+        baseBody: `Combinado, #primeiroNome! Seu horário com {meu_negocio} {sua_empresa} está confirmado${confirmMark}
 
 ${p.confirmNote}`
       },
-      // Follow-up Sem Resposta (D1 a D7)
+      // Follow-up Sem Resposta (Ordem Invertida: Gancho + Quebra na 1ª linha, Saudação no 2º parágrafo)
+      {
+        id: 'sc-fu-d0',
+        title: 'Follow-up Dia 0 (Reapresentação)',
+        category: 'sdr',
+        channel: 'WhatsApp',
+        stageTag: 'Follow-up | Dia 0',
+        baseBody: `${p.fu0Line}
+
+#saudação, #primeiroNome! ${p.fu0Ask}`
+      },
       {
         id: 'sc-fu-d1',
-        title: 'Follow-up Dia 1 (Áudio Rápido)',
+        title: 'Follow-up Dia 1 (Engajamento)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 1',
-        baseBody: `#saudação, #primeiroNome! ${p.fu1Hook}
+        baseBody: `${p.fu1Line}
 
-Se ficar mais fácil, pode me responder em uma frase ou áudio curtinho por aqui mesmo.`
+#saudação, #primeiroNome! ${p.fu1Ask}`
       },
       {
         id: 'sc-fu-d2',
-        title: 'Follow-up Dia 2 (Direito que Passa Batido)',
+        title: 'Follow-up Dia 2 (Conveniência)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 2',
-        baseBody: `#saudação, #primeiroNome! Lembrei de você agora porque {insight_direito}.
+        baseBody: `${p.fu2Line}
 
-Quer tirar essa dúvida em 5 minutinhos comigo nessa #periodo-dia?`
+#saudação, #primeiroNome! ${p.fu2Ask}`
       },
       {
         id: 'sc-fu-d3',
-        title: 'Follow-up Dia 3 (Cuidado com Prazo)',
+        title: 'Follow-up Dia 3 (Autoridade Silenciosa)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 3',
-        baseBody: `#primeiroNome, ${p.fu3Hook}
+        baseBody: `${p.fu3Line}
 
-Ainda faz sentido para você esclarecer isso essa semana?`
+#saudação, #primeiroNome! ${p.fu3Ask}`
       },
       {
         id: 'sc-fu-d5',
-        title: 'Follow-up Dia 5 (Sem Pressão)',
+        title: 'Follow-up Dia 5 (Aversão à Perda)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 5',
-        baseBody: `#saudação, #primeiroNome! Só para você ficar tranquilo: {condicao_clara}.
+        baseBody: `${p.fu5Line}
 
-Me manda só um número: 1 ainda quero conversar, 2 estou na correria essa semana ou 3 deixei para depois.`
+#saudação, #primeiroNome! ${p.fu5Ask}`
       },
       {
         id: 'sc-fu-d7',
-        title: 'Follow-up Dia 7 (Pausa Respeitosa)',
+        title: 'Follow-up Dia 7 (Despedida Estratégica)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 7',
-        baseBody: `#primeiroNome, vou encerrar minhas mensagens por aqui para não incomodar no seu WhatsApp.
+        baseBody: `Vou encerrar esse atendimento por enquanto para não tomar seu tempo nem incomodar no WhatsApp.
 
-Quando quiser conversar com calma, é só mandar um oi para {o_negocio} {sua_empresa}. Tudo de bom!`
+#saudação, #primeiroNome! Quando quiser retomar com calma, a porta segue aberta por aqui.`
       },
       // Atendimento Agendado / Anti No-Show / Remarcação
       {
@@ -2618,6 +2761,7 @@ Posso enviar o contrato digital agora no seu WhatsApp (#numero)? Só a partir da
       '{tipo_negocio}': isEmpresa ? 'empresa' : 'escritório',
       '{do_negocio}': isEmpresa ? 'da empresa' : 'do escritório',
       '{no_negocio}': isEmpresa ? 'na empresa' : 'no escritório',
+      '{ao_negocio}': isEmpresa ? 'à empresa' : 'ao escritório',
       '{meu_negocio}': isEmpresa ? 'nossa empresa' : 'nosso escritório',
       '{o_negocio}': isEmpresa ? 'a empresa' : 'o escritório',
       '{pelo_negocio}': isEmpresa ? 'pela empresa' : 'pelo escritório'
@@ -2628,9 +2772,13 @@ Posso enviar o contrato digital agora no seu WhatsApp (#numero)? Só a partir da
     let out = FS.renderBusinessContext ? FS.renderBusinessContext(template, ctx) : String(template || '');
     const c = ctx || {};
     const bizMap = resolveBusinessTypeMap(c.businessType || 'escritorio');
+    const aberturaNome = c.includeLeadName === false
+      ? 'Para começarmos de forma bem simples, como posso te chamar? '
+      : '';
     const extra = Object.assign({}, bizMap, {
+      '{abertura_nome}': aberturaNome,
       '{situacao_real}': c.situacao_real || c.nicho || 'a sua situação',
-      '{gancho_abertura}': c.gancho_abertura || 'Vi que você buscou orientação para resolver essa situação com segurança.',
+      '{gancho_abertura}': c.gancho_abertura || 'Buscar orientação clara ajuda a resolver essa situação com segurança.',
       '{doc_pedir}': c.doc_pedir || 'os documentos principais',
       '{prazo_urgencia}': c.prazo_urgencia || 'agir dentro do prazo ajuda a proteger seus direitos',
       '{condicao_clara}': c.condicao_clara || 'explicamos tudo com transparência antes de qualquer passo',

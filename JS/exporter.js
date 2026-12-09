@@ -1162,8 +1162,8 @@ window.FluxoStudio = window.FluxoStudio || {};
     const entryH = 112;
     drawFlowNode(entryX, y, entryW, entryH, {
       timing: 'Passo 01  |  Imediato (até 5 minutos)',
-      title: 'Primeiro Contato no WhatsApp',
-      desc: 'Primeira frase direta na situação real + pergunta leve (sem pedir documentos).',
+      title: 'Boas-Vindas no WhatsApp',
+      desc: 'Acolhimento + papel de consultor jurídico + pergunta aberta (sem documentos).',
       accent: PALETTE.royal,
       border: PALETTE.royal,
       borderWidth: 1.8,
@@ -1272,33 +1272,33 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     const rightSteps = [
       {
-        timing: 'Dia 1  |  24h sem resposta',
-        title: 'Retomada Facilitada',
-        desc: 'Mensagem leve convidando a responder por texto ou áudio curto.',
+        timing: 'Dia 0 e Dia 1  |  Ordem Invertida',
+        title: 'Reapresentação e Engajamento',
+        desc: '1ª frase no desejo real sem burocracia e saudação no 2º parágrafo.',
         accent: PALETTE.smoke, iconImg: icons.whatsappSmoke
       },
       {
         timing: 'Dia 2  |  48h sem resposta',
-        title: 'Ponto de Clareza',
-        desc: 'Compartilhar um detalhe útil que o cliente costuma desconhecer.',
+        title: 'Conveniência (Áudio ou Ligação)',
+        desc: 'Quebrar falta de tempo oferecendo áudio curto ou ligação rápida.',
         accent: PALETTE.smoke, iconImg: icons.docSmoke
       },
       {
         timing: 'Dia 3  |  72h sem resposta',
-        title: 'Alerta de Prazo',
-        desc: 'Lembrar o impacto do tempo sobre o caso e chamar para decisão.',
+        title: 'Autoridade Silenciosa',
+        desc: 'Normalizar o caso mostrando experiência diária sem prometer resultado.',
         accent: PALETTE.smokeMid, iconImg: icons.clockSmoke
       },
       {
-        timing: 'Dia 5  |  Quebra de Barreira',
-        title: 'Pré-encerramento (1, 2 ou 3)',
-        desc: 'Facilitar o retorno com resposta rápida por número.',
+        timing: 'Dia 5  |  Custo da Inércia',
+        title: 'Aversão à Perda (Ética)',
+        desc: 'Lembrar o impacto do tempo sobre prazos, descontos ou juros.',
         accent: PALETTE.smokeMid, iconImg: icons.whatsappSmoke
       },
       {
-        timing: 'Dia 7 + Mensal  |  Pausa Elegante',
-        title: 'Encerramento e Follow Infinito',
-        desc: 'Encerrar cadência ativa sem insistência e retomar mensalmente.',
+        timing: 'Dia 7 + Mensal  |  Break-up',
+        title: 'Despedida Estratégica',
+        desc: 'Encerrar com educação retirando a pressão e deixando a porta aberta.',
         accent: PALETTE.smokeLight, bg: '#F8FAFC', iconImg: icons.clockSmoke
       }
     ];
