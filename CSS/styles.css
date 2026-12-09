@@ -94,6 +94,7 @@ html, body {
 }
 .tab-btn:hover { color: var(--text); }
 .tab-btn.active { background: var(--elevated); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+.tab-btn[hidden] { display: none !important; }
 
 .tab-count {
   font-size: 10.5px;
@@ -1606,10 +1607,13 @@ textarea.input-clean { resize: vertical; line-height: 1.45; }
 .app-shell[hidden] { display: none !important; }
 
 /* Bloqueio total de Fluxograma e Mapa Mental para contas de Clientes */
+body.role-client .main-tabs [data-tab="flowchart"],
+body.role-client .main-tabs [data-tab="mindmap"],
 body.role-client [data-tab="flowchart"],
 body.role-client [data-tab="mindmap"],
 body.role-client #view-flowchart,
-body.role-client #view-mindmap {
+body.role-client #view-mindmap,
+body.role-client .admin-only-item {
   display: none !important;
 }
 

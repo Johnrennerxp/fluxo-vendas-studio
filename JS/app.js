@@ -4,7 +4,9 @@
 window.FluxoStudio = window.FluxoStudio || {};
 
 (function (FS) {
-  let modulesInitialized = false;
+  let scriptsInitialized = false;
+  let adminBoardsInitialized = false;
+  let globalEventsBound = false;
 
   function init() {
     if (FS.Auth && typeof FS.Auth.init === 'function') {
@@ -18,18 +20,31 @@ window.FluxoStudio = window.FluxoStudio || {};
     FS.Store.reloadForCurrentUser();
     const isClient = Boolean(session && session.role === 'client');
 
-    if (!modulesInitialized) {
-      FS.Flowchart.init();
-      FS.Mindmap.init();
+    if (!scriptsInitialized) {
       FS.Scripts.init();
-      bindGlobalEvents();
-      modulesInitialized = true;
+      scriptsInitialized = true;
     } else {
       FS.Scripts.refreshForUser();
-      if (!isClient) {
+    }
+
+    if (!isClient) {
+      if (!adminBoardsInitialized) {
+        FS.Flowchart.init();
+        FS.Mindmap.init();
+        adminBoardsInitialized = true;
+      } else {
         FS.Flowchart.render();
         FS.Mindmap.render();
       }
+    }
+
+    if (!globalEventsBound) {
+      bindGlobalEvents();
+      globalEventsBound = true;
+    }
+
+    if (FS.Auth && FS.Auth.applyRoleToUI) {
+      FS.Auth.applyRoleToUI();
     }
 
     if (isClient) {
@@ -115,6 +130,9 @@ window.FluxoStudio = window.FluxoStudio || {};
     const isClient = Boolean(FS.Auth && FS.Auth.isClient && FS.Auth.isClient());
     // Bloqueio estrito: contas de clientes só podem acessar a aba Scripts
     const targetTab = isClient ? 'scripts' : tabName;
+    if (isClient && FS.Auth && FS.Auth.applyRoleToUI) {
+      FS.Auth.applyRoleToUI();
+    }
 
     const s = FS.Store.getState();
     s.activeTab = targetTab;

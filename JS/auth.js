@@ -111,7 +111,8 @@ window.FluxoStudio = window.FluxoStudio || {};
                 businessName: cl.businessName,
                 businessType: cl.businessType || 'escritorio',
                 nicheAccessMode: cl.nicheAccessMode || 'restricted',
-                allowedNicheIds: Array.isArray(cl.allowedNicheIds) ? cl.allowedNicheIds : []
+                allowedNicheIds: Array.isArray(cl.allowedNicheIds) ? cl.allowedNicheIds : [],
+                impersonatingFromAdmin: Boolean(parsed.impersonatingFromAdmin)
               };
               return session;
             }
@@ -337,13 +338,37 @@ window.FluxoStudio = window.FluxoStudio || {};
       const tab = btn.dataset.tab;
       if (clientMode && (tab === 'flowchart' || tab === 'mindmap')) {
         btn.hidden = true;
+        btn.style.display = 'none';
+        btn.setAttribute('aria-hidden', 'true');
       } else {
         btn.hidden = false;
+        btn.style.display = '';
+        btn.removeAttribute('aria-hidden');
       }
     });
 
-    if (btnClients) btnClients.hidden = clientMode;
-    if (btnBackAdmin) btnBackAdmin.hidden = !(clientMode && u.impersonatingFromAdmin);
+    ['view-flowchart', 'view-mindmap'].forEach(vid => {
+      const v = document.getElementById(vid);
+      if (!v) return;
+      if (clientMode) {
+        v.hidden = true;
+        v.style.display = 'none';
+        v.classList.remove('active');
+      } else {
+        v.hidden = false;
+        v.style.display = '';
+      }
+    });
+
+    if (btnClients) {
+      btnClients.hidden = clientMode;
+      btnClients.style.display = clientMode ? 'none' : '';
+    }
+    if (btnBackAdmin) {
+      const showBack = clientMode && Boolean(u.impersonatingFromAdmin);
+      btnBackAdmin.hidden = !showBack;
+      btnBackAdmin.style.display = showBack ? '' : 'none';
+    }
 
     if (userBadge) {
       const roleTag = clientMode ? 'Cliente' : 'Admin';
@@ -1024,6 +1049,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     hashPassword,
     openClientsModal,
     closeClientsModal,
+    applyRoleToUI,
     logout
   };
 })(window.FluxoStudio);

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="CSS/styles.css?v=18" />
+  <link rel="stylesheet" href="CSS/styles.css?v=19" />
 </head>
 <body>
   <!-- ========================================================= -->
@@ -96,12 +96,12 @@
         <div class="menu-wrap">
           <button class="icon-btn" id="btnMoreMenu" title="Backup e opções">⋯</button>
           <div class="dropdown-menu" id="moreMenu" hidden>
-            <button class="dropdown-item" id="btnExportJson">Exportar backup (.json)</button>
-            <label class="dropdown-item">
+            <button class="dropdown-item admin-only-item" id="btnExportJson">Exportar backup (.json)</button>
+            <label class="dropdown-item admin-only-item">
               Importar backup (.json)
               <input type="file" id="inputImportJson" accept=".json" hidden />
             </label>
-            <div class="dropdown-sep"></div>
+            <div class="dropdown-sep admin-only-item"></div>
             <button class="dropdown-item danger" id="btnResetAll">Restaurar modelos originais</button>
           </div>
         </div>
@@ -393,7 +393,7 @@
               <div class="editor-meta">
                 <select id="scScriptNicheSelect" class="meta-select meta-select-tese" title="Escolher uma tese específica apenas para este script"></select>
                 <select id="scCategorySelect" class="meta-select">
-                  <option value="sdr">Fluxograma SDR</option>
+                  <option value="sdr">Cadência SDR</option>
                   <option value="atendimento">Atendimento / Call</option>
                   <option value="custom">Personalizado</option>
                 </select>
@@ -595,14 +595,14 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="JS/jspdf.umd.min.js"></script>
-  <script src="JS/data.js?v=18"></script>
-  <script src="JS/niches-db.js?v=18"></script>
-  <script src="JS/auth.js?v=18"></script>
-  <script src="JS/state.js?v=18"></script>
-  <script src="JS/exporter.js?v=18"></script>
-  <script src="JS/flowchart.js?v=18"></script>
-  <script src="JS/mindmap.js?v=18"></script>
-  <script src="JS/scripts.js?v=18"></script>
-  <script src="JS/app.js?v=18"></script>
+  <script src="JS/data.js?v=19"></script>
+  <script src="JS/niches-db.js?v=19"></script>
+  <script src="JS/auth.js?v=19"></script>
+  <script src="JS/state.js?v=19"></script>
+  <script src="JS/exporter.js?v=19"></script>
+  <script src="JS/flowchart.js?v=19"></script>
+  <script src="JS/mindmap.js?v=19"></script>
+  <script src="JS/scripts.js?v=19"></script>
+  <script src="JS/app.js?v=19"></script>
 </body>
 </html>
