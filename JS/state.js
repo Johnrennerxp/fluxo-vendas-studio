@@ -36,7 +36,7 @@ window.FluxoStudio = window.FluxoStudio || {};
           if (!state.activeNicheId) {
             state.activeNicheId = 'marketing_juridico';
           }
-          if (!state.version || state.version < 6) {
+          if (!state.version || state.version < 7) {
             if (FS.NichesDB) {
               const resolved = FS.NichesDB.getNiche(state.activeNicheId);
               state.activeNicheId = resolved.id;
@@ -78,7 +78,7 @@ window.FluxoStudio = window.FluxoStudio || {};
                 state.activeScriptId = state.scripts[0].id;
               }
             }
-            state.version = 6;
+            state.version = 7;
             saveState(false);
           }
           return state;
@@ -109,7 +109,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         defaultGreeting: state.context.defaultGreeting
       });
       state.activeScriptId = state.scripts[0].id;
-      state.version = 6;
+      state.version = 7;
     }
     saveState(false);
     return state;
@@ -168,7 +168,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         defaultGreeting: state.context.defaultGreeting
       });
       state.activeScriptId = state.scripts[0].id;
-      state.version = 6;
+      state.version = 7;
     }
     saveState(true);
     notify();

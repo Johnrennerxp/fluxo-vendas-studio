@@ -598,7 +598,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     document.getElementById('scNewScriptBtn').addEventListener('click', () => {
       const s = FS.Store.getState();
       const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
-      const base = `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\n\n{gancho_abertura}\n\nMe conta por cima como está a sua situação hoje para eu te orientar melhor.`;
+      const base = `#saudação, #primeiroNome! {gancho_abertura}\n\nSou {seu_nome}, {do_negocio} {sua_empresa}. Me conta por cima como está a sua situação hoje para eu te orientar com calma.`;
       const renderCtx = buildFullNicheCtx(s.context, niche);
       createScript({
         title: 'Novo Script Personalizado',
@@ -1157,11 +1157,11 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     const raw = isB2B
       ? (isMeeting
-        ? `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\n\n{gancho_abertura}\n\nQuero entender como isso impacta seu resultado hoje. Faz sentido começarmos?`
-        : `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\n\n{gancho_abertura}\n\nConsegue 15 minutos nessa #periodo-dia ou amanhã para vermos o que cabe no seu caso?`)
+        ? `#saudação, #primeiroNome! {gancho_abertura}\n\nSou {seu_nome}, {do_negocio} {sua_empresa}. Quero entender como isso impacta sua rotina hoje, sem precisar separar nenhum papel agora.`
+        : `#saudação, #primeiroNome! {gancho_abertura}\n\nSou {seu_nome}, {do_negocio} {sua_empresa}. Consegue 15 minutos nessa #periodo-dia ou amanhã para avaliarmos o que cabe no seu caso?`)
       : (isMeeting
-        ? `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\n\n{gancho_abertura}\n\nMe conta com calma o que aconteceu para eu te mostrar seus caminhos com clareza.`
-        : `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.\n\n{gancho_abertura}\n\nSe preferir, pode mandar um áudio rapidinho me contando o que houve.`);
+        ? `#saudação, #primeiroNome! {gancho_abertura}\n\nSou {seu_nome}, {do_negocio} {sua_empresa}. Me conta com calma o que aconteceu para eu te mostrar seus caminhos com clareza.`
+        : `#saudação, #primeiroNome! {gancho_abertura}\n\nSou {seu_nome}, {do_negocio} {sua_empresa}. Se preferir, pode responder em uma frase ou áudio curtinho por aqui mesmo.`);
 
     const fullCtx = buildFullNicheCtx(ctx, niche);
     return FS.NichesDB ? FS.NichesDB.renderNicheTemplate(raw, fullCtx) : FS.renderBusinessContext(raw, fullCtx);
@@ -1254,13 +1254,14 @@ window.FluxoStudio = window.FluxoStudio || {};
     btn.textContent = 'Reescrevendo com Gemini...';
 
     try {
-      const prompt = `Reescreva o script abaixo em português do Brasil natural, como um humano escrevendo no WhatsApp real.
+      const prompt = `Reescreva o script abaixo em português do Brasil natural, como um consultor humano escrevendo no WhatsApp real.
 Regras obrigatórias:
-1. Máximo de 2 a 3 linhas curtas e diretas.
-2. Nunca use travessões (— ou –).
+1. Máximo de 2 a 3 linhas curtas separadas com quebras de parágrafo.
+2. Nunca use travessões (— ou –) e nunca use asteriscos (*).
 3. Não inclua rótulos, instruções internas, títulos ou indicações de tom.
-4. Trate exclusivamente de uma única tese.
-5. Use apenas estas tags se necessário: #nome, #primeiroNome, #numero, #periodo-dia, #saudação, #mencionar-todos.
+4. Não peça documentos nas etapas iniciais e nunca prometa ganho de causa, valores ou aprovação garantida.
+5. Fale a linguagem do cliente, sem citar nome técnico de tese jurídica, tratando exclusivamente de uma única tese.
+6. Use apenas estas tags se necessário: #nome, #primeiroNome, #numero, #periodo-dia, #saudação, #mencionar-todos.
 
 Contexto:
 """${speech || JSON.stringify(s.context)}"""

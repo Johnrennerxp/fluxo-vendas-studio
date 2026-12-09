@@ -1163,7 +1163,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     drawFlowNode(entryX, y, entryW, entryH, {
       timing: 'Passo 01  |  Imediato (até 5 minutos)',
       title: 'Primeiro Contato no WhatsApp',
-      desc: `Envio da abordagem inicial sobre ${niche.context.nicho} com pergunta aberta.`,
+      desc: 'Primeira frase direta na situação real + pergunta leve (sem pedir documentos).',
       accent: PALETTE.royal,
       border: PALETTE.royal,
       borderWidth: 1.8,
@@ -1245,27 +1245,27 @@ window.FluxoStudio = window.FluxoStudio || {};
         accent: PALETTE.royal, iconImg: icons.whatsappRoyal
       },
       {
-        timing: 'Passo 03  |  Qualificação',
-        title: 'Checagem e Documentos',
-        desc: `Confirmar elegibilidade e solicitar ${niche.context.doc_pedir}.`,
-        accent: PALETTE.royal, iconImg: icons.docNavy
+        timing: 'Passo 03  |  Qualificação Leve',
+        title: 'Baixa Fricção (Sem Documentos)',
+        desc: 'Perguntas fáceis sobre rotina e histórico para manter a conversa fluida.',
+        accent: PALETTE.royal, iconImg: icons.whatsappRoyal
       },
       {
         timing: 'Passo 04  |  Agendamento',
         title: niche.isB2B ? 'Convite para Reunião' : 'Convite para Ligação ou Vídeo',
-        desc: 'Propor dois horários objetivos e confirmar o compromisso.',
+        desc: 'Propor dois horários objetivos e confirmar sem exigir papéis antes.',
         accent: PALETTE.navyMid, iconImg: icons.phoneRoyal
       },
       {
         timing: 'Passo 05  |  Dia do Atendimento',
         title: 'Lembrete + Condução na Voz',
-        desc: 'Confirmar presença, ouvir a situação e explicar a atuação.',
+        desc: 'Confirmar presença, ouvir a história com calma e explicar a atuação.',
         accent: PALETTE.navy, bg: '#F1F5F9', iconImg: icons.meetingNavy
       },
       {
-        timing: 'Passo 06  |  Pós-Atendimento (D0 a D8)',
-        title: 'Envio de Contrato e Fechamento',
-        desc: 'Enviar documentação no Dia 0 e acompanhar nos Dias 1, 2, 4, 6 e 8.',
+        timing: 'Passo 06  |  Fechamento (D0 a D8)',
+        title: 'Contrato Digital e Documentos',
+        desc: 'Enviar contrato no Dia 0 e somente aqui solicitar os documentos.',
         accent: PALETTE.royal, bg: '#EFF6FF', border: '#93C5FD', iconImg: icons.checkRoyal
       }
     ];
@@ -1376,7 +1376,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     const halfW = (innerW - 48) / 2;
     ctx.font = `700 12px ${PDF_FONT}`;
     ctx.fillStyle = PALETTE.royal;
-    ctx.fillText('DOCUMENTOS INICIAIS PARA SOLICITAR', mx + 20, footY + 28);
+    ctx.fillText('DOCUMENTOS (PEDIR APENAS NO FECHAMENTO)', mx + 20, footY + 28);
     ctx.font = `500 13.5px ${PDF_FONT}`;
     ctx.fillStyle = PALETTE.smoke;
     const docLns = wrapCanvasText(ctx, niche.context.doc_pedir, halfW - 16, `500 13.5px ${PDF_FONT}`);

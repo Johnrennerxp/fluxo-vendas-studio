@@ -44,8 +44,238 @@ window.FluxoStudio = window.FluxoStudio || {};
     consumidor_geral: 'consumidor_aereo'
   };
 
+  const AREA_PROFILES = {
+    empresarial_b2b: {
+      carePhrase: 'olhamos os números reais antes de sugerir qualquer plano',
+      financialPhrase: 'entender onde existe irregularidade ou margem de melhoria concreta no negócio',
+      qualifyMsg: 'Pelo que você trouxe, vale olharmos os números com calma para entender se há base para agir.\n\nHoje isso já tem gerado impacto direto no seu caixa ou vocês querem se antecipar?',
+      inviteLead: 'Em uma conversa objetiva de 15 minutos, conseguimos avaliar se existe base técnica para agir sem tomar tempo da sua operação.',
+      confirmNote: 'Não precisa separar nenhum documento agora: vamos só alinhar o cenário com clareza na conversa.',
+      fu1Hook: 'Sei que a agenda nessa #periodo-dia é corrida, por isso mantive aqui bem direto.',
+      fu3Hook: 'Decidir com calma faz parte, só vale lembrar que {prazo_urgencia}.',
+      callFocus: 'verificar com clareza se existe base técnica para agir e qual o melhor caminho para a empresa',
+      gatilhos: [
+        { nome: 'Clareza de Gargalo', desc: 'Mostrar rapidamente um ponto cego no caixa ou na operação antes de qualquer oferta.' },
+        { nome: 'Autoridade Consultiva', desc: 'Conversar de igual para igual com o decisor, com critérios técnicos e sem promessas irreais.' },
+        { nome: 'Baixa Fricção no Próximo Passo', desc: 'Convidar para uma conversa curta de 15 minutos sem pedir papéis ou relatórios no início.' }
+      ],
+      estrategias: cfg => [
+        `Abrir já na primeira frase falando do impacto prático (${cfg.situacao_real}), sem apresentação longa ou juridiquês.`,
+        'Manter perguntas simples de rotina nas etapas iniciais, sem pedir contratos ou extratos antes do alinhamento.',
+        `Deixar a solicitação de ${cfg.doc_pedir} apenas para o fechamento, mantendo foco em diagnóstico transparente.`
+      ]
+    },
+    trabalhista: {
+      carePhrase: 'toda conversa aqui é 100% sigilosa e sem expor você no mercado',
+      financialPhrase: 'conferir se os cálculos e direitos do período trabalhado foram respeitados',
+      qualifyMsg: 'Tudo que conversamos aqui fica em total sigilo, sem expor você em nada.\n\nPelo seu relato, vale conferir se os cálculos e direitos do período trabalhado foram respeitados. Você já conversou com alguém sobre isso ou seria a primeira vez?',
+      inviteLead: 'Posso te explicar em uma ligação rápida de 10 minutos, com total sigilo, como funciona essa conferência e o que vale analisar no seu caso.',
+      confirmNote: 'Não precisa separar nenhum papel agora: vamos só conversar com calma para tirar todas as suas dúvidas.',
+      fu1Hook: 'Lembrando que nossa conversa é totalmente sigilosa e sem nenhum compromisso.',
+      fu3Hook: 'Passando só com um cuidado importante para você não sair prejudicado: {prazo_urgencia}.',
+      callFocus: 'conferir se os cálculos e direitos do período trabalhado foram respeitados, sempre com segurança e sigilo',
+      gatilhos: [
+        { nome: 'Segurança e Sigilo Absoluto', desc: 'Remover o medo de represália ou de se queimar no mercado antes de avançar na conversa.' },
+        { nome: 'Justiça pelo Esforço Dedicado', desc: 'Focar em conferir se os cálculos e direitos foram respeitados, sem atacar a empresa nem prometer valores.' },
+        { nome: 'Conversa Leve de Rotina', desc: 'Fazer perguntas simples sobre horários, registro e saída, deixando documentos apenas para o fechamento.' }
+      ],
+      estrategias: cfg => [
+        `Começar pela rotina real (${cfg.situacao_real}) passando segurança e sigilo, sem estimular raiva contra o antigo empregador.`,
+        'Evitar pedir carteira de trabalho, holerites ou prints no começo; usar perguntas fáceis sobre horários e acerto.',
+        `Solicitar ${cfg.doc_pedir} somente quando o cliente decidir avançar para formalização do contrato.`
+      ]
+    },
+    bancario: {
+      carePhrase: 'isso acontece com muita gente e não é culpa sua, pois bancos frequentemente aplicam cobranças ou falhas que precisam ser revistas',
+      financialPhrase: 'avaliar se há cobrança indevida ou juros acima do permitido e entender as opções para proteger sua renda',
+      qualifyMsg: 'Fica tranquilo que isso acontece com muita gente e não é culpa sua. Bancos frequentemente aplicam encargos ou falhas que passam despercebidos.\n\nHoje esse valor ainda está saindo todo mês ou você já tentou resolver direto com o banco?',
+      inviteLead: 'Em uma conversa rápida de 10 minutos, conseguimos avaliar se há cobrança indevida e te mostrar as opções para proteger sua renda com segurança.',
+      confirmNote: 'Não precisa procurar contrato nem extrato agora: na conversa eu te explico tudo primeiro de forma bem simples.',
+      fu1Hook: 'Sei como assunto de banco dá dor de cabeça, por isso quero deixar esse passo bem leve para você.',
+      fu3Hook: 'Passando com um cuidado importante para proteger sua renda: {prazo_urgencia}.',
+      callFocus: 'avaliar se há cobrança indevida ou juros acima do permitido e mostrar as opções para proteger sua renda',
+      gatilhos: [
+        { nome: 'Alívio Sem Culpa ou Julgamento', desc: 'Tratar a situação como falha ou excesso do banco, removendo qualquer vergonha do cliente.' },
+        { nome: 'Proteção da Renda e Patrimônio', desc: 'Mostrar caminho organizado para revisar cobranças sem prometer cancelamento de dívida ou devolução garantida.' },
+        { nome: 'Baixa Fricção Inicial', desc: 'Perguntar apenas impacto prático mensal (se ainda desconta, há quanto tempo) sem exigir extratos no início.' }
+      ],
+      estrategias: cfg => [
+        `Abrir direto no alívio prático (${cfg.situacao_real}) sem fazer o cliente parecer descuidado ou inadimplente.`,
+        'Não pedir extratos, contratos ou boletins no primeiro contato; manter perguntas simples sobre o impacto mensal.',
+        `Pedir ${cfg.doc_pedir} apenas perto do fechamento, mantendo equilíbrio financeiro e zero promessa de resultado.`
+      ]
+    },
+    previdenciario: {
+      carePhrase: 'vamos olhar a sua história com calma, paciência e respeito total',
+      financialPhrase: 'verificar se os requisitos do INSS foram analisados corretamente no seu caso',
+      qualifyMsg: 'Vamos olhar a sua situação com calma e clareza, passo a passo.\n\nO nosso papel aqui é verificar se os requisitos do INSS foram analisados corretamente no seu caso. Você prefere que eu te explique por áudio curto ou em uma ligação tranquila?',
+      inviteLead: 'Posso te ligar por 10 minutinhos para ouvir seu histórico com paciência e explicar em linguagem simples o que cabe verificar no INSS.',
+      confirmNote: 'Não precisa se preocupar com papéis ou exames agora: vamos só conversar com calma para tirar suas dúvidas.',
+      fu1Hook: 'Sem pressa nenhuma por aqui. Sabemos que a rotina pede calma.',
+      fu3Hook: 'Passando com carinho e respeito só para lembrar um cuidado importante: {prazo_urgencia}.',
+      callFocus: 'verificar com paciência se os requisitos do INSS foram analisados corretamente no seu caso',
+      gatilhos: [
+        { nome: 'Respeito, Paciência e Clareza', desc: 'Acolher questões de saúde, idade ou família sem frieza clínica e sem dramatizar a condição da pessoa.' },
+        { nome: 'Estabilidade e Caminho Organizado', desc: 'Focar em conferir os requisitos do INSS corretamente, sem nunca prometer benefício ou atrasados.' },
+        { nome: 'Acesso Simples Sem Burocracia', desc: 'Perguntar apenas o histórico prático (se já pediu no INSS ou faz acompanhamento) sem exigir laudos cedo.' }
+      ],
+      estrategias: cfg => [
+        `Iniciar com acolhimento sereno sobre a rotina real (${cfg.situacao_real}), sem termos técnicos nem tom dramático.`,
+        'Não pedir CNIS, laudos médicos ou carteira de trabalho no aquecimento; manter perguntas fáceis sobre o histórico.',
+        `Solicitar ${cfg.doc_pedir} apenas no momento do fechamento, com orientação clara e sem prometer concessão.`
+      ]
+    },
+    consumidor: {
+      carePhrase: 'sei como cansa perder tempo em SAC sem resolver nada, por isso aqui somos bem práticos',
+      financialPhrase: 'buscar a regularização rápida da situação e avaliar a reparação pelo transtorno',
+      qualifyMsg: 'Sei como desgasta tentar resolver no atendimento da empresa e só receber desculpas.\n\nA empresa chegou a dar alguma solução concreta para você ou o problema continua pendente?',
+      inviteLead: 'Em uma conversa rápida de 10 minutos, te mostro o caminho mais prático para buscar a regularização e avaliar se cabe reparação pelo transtorno.',
+      confirmNote: 'Não precisa juntar protocolos nem notas agora: primeiro te explico como funciona de forma bem direta.',
+      fu1Hook: 'Sem enrolação nem protocolo longo: passamos só para ver se o assunto ainda está pendente.',
+      fu3Hook: 'Passando só para você não deixar esse transtorno esfriar: {prazo_urgencia}.',
+      callFocus: 'buscar a regularização rápida da situação e avaliar a reparação cabível pelo transtorno',
+      gatilhos: [
+        { nome: 'Praticidade Pós-SAC', desc: 'Validar o aborrecimento com sobriedade e oferecer agilidade para quem cansou de protocolos sem resposta.' },
+        { nome: 'Regularização + Equilíbrio', desc: 'Focar em resolver o transtorno rapidamente e avaliar a reparação cabível sem promessas irreais.' },
+        { nome: 'Resposta em 5 Segundos', desc: 'Perguntar objetivamente se o problema ainda está pendente, deixando comprovantes apenas para o fechamento.' }
+      ],
+      estrategias: cfg => [
+        `Validar o desgaste com sobriedade logo na abertura (${cfg.situacao_real}) sem inflamar raiva nem usar juridiquês.`,
+        'Fazer perguntas objetivas sobre se a empresa resolveu ou não, sem pedir notas fiscais ou prints no início.',
+        `Deixar o envio de ${cfg.doc_pedir} para a etapa final de formalização, mantendo zero promessa de dano moral.`
+      ]
+    },
+    saude: {
+      carePhrase: 'em assunto de saúde a prioridade é resolver com agilidade, respeito e sem burocracia',
+      financialPhrase: 'buscar a regularização rápida da cobertura e avaliar o que é devido no seu caso',
+      qualifyMsg: 'Em saúde ninguém deveria ficar travado em burocracia de convênio.\n\nO plano ou o órgão chegou a dar algum retorno definitivo ou a autorização continua parada?',
+      inviteLead: 'Posso falar com você em 10 minutinhos para entender a urgência e explicar com clareza quais caminhos existem para buscar essa liberação.',
+      confirmNote: 'Não precisa enviar exames nem documentos agora: primeiro vamos conversar rápido para orientar você.',
+      fu1Hook: 'Sei que sua atenção está voltada ao cuidado com a saúde, por isso mantive tudo bem simples por aqui.',
+      fu3Hook: 'Passando com atenção porque em saúde o tempo importa: {prazo_urgencia}.',
+      callFocus: 'entender a urgência médica e explicar com clareza os caminhos para buscar a regularização da cobertura',
+      gatilhos: [
+        { nome: 'Acolhimento com Agilidade', desc: 'Tratar questões de saúde com respeito humano, sem frieza clínica e sem dramatização.' },
+        { nome: 'Praticidade Contra Burocracia', desc: 'Mostrar um caminho organizado para quem já cansou de negativas e protocolos sem solução.' },
+        { nome: 'Baixa Fricção no Contato', desc: 'Confirmar se a autorização segue parada antes de pedir qualquer relatório médico no fechamento.' }
+      ],
+      estrategias: cfg => [
+        `Abrir com respeito e praticidade sobre a negativa (${cfg.situacao_real}), sem dramatizar o quadro de saúde.`,
+        'Evitar pedir relatórios médicos, receitas ou negativas escritas no primeiro contato; focar no status atual.',
+        `Pedir ${cfg.doc_pedir} apenas perto do fechamento, com total transparência e sem prometer liminar garantida.`
+      ]
+    },
+    imobiliario: {
+      carePhrase: 'cuidar de um imóvel envolve patrimônio construído com esforço, por isso analisamos tudo com calma',
+      financialPhrase: 'verificar se existe irregularidade no contrato ou na documentação e proteger seu patrimônio',
+      qualifyMsg: 'Imóvel envolve patrimônio construído com muito esforço, então vale olhar cada detalhe antes de assinar qualquer coisa.\n\nVocê já recebeu alguma proposta da outra parte ou ainda está avaliando o melhor caminho?',
+      inviteLead: 'Em uma conversa rápida de 10 minutos, te explico com clareza quais opções existem para proteger seu patrimônio sem dor de cabeça.',
+      confirmNote: 'Não precisa separar contrato nem matrícula agora: primeiro alinhamos o cenário na conversa.',
+      fu1Hook: 'Sem pressa por aqui, passamos apenas para saber se esse assunto do imóvel continua aberto.',
+      fu3Hook: 'Passando só com um ponto importante para proteger seu patrimônio: {prazo_urgencia}.',
+      callFocus: 'analisar a situação do imóvel com segurança para proteger seu patrimônio e orientar o melhor caminho',
+      gatilhos: [
+        { nome: 'Proteção Patrimonial', desc: 'Conectar com o desejo real de preservar o investimento e ter tranquilidade jurídica sobre o imóvel.' },
+        { nome: 'Clareza Antes de Assinar', desc: 'Evitar que o cliente aceite acordos ruins ou gaste duas vezes por falta de orientação prévia.' },
+        { nome: 'Sem Papelada no Início', desc: 'Fazer perguntas simples sobre o momento do imóvel e pedir contrato ou matrícula apenas no fechamento.' }
+      ],
+      estrategias: cfg => [
+        `Começar direto na tranquilidade patrimonial (${cfg.situacao_real}), traduzindo qualquer termo de cartório para o dia a dia.`,
+        'Não solicitar contratos, matrículas ou extratos nas primeiras mensagens; manter perguntas leves e diretas.',
+        `Solicitar ${cfg.doc_pedir} apenas no fechamento, explicando etapas e critérios sem prometer resultados.`
+      ]
+    },
+    transito: {
+      carePhrase: 'quem depende de dirigir no dia a dia precisa de orientação clara e rápida dentro do prazo',
+      financialPhrase: 'verificar se existe irregularidade formal na autuação e entender o que cabe na defesa',
+      qualifyMsg: 'Quem depende da direção no dia a dia não pode arriscar ficar sem resposta dentro do prazo.\n\nVocê chegou a protocolar alguma defesa antes ou essa é a primeira vez que está olhando o caso?',
+      inviteLead: 'Em uma conversa rápida de 10 minutos, te explico como funciona a conferência técnica da notificação e quais etapas existem.',
+      confirmNote: 'Não precisa mandar foto da carta nem da CNH agora: na conversa eu te explico tudo primeiro.',
+      fu1Hook: 'Passando rapidinho só para você não perder o prazo da notificação.',
+      fu3Hook: 'Um cuidado rápido para proteger seu direito de dirigir: {prazo_urgencia}.',
+      callFocus: 'verificar se existem falhas formais na autuação e explicar as etapas técnicas de defesa dentro do prazo',
+      gatilhos: [
+        { nome: 'Tranquilidade para Dirigir', desc: 'Falar direto com quem precisa da CNH no trabalho e na rotina, sem causar alarme.' },
+        { nome: 'Auditoria Técnica Real', desc: 'Diferenciar defesa técnica de modelos genéricos sem nunca prometer anulação garantida.' },
+        { nome: 'Agilidade Sem Fricção', desc: 'Confirmar apenas o momento do prazo nas primeiras trocas e pedir fotos da notificação no fechamento.' }
+      ],
+      estrategias: cfg => [
+        `Abrir falando direto da proteção do direito de dirigir (${cfg.situacao_real}) sem termos burocráticos do DETRAN.`,
+        'Evitar pedir foto do auto de infração ou CNH no primeiro contato; perguntar apenas o básico da situação.',
+        `Solicitar ${cfg.doc_pedir} apenas no fechamento, mantendo clareza sobre prazos e sem prometer anulação.`
+      ]
+    },
+    familia: {
+      carePhrase: 'tratamos assuntos de família com total discrição, respeito e zero exposição',
+      financialPhrase: 'entender qual o caminho mais organizado e seguro para proteger você, os filhos e o patrimônio',
+      qualifyMsg: 'Pode ficar totalmente à vontade: nossa conversa aqui é 100% reservada e sem julgamentos.\n\nHoje existe espaço para conversar de forma amigável ou o cenário está mais travado?',
+      inviteLead: 'Podemos fazer uma conversa reservada de 10 minutos para eu te ouvir com calma e explicar os caminhos mais tranquilos para o seu caso.',
+      confirmNote: 'Não precisa separar nenhuma certidão ou documento agora: vamos só conversar com calma e sigilo.',
+      fu1Hook: 'Respeito totalmente o seu momento. Quando sentir que é uma boa hora, pode responder por aqui no seu ritmo.',
+      fu3Hook: 'Passando de forma discreta só para lembrar que {prazo_urgencia}.',
+      callFocus: 'ouvir sua situação com discrição e mostrar o caminho mais seguro para proteger sua paz e sua família',
+      gatilhos: [
+        { nome: 'Discrição e Respeito Absoluto', desc: 'Garantir sigilo total em momentos delicados sem jamais expor ou pressionar a pessoa.' },
+        { nome: 'Paz e Organização', desc: 'Mostrar que existe um passo a passo estruturado para resolver o assunto sem desgastes desnecessários.' },
+        { nome: 'Ritmo Humano Sem Papelada', desc: 'Deixar certidões e listas de bens apenas para o momento de formalizar a decisão.' }
+      ],
+      estrategias: cfg => [
+        `Acolher com discrição logo na primeira frase (${cfg.situacao_real}), sem invadir a dor emocional.`,
+        'Manter perguntas simples e respeitosas sobre o cenário atual, sem pedir certidões ou documentos cedo.',
+        `Solicitar ${cfg.doc_pedir} apenas quando o cliente estiver seguro para formalizar o atendimento.`
+      ]
+    },
+    tributario: {
+      carePhrase: 'tratamos esse assunto com respeito à sua saúde e clareza total sobre o que a lei prevê',
+      financialPhrase: 'verificar se o seu caso preenche os requisitos legais de isenção e eventual revisão',
+      qualifyMsg: 'Tratamos esse assunto com todo cuidado e respeito.\n\nO nosso objetivo aqui é verificar se o seu histórico preenche os requisitos da lei. Esse desconto do Imposto de Renda ainda vem caindo todo mês?',
+      inviteLead: 'Posso te ligar por 10 minutinhos para explicar de forma simples como funciona essa conferência e tirar todas as suas dúvidas.',
+      confirmNote: 'Não precisa separar exames nem declarações agora: primeiro vamos conversar com calma.',
+      fu1Hook: 'Sem pressa por aqui, passamos apenas para saber se você ainda quer conferir essa isenção.',
+      fu3Hook: 'Passando com respeito só para lembrar um cuidado de prazo: {prazo_urgencia}.',
+      callFocus: 'verificar com clareza se o seu caso preenche os requisitos da lei para isenção e eventual revisão',
+      gatilhos: [
+        { nome: 'Respeito e Alívio Legítimo', desc: 'Abordar temas ligados à saúde com delicadeza, sem frieza clínica nem promessas financeiras.' },
+        { nome: 'Direito Pouco Conhecido', desc: 'Esclarecer que mesmo sem sintomas atuais vale conferir o enquadramento previsto em lei.' },
+        { nome: 'Conversa Simples Sem Exames Cedo', desc: 'Não pedir laudos ou declarações no início; focar em perguntas leves sobre o desconto mensal.' }
+      ],
+      estrategias: cfg => [
+        `Abrir com delicadeza sobre o alívio no benefício (${cfg.situacao_real}), sem citar doença de forma fria ou sensacionalista.`,
+        'Evitar pedir laudos médicos ou declarações de IR no aquecimento; confirmar apenas a rotina do desconto.',
+        `Solicitar ${cfg.doc_pedir} apenas perto do fechamento, mantendo zero promessa de restituição garantida.`
+      ]
+    },
+    admin_criminal: {
+      carePhrase: 'nosso atendimento é ágil, técnico e 100% sigiloso do começo ao fim',
+      financialPhrase: 'analisar rapidamente o que aconteceu para orientar a defesa técnica dentro do prazo',
+      qualifyMsg: 'Nosso atendimento aqui é totalmente sigiloso e direto ao ponto.\n\nVocê já tem algum prazo correndo agora ou quer entender com calma quais medidas cabem?',
+      inviteLead: 'Podemos falar rápido por 10 minutos para eu entender o cenário com sigilo e te explicar o caminho técnico mais seguro.',
+      confirmNote: 'Não precisa enviar nenhum documento agora: primeiro fazemos esse alinhamento rápido com total discrição.',
+      fu1Hook: 'Sei que é um assunto que exige cuidado, sigilo e agilidade.',
+      fu3Hook: 'Passando só por atenção ao tempo: {prazo_urgencia}.',
+      callFocus: 'analisar a situação com sigilo e agilidade para orientar a defesa técnica dentro do prazo',
+      gatilhos: [
+        { nome: 'Sigilo e Segurança Técnica', desc: 'Passar calma, discrição e domínio técnico sem jamais julgar ou expor o cliente.' },
+        { nome: 'Atenção aos Prazos', desc: 'Orientar rapidamente sobre o tempo de defesa sem gerar pânico nem prometer resultados.' },
+        { nome: 'Triagem Rápida Sem Burocracia', desc: 'Confirmar apenas o momento e urgência no início, deixando papéis para o fechamento.' }
+      ],
+      estrategias: cfg => [
+        `Passar sigilo e calma logo na abertura (${cfg.situacao_real}), sem expor a situação de forma sensacionalista.`,
+        'Fazer perguntas curtas sobre o momento atual sem exigir editais ou processos nas primeiras mensagens.',
+        `Pedir ${cfg.doc_pedir} apenas no fechamento da contratação, com transparência total sobre os passos.`
+      ]
+    }
+  };
+
+  function getAreaProfile(areaId, isB2B) {
+    if (isB2B) return AREA_PROFILES.empresarial_b2b;
+    return AREA_PROFILES[areaId] || AREA_PROFILES.consumidor;
+  }
+
   function defTese(cfg) {
     const isB2B = Boolean(cfg.isB2B);
+    const profile = getAreaProfile(cfg.areaId, isB2B);
+
     const defaultObj2 = isB2B
       ? {
           objecao: 'Preciso alinhar com meu sócio ou financeiro antes de decidir.',
@@ -53,7 +283,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         }
       : {
           objecao: 'Agora estou apertado e tenho medo de precisar pagar alto logo de início.',
-          quebra: 'Fica tranquilo quanto a isso. Primeiro olhamos os detalhes do seu caso para você saber com clareza se vale avançar, e explicamos todas as condições sem surpresa antes de qualquer assinatura.'
+          quebra: 'Fica tranquilo quanto a isso. Primeiro conversamos para entender se há base no seu caso e explicamos todas as condições com transparência total antes de qualquer assinatura.'
         };
 
     const defaultObj3 = isB2B
@@ -72,29 +302,8 @@ window.FluxoStudio = window.FluxoStudio || {};
       cfg.obj3 || defaultObj3
     ];
 
-    const gatilhos = cfg.gatilhos || (isB2B
-      ? [
-          { nome: 'Clareza de Gargalo', desc: 'Mostrar um ponto cego no caixa ou na operação que custa dinheiro silenciosamente.' },
-          { nome: 'Autoridade Consultiva', desc: 'Falar de igual para igual com o decisor, trazendo leitura prática antes de oferecer proposta.' },
-          { nome: 'Baixo Atrito no Próximo Passo', desc: 'Convidar para uma conversa curta e objetiva de 15 a 20 minutos, sem compromisso engessado.' }
-        ]
-      : [
-          { nome: 'Curiosidade sobre Direito Pouco Conhecido', desc: 'Trazer uma informação útil que surpreende o cliente e desperta vontade real de responder.' },
-          { nome: 'Empatia com a Situação Real', desc: 'Falar da dor do dia a dia com palavras simples, nunca usando nome técnico de tese jurídica.' },
-          { nome: 'Facilidade e Aversão à Perda', desc: 'Facilitar a resposta (até por áudio curto) lembrando o cuidado com prazos sem gerar pânico.' }
-        ]);
-
-    const estrategias = cfg.estrategias || (isB2B
-      ? [
-          `Abrir a conversa pelo impacto prático (${cfg.situacao_real}) em vez de despejar apresentação institucional.`,
-          `Usar a primeira resposta para quantificar o cenário antes de sugerir reunião e pedir ${cfg.doc_pedir}.`,
-          'Conduzir o fechamento na reunião por vídeo com foco em diagnóstico transparente e critérios objetivos.'
-        ]
-      : [
-          `Iniciar falando exatamente do que a pessoa está vivendo (${cfg.situacao_real}), sem mencionar nome técnico da tese.`,
-          'Enviar uma pergunta leve por vez para parecer uma conversa humana de WhatsApp, nunca um questionário.',
-          `Levar para ligação ou áudio rápido assim que o cliente responder, usando ${cfg.doc_pedir} para dar clareza no próximo passo.`
-        ]);
+    const gatilhos = cfg.gatilhos || profile.gatilhos;
+    const estrategias = cfg.estrategias || profile.estrategias(cfg);
 
     return {
       id: cfg.id,
@@ -145,7 +354,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Dr. Marcos Silva',
       keywords: 'agencia marketing juridico advocacia leads trafego captacao clientes b2b',
       situacao_real: 'atrair clientes qualificados pelo digital sem depender só de indicação',
-      gancho_abertura: 'Vi que você busca uma forma mais previsível de trazer clientes qualificados pelo digital.',
+      gancho_abertura: 'Depender só de indicação deixa a entrada de clientes muito imprevisível, e existe um jeito organizado de mudar isso.',
       oferta: 'estruturação de aquisição digital e processo comercial no WhatsApp',
       dor_principal: 'depender só de indicação e ver a entrada de contratos oscilar de um mês para o outro',
       objetivo: 'criar uma rotina constante de atendimentos com clientes realmente prontos para contratar',
@@ -170,7 +379,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Carlos Eduardo',
       keywords: 'revisional dividas bancarias empresas pj capital de giro juros ccb b2b',
       situacao_real: 'parcelas de banco e capital de giro pesando no caixa da empresa',
-      gancho_abertura: 'Vi que as parcelas de empréstimo ou capital de giro da empresa têm apertado o caixa por aí.',
+      gancho_abertura: 'Parcelas de empréstimo e capital de giro pesando no caixa podem ser auditadas antes de qualquer renegociação.',
       oferta: 'auditoria técnica dos contratos bancários da empresa para identificar encargos excessivos',
       dor_principal: 'ver parcelas bancárias e renovações drenando o capital de giro mês após mês',
       objetivo: 'enxergar os números reais do contrato e avaliar estratégias para aliviar o passivo',
@@ -195,7 +404,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Roberto Mendes',
       keywords: 'execucao fiscal divida ativa cda penhora sisbajud bloqueio tributario empresas b2b',
       situacao_real: 'cobrança judicial de impostos em dívida ativa ameaçando o caixa da empresa',
-      gancho_abertura: 'Vi que chegou uma cobrança fiscal da empresa que precisa de atenção para proteger o caixa.',
+      gancho_abertura: 'Receber uma cobrança fiscal exige calma e revisão técnica rápida antes de assinar qualquer parcelamento.',
       oferta: 'auditoria da cobrança fiscal e estruturação da defesa técnica para proteger empresa e sócios',
       dor_principal: 'ficar vulnerável a bloqueio de contas bancárias ou penhora de bens por cobrança fiscal',
       objetivo: 'checar nulidades ou prescrições na cobrança e proteger a continuidade da operação',
@@ -220,7 +429,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Thiago Almeida',
       keywords: 'registro de marca inpi nome logotipo propriedade industrial patente b2b',
       situacao_real: 'proteger o nome e o logotipo do negócio contra cópias ou perda de uso',
-      gancho_abertura: 'Vi que você quer proteger o nome da sua marca antes que outra empresa registre primeiro.',
+      gancho_abertura: 'Construir o nome da sua empresa leva anos, e conferir a proteção oficial evita surpresas lá na frente.',
       oferta: 'pesquisa de viabilidade e condução completa do pedido de proteção da marca no INPI',
       dor_principal: 'investir anos construindo nome e clientela sem ter a propriedade oficial da marca',
       objetivo: 'conferir se o nome está livre nas classes certas e protocolar a proteção com segurança',
@@ -247,7 +456,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Lucas Pereira',
       keywords: 'trabalhista vinculo empregaticio sem carteira assinada pj registro clt',
       situacao_real: 'trabalhar sem carteira assinada cumprindo horário e ordens fixas',
-      gancho_abertura: 'Vi que você falou com a gente depois de trabalhar um tempo sem registro na carteira.',
+      gancho_abertura: 'Trabalhar sem registro gera bastante insegurança, e toda conversa aqui acontece com sigilo total.',
       oferta: 'análise trabalhista sobre período sem registro para levantar direitos como FGTS, férias e décimo terceiro',
       dor_principal: 'dar o seu melhor todo dia como funcionário fixo e sair de mãos vazias sem registro nem FGTS',
       objetivo: 'entender se a sua rotina preenche os critérios de emprego e ver o que pode ter ficado para trás',
@@ -271,7 +480,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Diego Nascimento',
       keywords: 'trabalhista vinculo garcom garcons bar restaurante freelancer diarista',
       situacao_real: 'trabalhar fixo como garçom sem carteira assinada em bar ou restaurante',
-      gancho_abertura: 'Vi que você chamou a gente porque trabalhou fixo em bar ou restaurante sem assinar carteira.',
+      gancho_abertura: 'Quem faz escala fixa em bar ou restaurante sem registro muitas vezes fica em dúvida sobre o que é devido no período, e aqui conversamos em sigilo.',
       oferta: 'avaliação trabalhista para garçons que cumprem escala semanal fixa sem registro',
       dor_principal: 'virar noite, feriado e fim de semana como fixo da casa sem receber férias, décimo terceiro ou FGTS',
       objetivo: 'conferir se a sua rotina de escalas se enquadra como emprego fixo e ver o que ficou pendente',
@@ -295,7 +504,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Bruno Henrique',
       keywords: 'trabalhista vinculo motoboy entregador moto delivery restaurante farmacia',
       situacao_real: 'fazer entregas fixas de moto para uma loja ou restaurante sem registro',
-      gancho_abertura: 'Vi que você falou com a gente porque faz ou fazia entregas fixas de moto para um estabelecimento sem registro.',
+      gancho_abertura: 'Quem faz entregas fixas de moto sem registro costuma ter dúvidas sobre os direitos do período, e aqui você pode tirar tudo em sigilo.',
       oferta: 'análise trabalhista para motoboys que cumprem escala fixa para lojas, farmácias ou restaurantes',
       dor_principal: 'rodar todo dia na chuva e no trânsito para o mesmo lugar sem carteira assinada e sem segurança',
       objetivo: 'avaliar se a sua rotina de entregas se enquadra como emprego fixo e quais direitos entram na conta',
@@ -319,7 +528,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Rafael Oliveira',
       keywords: 'trabalhista horas extras banco de horas intervalo almoco ponto britanico',
       situacao_real: 'trabalhar além do horário ou sem intervalo de almoço sem receber por isso',
-      gancho_abertura: 'Vi que você chamou a gente porque andou fazendo horas além do expediente sem ver isso certo no pagamento.',
+      gancho_abertura: 'Ficar além do horário ou reduzir o almoço deixa a dúvida se os cálculos do período foram respeitados, e aqui conversamos com total sigilo.',
       oferta: 'análise da sua jornada real, banco de horas e intervalo de almoço para levantar eventuais diferenças',
       dor_principal: 'sair tarde todo dia ou almoçar correndo e sentir que o seu tempo extra simplesmente some no holerite',
       objetivo: 'conferir a sua rotina dos últimos anos para ver o que pode ter ficado sem pagamento',
@@ -343,7 +552,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Camila Santos',
       keywords: 'trabalhista rescisao indireta justa causa empregador fgts atrasado salario atrasado',
       situacao_real: 'querer sair de um emprego onde a empresa atrasa salário ou FGTS sem perder os direitos',
-      gancho_abertura: 'Vi que você está vivendo um desgaste no trabalho porque a empresa vem falhando com obrigações básicas e você não quer sair perdendo tudo.',
+      gancho_abertura: 'Quando o dia a dia no trabalho desgasta e há pendências no contrato, vale conferir seus direitos em sigilo antes de tomar qualquer decisão.',
       oferta: 'análise sobre falhas graves da empresa para avaliar saída pela Justiça sem precisar pedir demissão',
       dor_principal: 'não aguentar mais continuar na empresa, mas ter medo de pedir as contas e abrir mão de FGTS e seguro',
       objetivo: 'verificar se as irregularidades da empresa permitem encerrar o contrato preservando os seus direitos',
@@ -354,7 +563,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'nossa conversa é 100% sigilosa e você só toma alguma atitude quando estiver seguro',
       p1: 'O que a empresa tem deixado de cumprir com você hoje, como FGTS sem cair ou salário atrasado?',
       p2: 'Você ainda está trabalhando lá normalmente e há quanto tempo está de casa?',
-      p3: 'Já chegou a abrir o aplicativo do FGTS para ver quantos meses estão faltando?',
+      p3: 'Você já chegou a conferir no aplicativo se os depósitos do FGTS estão em dia?',
       obj1_q: 'Tenho medo de entrar com isso enquanto ainda estou trabalhando lá.',
       obj1_a: 'Entendo totalmente esse receio. Justamente por isso analisamos o caso em sigilo primeiro para te orientar sobre o momento e a forma mais segura de agir.'
     }),
@@ -367,7 +576,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Marcelo Gomes',
       keywords: 'trabalhista verbas rescisorias acerto demissao fgts multa 40 atraso pagamento',
       situacao_real: 'sair da empresa e não receber o acerto ou descobrir FGTS sem depositar',
-      gancho_abertura: 'Vi que você saiu do emprego recentemente e ficou com pendência no acerto ou no depósito do seu FGTS.',
+      gancho_abertura: 'Sair do emprego e ficar em dúvida sobre o acerto ou o FGTS traz bastante preocupação, e vale conferir se os cálculos foram respeitados.',
       oferta: 'conferência detalhada do acerto rescisório, depósitos de FGTS e eventual multa por atraso',
       dor_principal: 'contar com o dinheiro do acerto depois da demissão e ficar esperando ou descobrir valores faltando',
       objetivo: 'conferir cada centavo do que deveria ter sido pago e avaliar como cobrar a diferença',
@@ -378,7 +587,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'olhamos os documentos do seu acerto primeiro para te mostrar se realmente falta dinheiro',
       p1: 'Em que data você saiu da empresa e eles chegaram a te pagar alguma parte do acerto?',
       p2: 'Faltaram meses de FGTS na conta da Caixa ou o valor do acerto veio menor do que você esperava?',
-      p3: 'Você chegou a assinar o papel da rescisão?',
+      p3: 'Eles chegaram a explicar certinho o que entrou no pagamento da saída?',
       obj1_q: 'Eu já assinei o papel da rescisão quando saí, será que ainda posso reclamar?',
       obj1_a: 'Pode sim. Assinar o papel não valida erro de cálculo, FGTS que não foi depositado nem valor que não caiu na sua conta.'
     }),
@@ -391,7 +600,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Anderson Silva',
       keywords: 'trabalhista acidente de trabalho cat estabilidade indenizacao sequela lesao',
       situacao_real: 'se machucar trabalhando para a empresa e ficar sem orientação ou amparo',
-      gancho_abertura: 'Vi que você procurou ajuda depois de sofrer um acidente enquanto trabalhava. Espero que esteja se recuperando bem.',
+      gancho_abertura: 'Passar por um acidente durante o trabalho exige cuidado primeiro com a sua recuperação e depois clareza sobre seus direitos, sempre em sigilo.',
       oferta: 'orientação trabalhista e análise completa sobre registro do acidente, estabilidade e eventuais reparações',
       dor_principal: 'passar pelo susto de se machucar no trabalho e ainda ficar preocupado com gastos, afastamento ou demissão',
       objetivo: 'verificar todos os seus direitos ligados ao acidente e organizar as provas enquanto estão recentes',
@@ -415,7 +624,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Sandra Regina',
       keywords: 'trabalhista doenca ocupacional ler dort coluna hernia burnout depressao trabalho',
       situacao_real: 'desenvolver problema de coluna, tendinite ou esgotamento pela rotina de trabalho',
-      gancho_abertura: 'Vi que sua saúde acabou sendo afetada pela rotina pesada do trabalho e você quer entender seus direitos.',
+      gancho_abertura: 'Quando a rotina pesada do trabalho acaba refletindo na saúde, vale entender seus direitos com calma e total sigilo.',
       oferta: 'análise dos exames e da sua atividade profissional para verificar ligação da doença com o trabalho',
       dor_principal: 'conviver com dor na coluna, nos braços ou esgotamento emocional causados pelo esforço no trabalho e ficar sem apoio',
       objetivo: 'avaliar seus exames e sua função para ver quais proteções e reparações cabem no seu caso',
@@ -426,7 +635,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'primeiro olhamos seus exames em sigilo para te dizer com honestidade se o caso tem base',
       p1: 'Qual problema de saúde apareceu ou piorou e o que você fazia no trabalho todo dia?',
       p2: 'Você ainda está trabalhando lá, afastado pelo INSS ou já saiu da empresa?',
-      p3: 'Você já tem exames ou laudos médicos recentes mostrando esse diagnóstico?',
+      p3: 'Você já está fazendo acompanhamento médico para cuidar disso?',
       obj1_q: 'O médico falou que meu problema também pode ter relação com idade ou genética.',
       obj1_a: 'Isso não fecha a porta. Quando o peso, o movimento repetitivo ou a pressão do trabalho pioram uma condição existente, a análise técnica verifica essa contribuição.'
     }),
@@ -439,7 +648,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Fabiano Costa',
       keywords: 'trabalhista adicional de insalubridade nr15 ruido calor quimico hospitalar limpeza epi',
       situacao_real: 'trabalhar exposto a barulho forte, calor, químicos ou sujeira pesada sem receber adicional',
-      gancho_abertura: 'Vi que você trabalhou em um ambiente pesado para a saúde e quer saber se faltou algum adicional no seu salário.',
+      gancho_abertura: 'Quem trabalha exposto a barulho intenso, calor ou produtos químicos muitas vezes fica em dúvida se os adicionais do período foram respeitados.',
       oferta: 'análise técnica das condições do seu trabalho para verificar enquadramento de insalubridade dos últimos 5 anos',
       dor_principal: 'colocar a própria saúde à prova todo dia em ambiente agressivo sem ver o adicional no holerite',
       objetivo: 'checar se a sua função se enquadra nas regras de insalubridade e calcular o que ficou para trás',
@@ -450,7 +659,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'primeiro conferimos a sua atividade para te dizer claramente se existe enquadramento',
       p1: 'Qual função você fazia na empresa e o que mais pesava no ambiente (barulho, calor, produtos químicos, limpeza pesada)?',
       p2: 'Você ainda está lá ou já saiu? Por quanto tempo trabalhou nessas condições?',
-      p3: 'No seu holerite vinha algum adicional ou nunca pagaram nada disso?',
+      p3: 'Você chegava a receber algum adicional mensal por trabalhar nessas condições?',
       obj1_q: 'A empresa me dava bota, luva e protetor auricular.',
       obj1_a: 'Entregar EPI mostra que a empresa sabia que o lugar tinha risco. O que define o direito é se o equipamento realmente zerava o risco e era trocado no prazo, algo avaliado tecnicamente.'
     }),
@@ -463,7 +672,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Wellington Souza',
       keywords: 'trabalhista adicional de periculosidade 30 eletricidade inflamaveis moto vigilancia seguranca',
       situacao_real: 'trabalhar exposto a risco de vida com moto, eletricidade, inflamáveis ou vigilância sem receber os 30%',
-      gancho_abertura: 'Vi que você atua ou atuou em uma atividade com risco de vida no trabalho e quer conferir se faltou o adicional de 30%.',
+      gancho_abertura: 'Atividades com exposição habitual a risco costumam gerar dúvida sobre o adicional de 30%, e aqui conferimos tudo em sigilo.',
       oferta: 'avaliação da sua função para verificar direito ao adicional de 30% sobre o salário nos últimos 5 anos',
       dor_principal: 'assumir risco real todo dia no serviço sem receber o acréscimo de 30% previsto em lei',
       objetivo: 'conferir se a sua rotina se enquadra na periculosidade para avaliar a cobrança das diferenças',
@@ -474,7 +683,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'fazemos primeiro essa checagem rápida com total transparência',
       p1: 'Qual era sua função e qual risco fazia parte do seu dia a dia (moto, eletricidade, inflamáveis ou segurança)?',
       p2: 'Você ainda está nessa empresa ou já saiu? Quanto tempo ficou nessa função?',
-      p3: 'Nunca veio o adicional de 30% separado no seu holerite?',
+      p3: 'Você chegava a receber o adicional de 30% junto com o salário mensal?',
       obj1_q: 'Eu não mexia com isso o dia inteiro, só em algumas partes do turno.',
       obj1_a: 'Mesmo não sendo o expediente todo, se o contato com o risco fazia parte da sua rotina normal e não era algo raro, vale muito fazer a análise.'
     }),
@@ -487,7 +696,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Patrícia Moura',
       keywords: 'trabalhista assedio moral humilhacao perseguicao chefia danos morais',
       situacao_real: 'sofrer humilhações, perseguição ou cobranças abusivas no trabalho',
-      gancho_abertura: 'Vi que você procurou orientação porque vem passando por situações pesadas de desrespeito ou perseguição no trabalho.',
+      gancho_abertura: 'Enfrentar situações desgastantes no ambiente de trabalho pede acolhimento e sigilo absoluto para você entender como se proteger com segurança.',
       oferta: 'atendimento sigiloso para analisar provas e orientar o caminho mais seguro diante de assédio no trabalho',
       dor_principal: 'chegar em casa esgotado por humilhações constantes da chefia e não saber como se proteger',
       objetivo: 'avaliar em sigilo o que você já tem registrado e orientar como agir sem se expor à toa',
@@ -511,7 +720,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Amanda Ribeiro',
       keywords: 'trabalhista estabilidade gestante gravida demitida demissao gravidez indenizacao',
       situacao_real: 'ser demitida estando grávida ou descobrir a gravidez logo após sair do emprego',
-      gancho_abertura: 'Vi que você procurou orientação depois de passar por uma demissão durante a gravidez.',
+      gancho_abertura: 'Passar por um desligamento durante a gestação traz preocupação imediata, e vale conferir suas datas com calma e acolhimento.',
       oferta: 'conferência das datas do exame e do desligamento para orientar os direitos de proteção da gestante',
       dor_principal: 'perder a renda justamente durante a gestação, quando você mais precisa de tranquilidade',
       objetivo: 'conferir a data provável do início da gravidez frente ao contrato para orientar seus direitos',
@@ -535,7 +744,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Renato Lima',
       keywords: 'trabalhista desvio de funcao acumulo diferenca salarial cargo salario',
       situacao_real: 'fazer trabalho de um cargo maior ou de dois funcionários ganhando o mesmo salário',
-      gancho_abertura: 'Vi que você falou com a gente porque acabou assumindo bem mais funções do que foi contratado para fazer, sem ajuste no salário.',
+      gancho_abertura: 'Assumir responsabilidades bem maiores do que a função registrada deixa a dúvida se o pagamento acompanhou o seu esforço, e aqui olhamos isso em sigilo.',
       oferta: 'análise trabalhista comparando seu cargo registrado com as atividades cobradas no dia a dia',
       dor_principal: 'carregar responsabilidade de um cargo mais alto ou de duas pessoas e continuar recebendo o salário antigo',
       objetivo: 'verificar se a diferença de atividades tem base para discutir reajuste e diferenças salariais',
@@ -559,7 +768,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Fábio Teixeira',
       keywords: 'trabalhista reversao justa causa demissao indevida fgts seguro desemprego',
       situacao_real: 'ser mandado embora por justa causa de forma injusta ou exagerada',
-      gancho_abertura: 'Vi que você saiu da empresa por justa causa e sente que a punição foi injusta ou exagerada.',
+      gancho_abertura: 'Receber uma demissão por justa causa quando você sente que houve excesso pesa muito, e vale revisar a situação com calma e sigilo.',
       oferta: 'análise técnica do motivo da justa causa para verificar falhas ou excesso na punição da empresa',
       dor_principal: 'sair com justa causa sem motivo proporcional e ficar travado sem acessar o FGTS nem o seguro',
       objetivo: 'revisar o que a empresa alegou e ver se existem falhas para contestar a justa causa na Justiça',
@@ -586,7 +795,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Sra. Terezinha Lima',
       keywords: 'bancario revisional juros abusivos emprestimo pessoal crefisa financeira banco',
       situacao_real: 'pagar um empréstimo pessoal onde os juros fizeram a dívida multiplicar',
-      gancho_abertura: 'Vi que você falou com a gente porque as parcelas de um empréstimo pessoal ficaram muito acima do valor que você realmente pegou.',
+      gancho_abertura: 'Ver um empréstimo pessoal multiplicar por causa de juros excessivos acontece com muita gente, e vale avaliar se a taxa cobrada está acima do permitido.',
       oferta: 'cálculo comparativo do seu empréstimo frente à taxa média oficial do Banco Central',
       dor_principal: 'pegar um valor pequeno na hora do aperto e ver que no final vai pagar três ou quatro vezes mais',
       objetivo: 'conferir a taxa real do contrato para saber se os juros fugiram da média de mercado',
@@ -610,7 +819,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Leandro Batista',
       keywords: 'bancario revisional financiamento veiculo carro moto juros abusivos parcelas',
       situacao_real: 'parcelas pesadas no financiamento do carro ou da moto',
-      gancho_abertura: 'Vi que você está achando as parcelas do financiamento do seu veículo bem puxadas e quer conferir se há juros ou taxas além da conta.',
+      gancho_abertura: 'Parcelas puxadas no financiamento do carro ou da moto muitas vezes escondem taxas extras do banco que podem ser revisadas.',
       oferta: 'auditoria técnica do contrato de financiamento de veículo (juros, tarifas e seguros embutidos)',
       dor_principal: 'pagar em dia todo mês e sentir que no final vai pagar quase dois carros pelo preço de um',
       objetivo: 'conferir os encargos do contrato para ver se existe diferença real que justifique revisão',
@@ -634,7 +843,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Juliana Costa',
       keywords: 'bancario revisional juros cartao de credito rotativo fatura bola de neve',
       situacao_real: 'fatura de cartão de crédito que virou bola de neve no rotativo ou parcelamento',
-      gancho_abertura: 'Vi que a fatura do seu cartão acabou virando uma bola de neve difícil de controlar.',
+      gancho_abertura: 'Quando os encargos do cartão de crédito fazem a fatura virar bola de neve, existem caminhos legais para revisar esses excessos sem julgamento.',
       oferta: 'análise da evolução das faturas e encargos do cartão para avaliar revisão e negociação justa',
       dor_principal: 'pagar o mínimo ou parcelar a fatura e ver a dívida continuar subindo todo mês',
       objetivo: 'levantar os encargos aplicados pelo banco e ver quais caminhos existem para estancar essa subida',
@@ -658,7 +867,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Eduardo Nogueira',
       keywords: 'bancario fraude golpe do pix invasao conta transferencia indevida med estorno',
       situacao_real: 'perder dinheiro em uma transferência indevida, invasão de conta ou golpe no Pix',
-      gancho_abertura: 'Sinto muito pelo susto que você passou com essa transferência indevida na sua conta.',
+      gancho_abertura: 'Passar por um golpe ou transferência indevida no Pix assusta muito, e isso acontece com gente muito atenta por falhas de segurança do próprio sistema bancário.',
       oferta: 'análise de responsabilidade do banco em casos de fraude, invasão de conta ou golpe no Pix',
       dor_principal: 'ver o dinheiro sumir da conta em segundos e o banco responder de forma automática que não pode fazer nada',
       objetivo: 'checar se houve falha de segurança do banco ou movimentação fora do seu perfil para avaliar os próximos passos',
@@ -668,7 +877,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       prazo_urgencia: 'abrir o boletim de ocorrência e registrar a contestação (MED) no banco o mais rápido possível é fundamental',
       condicao_clara: 'olhamos como tudo aconteceu primeiro para te falar com honestidade se há responsabilidade do banco',
       p1: 'Como aconteceu exatamente esse episódio com o Pix e qual foi o valor envolvido?',
-      p2: 'Você já chegou a avisar o banco pelo aplicativo (MED) e fazer boletim de ocorrência?',
+      p2: 'Você já chegou a avisar o banco pelo aplicativo sobre o que aconteceu?',
       p3: 'Esse valor saiu bem fora do que você costuma transferir no dia a dia?',
       obj1_q: 'O banco já me mandou mensagem dizendo que a transação foi autenticada e não devolve.',
       obj1_a: 'Essa é a resposta padrão dos bancos quase sempre. O que precisa ser analisado é se eles falharam ao não bloquear uma movimentação atípica ou ao permitir conta fraudulenta.'
@@ -682,7 +891,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Sr. José Carlos',
       keywords: 'bancario emprestimo consignado nao reconhecido fraude inss desconto indevido',
       situacao_real: 'desconto de empréstimo no benefício ou salário que você nunca contratou',
-      gancho_abertura: 'Vi que apareceu um desconto de empréstimo no seu pagamento que você não reconhece ter pedido.',
+      gancho_abertura: 'Descobrir um desconto de empréstimo no benefício ou salário sem ter pedido revolta qualquer um, e vale verificar rápido a origem dessa cobrança.',
       oferta: 'análise urgente de descontos de empréstimo não contratado no benefício ou salário',
       dor_principal: 'ter dinheiro descontado todo mês por um empréstimo que você nunca pediu nem assinou',
       objetivo: 'identificar qual banco lançou esse contrato e orientar as medidas para suspender o desconto',
@@ -706,7 +915,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Dona Maria Helena',
       keywords: 'bancario rmc rcc cartao credito consignado margem inss servidor desconto infinito',
       situacao_real: 'desconto mensal no benefício ou contracheque de um cartão consignado que parece nunca acabar',
-      gancho_abertura: 'Vi que você falou com a gente por causa de um desconto no benefício ou contracheque que nunca diminui.',
+      gancho_abertura: 'Um desconto mensal no benefício ou contracheque que nunca termina costuma ser sinal de cartão consignado embutido sem explicação clara.',
       oferta: 'auditoria de descontos de cartão consignado na folha para verificar irregularidade na contratação',
       dor_principal: 'pagar todo mês um desconto no benefício achando que era empréstimo normal e ver a dívida não acabar nunca',
       objetivo: 'conferir no seu extrato se colocaram um cartão consignado sem explicação clara e orientar a revisão',
@@ -730,7 +939,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Rodrigo Santana',
       keywords: 'bancario busca e apreensao veiculo carro financiamento atraso mandado oficial',
       situacao_real: 'risco de perder o carro ou a moto financiada por causa de parcelas atrasadas',
-      gancho_abertura: 'Vi que você está preocupado com parcelas em atraso do seu veículo e com medo de o banco tentar apreender o bem.',
+      gancho_abertura: 'O receio de perder o carro ou a moto financiada tira a paz de qualquer família, e existem meios legais de defesa para proteger seu bem.',
       oferta: 'consulta imediata de processo e análise técnica de defesa contra busca e apreensão',
       dor_principal: 'ficar tenso todo dia com o risco de perder o veículo que você usa para trabalhar ou levar a família',
       objetivo: 'checar se já existe processo aberto, verificar falhas na notificação do banco e montar a defesa no prazo',
@@ -754,7 +963,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Camila Andrade',
       keywords: 'bancario negativacao indevida nome sujo spc serasa danos morais limpar nome',
       situacao_real: 'ter o nome sujo por uma conta já paga, cancelada ou que você nunca fez',
-      gancho_abertura: 'Vi que colocaram o seu nome no SPC ou Serasa por uma cobrança que não deveria estar lá.',
+      gancho_abertura: 'Ter o nome restrito por uma conta já paga ou desconhecida gera um transtorno enorme, e vale avaliar a retirada rápida dessa cobrança.',
       oferta: 'análise da restrição indevida para orientar pedido urgente de retirada do nome e avaliação de reparação',
       dor_principal: 'ter o crédito bloqueado e passar constrangimento por uma dívida que já pagou ou nem conhece',
       objetivo: 'conferir seus comprovantes e orientar a retirada rápida do apontamento',
@@ -778,7 +987,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Paulo Sérgio',
       keywords: 'bancario venda casada seguro prestamista titulo capitalizacao tarifa embutida',
       situacao_real: 'banco embutir seguro ou título de capitalização no empréstimo sem sua escolha',
-      gancho_abertura: 'Vi que você desconfiou de um seguro ou produto extra colocado junto no seu empréstimo sem você escolher livremente.',
+      gancho_abertura: 'É muito comum o banco incluir seguro ou título junto do empréstimo sem dar escolha livre, e vale conferir se houve cobrança indevida.',
       oferta: 'revisão do contrato bancário para identificar seguros ou títulos embutidos sem escolha livre',
       dor_principal: 'descobrir que pagou mais caro no empréstimo por causa de um seguro que o gerente disse ser obrigatório',
       objetivo: 'conferir as cláusulas do contrato para avaliar pedido de cancelamento e restituição',
@@ -787,7 +996,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       doc_pedir: 'cópia do contrato ou demonstrativo de valores do empréstimo',
       prazo_urgencia: 'conferir o contrato dentro do prazo legal permite avaliar a devolução desses valores',
       condicao_clara: 'olhamos o documento primeiro para te mostrar se houve venda casada de verdade',
-      p1: 'Em qual banco você fechou o contrato e qual produto colocaram junto (seguro ou capitalização)?',
+      p1: 'Em qual banco foi esse empréstimo e qual item extra colocaram junto (seguro ou capitalização)?',
       p2: 'Você lembra quanto cobraram por esse item e em qual ano assinou?',
       p3: 'O atendente deixou claro que você podia recusar ou disse que era obrigatório?',
       obj1_q: 'Mas eu acabei assinando o contrato junto com tudo na hora.',
@@ -802,7 +1011,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Cláudia Mendes',
       keywords: 'bancario superendividamento lei 14181 repactuacao dividas minimo existencial pf',
       situacao_real: 'dívidas de bancos e cartões consumindo quase toda a renda da casa',
-      gancho_abertura: 'Vi que as parcelas de bancos e cartões acabaram se acumulando e pesando demais no orçamento da sua casa.',
+      gancho_abertura: 'Quando as parcelas de bancos e cartões tomam quase toda a renda da casa, existe uma lei criada justamente para reorganizar tudo sem julgamento.',
       oferta: 'análise de enquadramento na lei de repactuação global de dívidas preservando o sustento da família',
       dor_principal: 'trabalhar o mês inteiro e ver quase todo o dinheiro sumir em parcelas sem sobrar para o básico',
       objetivo: 'levantar sua renda e dívidas para avaliar um plano único de pagamento que caiba na sua realidade',
@@ -826,7 +1035,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Prof. Marcelo Tavares',
       keywords: 'bancario superendividamento servidores publicos consignado contracheque margem',
       situacao_real: 'contracheque sufocado por consignados e empréstimos bancários',
-      gancho_abertura: 'Vi que os descontos de empréstimos acabaram tomando grande parte do seu contracheque e você busca um jeito legal de respirar.',
+      gancho_abertura: 'Ver o contracheque tomado por consignados e débitos bancários tira o fôlego de qualquer servidor, e existe caminho legal e discreto para proteger sua renda.',
       oferta: 'análise do comprometimento do contracheque e estratégia de repactuação pela Lei do Superendividamento',
       dor_principal: 'ver o salário cair quase zerado por causa da soma de consignados e débitos em conta',
       objetivo: 'analisar todos os descontos para verificar caminhos legais que preservem o sustento da família',
@@ -850,7 +1059,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Valdir Oliveira',
       keywords: 'bancario tarifas bancarias cesta servicos cessao cobranca indevida conta corrente',
       situacao_real: 'descontos mensais de pacotes ou tarifas na conta que você nunca autorizou',
-      gancho_abertura: 'Vi que você notou descontos mensais de tarifas ou cestas na sua conta que você nunca pediu.',
+      gancho_abertura: 'Descontos mensais de pacotes ou cestas na conta sem você ter pedido acontecem direto, e vale avaliar se essa cobrança do banco é irregular.',
       oferta: 'auditoria dos extratos bancários para conferir cobranças de tarifas sem contratação clara',
       dor_principal: 'ver dinheiro saindo todo mês da conta por pacotes que você nem usa nem contratou',
       objetivo: 'somar o que foi descontado ao longo dos anos e avaliar pedido de cancelamento e devolução',
@@ -859,7 +1068,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       doc_pedir: 'extratos bancários mostrando o nome e o valor das tarifas descontadas',
       prazo_urgencia: 'conferir o extrato agora ajuda a encerrar o desconto mensal e avaliar o período retroativo',
       condicao_clara: 'olhamos seu extrato primeiro para confirmar se realmente existe cobrança irregular',
-      p1: 'Qual é o banco e qual nome aparece nesse desconto mensal no seu extrato?',
+      p1: 'Qual é o banco e esse desconto de tarifa ou cesta ainda está caindo todo mês?',
       p2: 'Faz mais ou menos quanto tempo que estão descontando e qual o valor por mês?',
       p3: 'Você já pediu para cancelar no banco e continuaram cobrando?',
       obj1_q: 'O valor por mês parece baixo, vale a pena olhar isso?',
@@ -877,7 +1086,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Mariana Souza',
       keywords: 'previdenciario bpc loas autismo tea tdah crianca deficiencia inss salario minimo',
       situacao_real: 'buscar o apoio mensal do INSS para famílias que convivem com autismo ou TDAH',
-      gancho_abertura: 'Vi que você busca orientação sobre o benefício mensal do INSS para quem tem diagnóstico de autismo ou TDAH.',
+      gancho_abertura: 'Cuidar de quem convive com autismo ou TDAH envolve dedicação diária, e vale verificar com calma se a família preenche os requisitos do apoio mensal do INSS.',
       oferta: 'análise de elegibilidade, laudos e CadÚnico para orientar o pedido assistencial corretamente',
       dor_principal: 'arcar com terapias e cuidados diários sem saber se a família tem direito ao apoio mensal ou após uma negativa do INSS',
       objetivo: 'conferir laudos, renda da casa e CadÚnico para estruturar o pedido com mais segurança',
@@ -886,7 +1095,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       doc_pedir: 'laudo médico com CID, comprovante do CadÚnico e dados da renda da casa',
       prazo_urgencia: 'deixar os documentos certos antes do pedido evita meses de espera ou negativa por detalhe simples',
       condicao_clara: 'primeiro conferimos a realidade da família com calma para te dizer se há enquadramento',
-      p1: 'Esse atendimento seria para o seu filho ou para outro familiar? Vocês já têm laudo médico?',
+      p1: 'Esse atendimento é para o seu filho ou para outro familiar? Vocês já fazem acompanhamento com especialista?',
       p2: 'Quantas pessoas moram na casa hoje e o CadÚnico já está atualizado?',
       p3: 'Vocês já chegaram a tentar pedir no INSS antes ou seria a primeira vez?',
       obj1_q: 'A renda da minha casa passa um pouquinho de um quarto do salário mínimo.',
@@ -901,7 +1110,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Sr. Antônio Carlos',
       keywords: 'previdenciario bpc loas idoso 65 anos assistencial inss salario minimo',
       situacao_real: 'conseguir apoio mensal do INSS para idoso com 65 anos ou mais sem aposentadoria',
-      gancho_abertura: 'Vi que você procura orientação sobre o benefício mensal do INSS para quem já completou 65 anos.',
+      gancho_abertura: 'Chegar aos 65 anos merece tranquilidade e respeito, e muitas famílias não sabem que existe um apoio mensal do INSS mesmo sem nunca ter pago carnê.',
       oferta: 'verificação de requisitos, CadÚnico e renda familiar para pedido assistencial do idoso',
       dor_principal: 'chegar aos 65 anos sem renda própria ou travar na burocracia do INSS e do CadÚnico',
       objetivo: 'conferir idade, grupo familiar e cadastro para encaminhar o pedido da forma correta',
@@ -925,7 +1134,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'José Roberto',
       keywords: 'previdenciario aposentadoria idade tempo contribuicao inss reforma transicao pontos',
       situacao_real: 'saber se já pode se aposentar e qual regra traz o melhor valor no INSS',
-      gancho_abertura: 'Vi que você quer conferir seu tempo no INSS para se aposentar sem erro e sem perder dinheiro na escolha da regra.',
+      gancho_abertura: 'Depois de anos de trabalho, conferir direitinho as regras do INSS evita escolher uma opção desfavorável na hora de se aposentar.',
       oferta: 'auditoria completa do extrato CNIS e análise das regras de transição da aposentadoria',
       dor_principal: 'pedir sozinho no aplicativo e descobrir tarde demais que aceitou uma regra pior ou que faltou tempo no registro',
       objetivo: 'conferir todo o seu histórico de trabalho e identificar a regra mais favorável para o seu caso',
@@ -949,7 +1158,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Dona Francisca',
       keywords: 'previdenciario aposentadoria rural roca campo agricultura lavrador 55 60 anos',
       situacao_real: 'se aposentar mais cedo por ter trabalhado na roça ou no campo',
-      gancho_abertura: 'Vi que você busca orientação para se aposentar usando o tempo de trabalho na roça.',
+      gancho_abertura: 'Quem dedicou a vida ao trabalho na roça tem regras próprias no INSS, e vale verificar com paciência se já fechou os requisitos.',
       oferta: 'levantamento e organização de provas rurais para pedido de aposentadoria no campo',
       dor_principal: 'ter trabalhado a vida inteira na roça e ficar perdido com os papéis que o INSS pede para comprovar',
       objetivo: 'ver quais documentos da família já servem como prova rural e conferir se você já fechou os requisitos',
@@ -973,7 +1182,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Marcos Vinícius',
       keywords: 'previdenciario aposentadoria especial industria ruido calor quimico ppp ltcat',
       situacao_real: 'aproveitar anos de trabalho em fábrica com ruído, calor ou químicos para se aposentar melhor',
-      gancho_abertura: 'Vi que você trabalhou anos na indústria exposto a ruído, calor ou químicos e quer saber se esse tempo ajuda na sua aposentadoria.',
+      gancho_abertura: 'Anos trabalhados em fábrica com barulho forte, calor ou químicos podem contar de forma diferenciada no INSS, e vale conferir se esse período foi considerado.',
       oferta: 'auditoria de PPPs e períodos especiais na indústria para melhorar ou antecipar a aposentadoria',
       dor_principal: 'trabalhar décadas em fábrica barulhenta ou quente e ver o INSS ignorar esse tempo por erro no documento da empresa',
       objetivo: 'revisar seus PPPs e períodos trabalhados para verificar o que pode contar como tempo especial',
@@ -983,7 +1192,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       prazo_urgencia: 'pedir e conferir o PPP enquanto a empresa está aberta evita dor de cabeça lá na frente',
       condicao_clara: 'primeiro olhamos seus documentos e PPPs para te mostrar exatamente o que pode ser aproveitado',
       p1: 'Qual a sua idade hoje e em qual função na indústria você trabalhou exposto a esses agentes?',
-      p2: 'Mais ou menos quantos anos você trabalhou nesse ambiente e já tem os PPPs em mãos?',
+      p2: 'Mais ou menos quantos anos você trabalhou nesse ambiente e já chegou a pedir no INSS?',
       p3: 'O INSS já chegou a negar algum período especial seu?',
       obj1_q: 'No meu PPP está escrito que eu usava protetor auricular.',
       obj1_a: 'Mesmo com essa anotação, quando o ruído passa do limite legal os tribunais costumam analisar o período como especial. Por isso vale muito revisar o PPP tecnicamente.'
@@ -997,7 +1206,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Sérgio Rodrigues',
       keywords: 'previdenciario aposentadoria especial caminhoneiros motorista caminhao 25 anos estrada',
       situacao_real: 'usar os anos de estrada dirigindo caminhão para se aposentar com condições especiais',
-      gancho_abertura: 'Vi que você rodou anos no caminhão e quer ver se esse tempo na estrada ajuda a adiantar ou melhorar sua aposentadoria.',
+      gancho_abertura: 'Quem passou anos na estrada dirigindo caminhão merece atenção especial na contagem do INSS para não deixar tempo de fora.',
       oferta: 'análise previdenciária do tempo de estrada para caminhoneiros registrados ou autônomos',
       dor_principal: 'passar décadas na boleia enfrentando vibração e peso e não saber como comprovar isso no INSS',
       objetivo: 'conferir seu histórico de contribuições e documentos da estrada para verificar o enquadramento especial',
@@ -1021,7 +1230,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Cláudio Ferreira',
       keywords: 'previdenciario auxilio doenca incapacidade temporaria pericia inss negado afastamento',
       situacao_real: 'estar sem conseguir trabalhar por problema de saúde e ter o benefício negado ou cortado pelo INSS',
-      gancho_abertura: 'Vi que você está enfrentando um problema de saúde que impede de trabalhar e teve dificuldade com o INSS.',
+      gancho_abertura: 'Não conseguir trabalhar como antes por uma questão de saúde e enfrentar negativa no INSS traz muita insegurança, e vale verificar se o seu caso foi analisado corretamente.',
       oferta: 'análise dos laudos médicos e da carta do INSS para orientar recurso ou ação de benefício por incapacidade',
       dor_principal: 'não ter condições físicas de voltar ao trabalho e ouvir na perícia rápida que estaria apto',
       objetivo: 'revisar seus exames, laudos e a negativa para organizar o pedido com base técnica sólida',
@@ -1032,7 +1241,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'analisamos seus laudos com cuidado primeiro para te orientar com sinceridade',
       p1: 'Qual problema de saúde está te impedindo de trabalhar hoje e há quanto tempo você está afastado?',
       p2: 'Você já passou pela perícia do INSS e foi negado ou ainda vai pedir?',
-      p3: 'Você já tem laudo médico recente descrevendo o CID e a necessidade de afastamento?',
+      p3: 'Você continua passando por acompanhamento médico para cuidar desse quadro?',
       obj1_q: 'O perito do INSS mal olhou meus exames e disse que eu podia trabalhar.',
       obj1_a: 'Infelizmente isso acontece muito nas perícias administrativas. Na via judicial um médico perito nomeado pelo juiz analisa seus exames com muito mais calma.'
     }),
@@ -1045,7 +1254,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Marcos Antônio',
       keywords: 'previdenciario auxilio acidente sequela reducao capacidade indenizatorio inss',
       situacao_real: 'ficar com sequela ou limitação física depois de um acidente e continuar trabalhando',
-      gancho_abertura: 'Vi que você passou por um acidente e acabou ficando com alguma limitação física depois da recuperação.',
+      gancho_abertura: 'Quando um acidente deixa alguma limitação no dia a dia, muita gente não sabe que o INSS prevê análise de um apoio mensal mesmo continuando no trabalho.',
       oferta: 'análise de elegibilidade para o benefício mensal do INSS destinado a quem ficou com sequela após acidente',
       dor_principal: 'conviver com uma limitação no corpo depois de um acidente sem saber que pode existir um apoio mensal mesmo trabalhando',
       objetivo: 'checar seus exames, a data do acidente e seu histórico no INSS para confirmar se existe direito ao benefício',
@@ -1069,7 +1278,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Juliana Oliveira',
       keywords: 'previdenciario salario maternidade auxilio bebe gestante mae desempregada mei inss',
       situacao_real: 'verificar se tem direito ao apoio do INSS pelo nascimento do bebê mesmo desempregada ou MEI',
-      gancho_abertura: 'Vi que você quer conferir se tem direito ao apoio do INSS pelo nascimento do seu bebê.',
+      gancho_abertura: 'Cuidar de um bebê recém-nascido já ocupa o dia inteiro, e muitas mães nem sabem que podem verificar o apoio do INSS mesmo desempregadas ou como MEI.',
       oferta: 'conferência do extrato CNIS e orientação para pedido de salário-maternidade no INSS',
       dor_principal: 'estar cuidando do bebê sem saber se pode receber o benefício por ter saído do emprego antes ou pagar MEI',
       objetivo: 'checar suas contribuições anteriores no INSS para confirmar se existe elegibilidade',
@@ -1093,7 +1302,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Raimunda Nonata',
       keywords: 'previdenciario salario maternidade pescadora artesanal pesca rgp colonia inss',
       situacao_real: 'pedir o benefício maternidade para mães que trabalham com pesca artesanal',
-      gancho_abertura: 'Vi que você procurou ajuda para ver o benefício maternidade de quem trabalha na pesca artesanal.',
+      gancho_abertura: 'Mães que trabalham com pesca artesanal têm regras próprias no INSS, e vale verificar com simplicidade o que cabe no seu caso.',
       oferta: 'análise dos comprovantes da pesca artesanal e orientação para pedido no INSS',
       dor_principal: 'esbarrar na burocracia do INSS por causa do registro da pesca ou ter o pedido negado',
       objetivo: 'conferir seus documentos da pesca para encaminhar o pedido certinho sem dor de cabeça',
@@ -1117,7 +1326,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Ricardo Nogueira',
       keywords: 'previdenciario planejamento simulacao aposentadoria cnis contribuicao valor',
       situacao_real: 'organizar as contribuições do INSS para não pagar à toa e escolher a melhor aposentadoria',
-      gancho_abertura: 'Vi que você quer organizar suas contribuições no INSS para não jogar dinheiro fora e saber exatamente quando e como se aposentar melhor.',
+      gancho_abertura: 'Organizar suas contribuições no INSS com calma ajuda a evitar pagamentos desnecessários e escolher o melhor caminho para o seu futuro.',
       oferta: 'estudo matemático completo do seu CNIS com projeção de cenários de aposentadoria',
       dor_principal: 'pagar guia do INSS no escuro sem saber se está contribuindo no valor certo ou deixando lacunas no cadastro',
       objetivo: 'corrigir falhas no CNIS e traçar um plano claro de contribuição para o melhor retorno futuro',
@@ -1128,7 +1337,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'explicamos exatamente o que entra no estudo e o valor fechado antes de iniciar',
       p1: 'Qual a sua idade hoje e como você contribui atualmente (CLT, autônomo, empresário ou servidor)?',
       p2: 'Em quantos anos você imagina se aposentar e qual sua maior dúvida hoje?',
-      p3: 'Você já chegou a puxar seu CNIS para ver se tem algum período em aberto?',
+      p3: 'Hoje você já sabe mais ou menos quantos anos de contribuição tem somados?',
       obj1_q: 'Ainda faltam vários anos para eu me aposentar, não é cedo demais?',
       obj1_a: 'Na verdade esse é o melhor momento, porque ainda dá tempo de corrigir falhas no extrato e ajustar o valor das guias antes de fechar a média.'
     }),
@@ -1141,7 +1350,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Sr. Paulo Henrique',
       keywords: 'previdenciario revisao vida toda calculo beneficio aposentadoria 1994 erro inss',
       situacao_real: 'conferir se o valor da aposentadoria foi calculado certo pelo INSS',
-      gancho_abertura: 'Vi que você ficou com a sensação de que o valor da sua aposentadoria veio menor do que deveria e quer conferir a conta do INSS.',
+      gancho_abertura: 'Ficar com a sensação de que a aposentadoria veio abaixo do esperado é muito comum, e vale conferir se os cálculos do INSS foram feitos corretamente.',
       oferta: 'auditoria matemática da carta de concessão para checar erros de cálculo ou períodos esquecidos',
       dor_principal: 'contribuir por anos e receber um benefício abaixo do esperado sem saber se o INSS errou na conta',
       objetivo: 'auditar a carta de concessão com transparência para ver se existe erro real ou revisão viável',
@@ -1152,7 +1361,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'nunca sugerimos ação sem antes provar nos números se realmente existe erro e viabilidade',
       p1: 'Em que ano você começou a receber a sua aposentadoria?',
       p2: 'Você desconfia de algum período trabalhado ou salário antigo que não entrou na conta?',
-      p3: 'Consegue acessar a carta de concessão pelo Meu INSS?',
+      p3: 'Você já chegou a pedir alguma revisão no INSS antes ou seria a primeira conferência?',
       obj1_q: 'Ouvi dizer que a Revisão da Vida Toda foi barrada no STF.',
       obj1_a: 'Você está bem informado! Justamente por isso nossa auditoria não olha só uma tese, mas confere também erros de fato, vínculos esquecidos e cálculos errados do próprio INSS.'
     }),
@@ -1168,7 +1377,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Felipe Augusto',
       keywords: 'imobiliario distrato rescisao contrato imovel construtora devolucao valores loteamento',
       situacao_real: 'precisar cancelar a compra de um imóvel ou lote sem perder quase tudo que pagou',
-      gancho_abertura: 'Vi que você precisa desistir da compra de um imóvel ou lote e não quer sair no prejuízo com a construtora.',
+      gancho_abertura: 'Precisar cancelar a compra de um imóvel ou lote sem abrir mão do que pagou exige cuidado antes de assinar o termo da construtora.',
       oferta: 'revisão contratual e orientação jurídica para cancelar a compra com proteção dos valores pagos',
       dor_principal: 'precisar encerrar o contrato e ver a construtora querer reter uma fatia enorme do dinheiro que você pagou',
       objetivo: 'analisar o contrato e calcular o percentual justo antes de assinar qualquer termo de cancelamento',
@@ -1192,7 +1401,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Daniela Ferreira',
       keywords: 'imobiliario atraso entrega obra construtora chaves aluguel indenizacao',
       situacao_real: 'esperar meses além do prazo pela entrega das chaves do imóvel na planta',
-      gancho_abertura: 'Vi que a entrega das chaves do seu imóvel atrasou além do combinado e você quer saber o que pode fazer.',
+      gancho_abertura: 'Esperar meses além do combinado pela entrega das chaves desgasta qualquer família, e vale conferir seus direitos antes de aceitar prorrogações.',
       oferta: 'análise contratual sobre atraso na entrega da obra, aluguéis do período e taxa de obra',
       dor_principal: 'pagar tudo em dia e ficar preso no aluguel ou na taxa de evolução de obra enquanto as chaves não chegam',
       objetivo: 'conferir a data contratual e o prazo de tolerância para orientar se cabe compensação ou cancelamento',
@@ -1201,7 +1410,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       doc_pedir: 'contrato com a data de entrega prevista e comprovantes dos pagamentos',
       prazo_urgencia: 'assim que o prazo de tolerância vence, já vale documentar os gastos extras e revisar o contrato',
       condicao_clara: 'conferimos o contrato primeiro para te orientar sem compromisso',
-      p1: 'Qual era a data prevista de entrega no contrato e há quantos meses está atrasada?',
+      p1: 'Qual era a previsão inicial de entrega das chaves e há quantos meses está atrasada?',
       p2: 'Você pretende ficar com o imóvel ou pensa em cancelar a compra?',
       p3: 'Você está pagando aluguel ou taxa de evolução de obra nesse período?',
       obj1_q: 'A construtora falou que o atraso foi por chuva ou falta de material.',
@@ -1216,7 +1425,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Sr. Geraldo Magela',
       keywords: 'imobiliario usucapiao escritura matricula posse imovel urbano rural cartorio',
       situacao_real: 'morar ou cuidar de um imóvel há anos sem ter a escritura definitiva no nome',
-      gancho_abertura: 'Vi que você cuida de um imóvel há anos sem escritura e quer finalmente deixar a documentação no seu nome.',
+      gancho_abertura: 'Cuidar de um imóvel há anos sem escritura definitiva deixa o patrimônio vulnerável, e em muitos casos dá para regularizar de forma mais simples do que parece.',
       oferta: 'análise documental para regularizar o imóvel no seu nome em cartório ou na Justiça',
       dor_principal: 'ter um patrimônio de anos sem escritura definitiva, sem conseguir vender pelo valor justo ou financiar',
       objetivo: 'verificar qual prazo legal se encaixa no seu caso e se é possível resolver direto em cartório',
@@ -1227,7 +1436,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'apresentamos as etapas e custos estimados com transparência antes de começar',
       p1: 'O imóvel é urbano ou rural e há quantos anos você ou sua família está lá?',
       p2: 'A posse sempre foi tranquila ou existe alguma discussão com antigos donos?',
-      p3: 'Você tem guardadas contas antigas de luz, água ou IPTU?',
+      p3: 'As contas de água, luz ou IPTU já vêm em nome da família?',
       obj1_q: 'Eu só tenho um contrato de gaveta antigo e o antigo dono já faleceu.',
       obj1_a: 'Essa é justamente uma das situações mais comuns. O contrato de gaveta junto com contas antigas ajuda muito a comprovar o tempo de posse.'
     }),
@@ -1240,7 +1449,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Patrícia Campos',
       keywords: 'imobiliario regularizacao imoveis escritura averbacao matricula cartorio contrato gaveta',
       situacao_real: 'resolver pendências de escritura, matrícula ou construção não averbada de um imóvel',
-      gancho_abertura: 'Vi que você precisa colocar a documentação de um imóvel em dia para ter segurança ou conseguir vender bem.',
+      gancho_abertura: 'Deixar a documentação de um imóvel em dia protege o patrimônio da família e evita perder bons negócios por pendência de cartório.',
       oferta: 'diagnóstico documental completo para regularizar matrícula, escritura ou averbação do imóvel',
       dor_principal: 'perder compradores ou travar financiamento porque a papelada do imóvel não está regular no cartório',
       objetivo: 'descobrir exatamente o que trava a matrícula e conduzir a regularização sem retrabalho',
@@ -1249,7 +1458,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       doc_pedir: 'contrato de compra, matrícula atual se tiver e carnê de IPTU',
       prazo_urgencia: 'resolver a documentação antes de precisar vender ou fazer inventário evita pressa e custos maiores',
       condicao_clara: 'primeiro olhamos os documentos para te mostrar o caminho exato e os custos',
-      p1: 'O que está pendente hoje: só tem contrato de gaveta, falta averbar a construção ou há pendência na matrícula?',
+      p1: 'Hoje a pendência do imóvel é falta de escritura, construção ainda não averbada ou alguma trava no cartório?',
       p2: 'Em qual cidade fica o imóvel e ele é urbano ou rural?',
       p3: 'Você quer regularizar para vender em breve ou para deixar o patrimônio seguro?',
       obj1_q: 'Não dá para resolver isso só com um despachante?',
@@ -1267,7 +1476,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Renata Vasconcelos',
       keywords: 'saude negativa medicamento alto custo plano de saude sus liminar receita',
       situacao_real: 'ter um remédio caro receitado pelo médico negado pelo plano de saúde ou pelo SUS',
-      gancho_abertura: 'Vi que o médico receitou um medicamento importante e você enfrentou uma negativa do plano ou do SUS.',
+      gancho_abertura: 'Ter um medicamento receitado pelo médico negado pelo plano ou pelo SUS atrasa o cuidado que você precisa, e vale avaliar rápido os caminhos para regularizar.',
       oferta: 'análise prioritária da receita, relatório médico e negativa para avaliar pedido urgente',
       dor_principal: 'estar com o tratamento travado por causa de um remédio caro que o convênio ou o SUS se recusa a liberar',
       objetivo: 'revisar o relatório médico e orientar os requisitos para pedido judicial de urgência',
@@ -1277,8 +1486,8 @@ window.FluxoStudio = window.FluxoStudio || {};
       prazo_urgencia: 'em saúde cada dia sem a medicação faz diferença, então olhar o relatório hoje já adianta o caminho',
       condicao_clara: 'atendimento prioritário e transparente sobre todas as etapas desde o primeiro contato',
       p1: 'Qual é o medicamento receitado e a recusa veio de um plano de saúde ou do SUS?',
-      p2: 'Você já está com o relatório do médico explicando por que precisa desse remédio?',
-      p3: 'Já conseguiu a negativa por escrito ou o número de protocolo?',
+      p2: 'Você já chegou a pedir a liberação formalmente e o retorno foi negativo?',
+      p3: 'O tratamento está parado agora aguardando essa liberação?',
       obj1_q: 'O plano disse que o remédio é de uso domiciliar ou fora do rol.',
       obj1_a: 'Essa é a justificativa mais comum dos convênios. Quando o médico justifica a necessidade clínica e a ausência de substituto, vale muito avaliar a via judicial.'
     }),
@@ -1291,7 +1500,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Vanessa Cristina',
       keywords: 'saude negativa cirurgia reparadora bariatrica excesso pele plano de saude estetica',
       situacao_real: 'ter a cirurgia de retirada de excesso de pele após a bariátrica negada pelo plano',
-      gancho_abertura: 'Vi que você fez bariátrica e o plano de saúde negou a cirurgia reparadora dizendo que seria estética.',
+      gancho_abertura: 'Depois de vencer a bariátrica, ouvir do plano de saúde que a cirurgia reparadora seria apenas estética frustra muito, e vale revisar a indicação do seu médico.',
       oferta: 'análise do relatório médico e da negativa do convênio para cobertura de cirurgias pós-bariátrica',
       dor_principal: 'sofrer com excesso de pele, assaduras e desconforto físico depois de vencer a obesidade e ouvir negativa do plano',
       objetivo: 'revisar o laudo médico e orientar o pedido de cobertura pelo convênio',
@@ -1301,7 +1510,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       prazo_urgencia: 'com o relatório médico e a negativa em mãos já conseguimos analisar sem demora',
       condicao_clara: 'revisamos seu laudo primeiro para dizer se já está completo ou se precisa de algum ajuste simples',
       p1: 'Há quanto tempo você fez a bariátrica e quais cirurgias o médico indicou agora?',
-      p2: 'Qual é o seu plano de saúde e você já recebeu a negativa por escrito?',
+      p2: 'Qual é o seu plano de saúde e eles já responderam negando o pedido?',
       p3: 'Esse excesso de pele tem causado assaduras, dermatites ou dor nas costas?',
       obj1_q: 'O convênio falou que cirurgia plástica não tem cobertura no contrato.',
       obj1_a: 'Os planos quase sempre chamam de estética para recusar. Mas com relatório médico detalhando os incômodos físicos, a cirurgia é analisada como reparadora e parte do tratamento.'
@@ -1315,7 +1524,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'André Luiz',
       keywords: 'saude negativa cirurgia exame procedimento home care terapia plano de saude liminar',
       situacao_real: 'ter uma cirurgia, exame ou tratamento negado pelo plano de saúde mesmo pagando em dia',
-      gancho_abertura: 'Vi que você precisou de uma cirurgia ou exame e o plano de saúde travou ou negou a autorização.',
+      gancho_abertura: 'Pagar o plano de saúde em dia e esbarrar em uma negativa bem na hora de uma cirurgia ou exame desgasta demais, e vale agir rápido para destravar.',
       oferta: 'análise prioritária de negativa do plano de saúde para avaliar pedido judicial de urgência',
       dor_principal: 'pagar o convênio todo mês e na hora em que mais precisa ouvir uma recusa burocrática',
       objetivo: 'avaliar o motivo da negativa e o pedido médico para orientar a medida urgente cabível',
@@ -1326,7 +1535,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'atendimento ágil e transparente sobre cada passo antes de qualquer protocolo',
       p1: 'Qual cirurgia, exame ou tratamento o plano de saúde negou?',
       p2: 'Qual é o convênio e qual desculpa eles deram para recusar?',
-      p3: 'Você já está com o relatório do médico explicando a necessidade e a urgência?',
+      p3: 'O seu médico indicou urgência para fazer esse procedimento logo?',
       obj1_q: 'O plano disse que estou em período de carência ainda.',
       obj1_a: 'Em situações de urgência ou emergência, a lei limita muito a exigência de carência longa. Vale olhar o relatório médico para ver qual medida cabe imediatamente.'
     }),
@@ -1342,7 +1551,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Gustavo Henrique',
       keywords: 'transito lei seca bafometro recusa blitz multa 2934 suspensao cnh',
       situacao_real: 'levar multa da blitz da Lei Seca e correr o risco de ficar 12 meses sem dirigir',
-      gancho_abertura: 'Vi que você passou por uma autuação na blitz da Lei Seca e precisa proteger sua CNH dentro do prazo.',
+      gancho_abertura: 'Passar por uma autuação na blitz da Lei Seca preocupa quem depende do carro todo dia, e existem critérios técnicos rigorosos que precisam ser conferidos no prazo.',
       oferta: 'auditoria técnica do auto de infração e defesa administrativa ou judicial',
       dor_principal: 'encarar uma multa de quase R$ 3 mil e o risco de ficar um ano inteiro sem poder dirigir',
       objetivo: 'auditar erros formais na autuação e conduzir a defesa técnica dentro da data limite',
@@ -1352,8 +1561,8 @@ window.FluxoStudio = window.FluxoStudio || {};
       prazo_urgencia: 'o prazo da notificação de trânsito é curto, e agir dentro da data mantém todas as fases de defesa abertas',
       condicao_clara: 'primeiro olhamos a foto da autuação para te mostrar com sinceridade quais falhas existem',
       p1: 'Na blitz houve recusa ao bafômetro ou você soprou o aparelho? Em qual data foi?',
-      p2: 'Você já recebeu a carta em casa ou está só com o papel entregue na blitz?',
-      p3: 'Você depende da CNH todo dia para trabalhar?',
+      p2: 'Isso aconteceu recentemente e você já recebeu algum aviso pelo correio ou aplicativo?',
+      p3: 'Você precisa dirigir todo dia para trabalhar ou cuidar da família?',
       obj1_q: 'Eu recusei o bafômetro, tem mesmo o que fazer?',
       obj1_a: 'Tem sim. Na recusa a lei exige procedimentos e informações específicas no auto de infração e no processo administrativo, e muitas autuações têm vícios formais.'
     }),
@@ -1366,7 +1575,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Marcelo Dias',
       keywords: 'transito suspensao cassacao cnh pontos detran recurso carteira motorista',
       situacao_real: 'receber aviso do DETRAN de suspensão ou cassação da CNH',
-      gancho_abertura: 'Vi que chegou uma notificação do DETRAN colocando sua CNH em risco de suspensão ou cassação.',
+      gancho_abertura: 'Receber aviso de suspensão ou cassação da habilitação assusta, mas enquanto a defesa corre dentro do prazo o motorista costuma continuar dirigindo.',
       oferta: 'análise do processo no DETRAN e defesa técnica para preservar o direito de dirigir dentro da lei',
       dor_principal: 'correr o risco de ficar meses sem poder dirigir ou precisar refazer a habilitação do zero',
       objetivo: 'auditar falhas nas notificações e prazos do DETRAN para exercer sua defesa completa',
@@ -1375,7 +1584,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       doc_pedir: 'foto da notificação do DETRAN, CNH e extrato de pontuação',
       prazo_urgencia: 'protocolar a defesa antes da data limite evita o bloqueio automático da habilitação',
       condicao_clara: 'olhamos sua notificação primeiro para explicar exatamente em que pé o processo está',
-      p1: 'A carta que chegou do DETRAN é de suspensão ou de cassação da CNH?',
+      p1: 'Esse aviso do DETRAN fala em suspensão temporária ou cassação da habilitação?',
       p2: 'Qual é a data limite para defesa que aparece na notificação?',
       p3: 'Você usa o carro para trabalhar no dia a dia?',
       obj1_q: 'Enquanto o recurso corre eu posso continuar dirigindo?',
@@ -1390,7 +1599,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Eduardo Martins',
       keywords: 'transito anulacao multas recurso jari cetran defesa previa sinalizacao',
       situacao_real: 'receber multa de trânsito indevida ou com erro nos dados',
-      gancho_abertura: 'Vi que você levou uma multa que considera irregular e quer verificar se existe brecha técnica para recorrer.',
+      gancho_abertura: 'Receber uma multa irregular e somar pontos injustos na carteira incomoda muito, e vale conferir se há falhas formais antes de pagar.',
       oferta: 'auditoria técnica da notificação da multa e elaboração de defesa prévia e recursos',
       dor_principal: 'pagar multa cara e somar pontos na carteira por um erro de autuação ou falta de sinalização',
       objetivo: 'checar prazos de expedição e requisitos formais da autuação para estruturar a defesa',
@@ -1400,8 +1609,8 @@ window.FluxoStudio = window.FluxoStudio || {};
       prazo_urgencia: 'entrar já na defesa prévia aproveita todas as chances administrativas disponíveis',
       condicao_clara: 'conferimos a notificação primeiro para te dizer com franqueza se há falha técnica real',
       p1: 'Qual foi a multa e o que você percebeu de errado na autuação?',
-      p2: 'Qual a data limite de defesa que consta na carta?',
-      p3: 'Essa pontuação coloca sua CNH definitiva ou provisória em risco?',
+      p2: 'Você já sabe se o prazo para apresentar defesa ainda está aberto?',
+      p3: 'Essa pontuação coloca sua habilitação definitiva ou provisória em risco?',
       obj1_q: 'Recurso de multa funciona mesmo ou é só perda de tempo?',
       obj1_a: 'Modelo pronto da internet realmente quase nunca passa. O que funciona é auditar falhas formais reais na notificação e no processo do órgão autuador.'
     }),
@@ -1414,7 +1623,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Henrique Rocha',
       keywords: 'transito indicacao condutor transferir pontos fora do prazo ppd provisoria',
       situacao_real: 'perder o prazo do DETRAN para passar os pontos de uma multa para quem realmente dirigia',
-      gancho_abertura: 'Vi que os pontos de uma multa cometida por outra pessoa acabaram ficando na sua carteira porque o prazo do DETRAN passou.',
+      gancho_abertura: 'Levar pontos na carteira por uma multa de outro motorista porque o prazo do DETRAN venceu tem saída judicial quando quem dirigia assume a infração.',
       oferta: 'análise para transferir judicialmente a pontuação ao real condutor mesmo após o prazo do DETRAN',
       dor_principal: 'correr risco de perder a carteira provisória ou estourar pontos por uma infração que outra pessoa cometeu',
       objetivo: 'conferir a multa e a documentação dos dois motoristas para avaliar o pedido judicial de transferência',
@@ -1441,7 +1650,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Fernanda Ribeiro',
       keywords: 'familia divorcio separacao consensual cartorio litigioso partilha bens',
       situacao_real: 'encerrar o casamento com sigilo, segurança para os filhos e partilha justa',
-      gancho_abertura: 'Vi que você procurou orientação para resolver uma separação com segurança e discrição. Nossa conversa aqui é 100% sigilosa.',
+      gancho_abertura: 'Decidir por uma separação exige tranquilidade, proteção para os filhos e total discrição. Nossa conversa aqui é 100% sigilosa.',
       oferta: 'orientação reservada e condução do divórcio em cartório ou judicial conforme o seu cenário',
       dor_principal: 'arrastar um desgaste emocional sem saber como proteger os filhos e o patrimônio na separação',
       objetivo: 'escolher o caminho mais tranquilo e seguro entre cartório ou Justiça para virar essa página',
@@ -1465,7 +1674,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Aline Costa',
       keywords: 'familia acao alimentos pensao alimenticia filhos revisao cobranca atrasada',
       situacao_real: 'definir, revisar ou cobrar pensão alimentícia para os filhos',
-      gancho_abertura: 'Vi que você precisa de orientação sobre a pensão dos filhos. Pode ficar à vontade, nossa conversa é totalmente reservada.',
+      gancho_abertura: 'Organizar a pensão dos filhos traz paz para toda a rotina da casa, e nossa conversa aqui é totalmente reservada.',
       oferta: 'orientação e ação judicial para fixar, cobrar atrasados ou revisar pensão alimentícia',
       dor_principal: 'carregar sozinho todas as contas das crianças ou depender de combinados de boca que falham todo mês',
       objetivo: 'formalizar um valor justo na Justiça ou cobrar o que ficou em atraso com segurança',
@@ -1489,7 +1698,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Sérgio Almeida',
       keywords: 'familia inventario heranca partilha falecimento cartorio extrajudicial itcmd 60 dias',
       situacao_real: 'regularizar e dividir os bens da família após um falecimento sem pagar multa',
-      gancho_abertura: 'Antes de tudo, meus sentimentos pela perda da família. Vi que vocês buscam orientação para organizar os bens deixados com tranquilidade.',
+      gancho_abertura: 'Antes de tudo, meus sentimentos à sua família. Quando estiverem prontos, ajudamos a organizar a partilha dos bens com tranquilidade e sem dor de cabeça.',
       oferta: 'planejamento e condução de inventário em cartório ou judicial com organização e economia',
       dor_principal: 'ficar com imóveis e contas travados e correr o risco de multa por não saber o prazo ou por onde começar',
       objetivo: 'ver se dá para fazer mais rápido em cartório e organizar a partilha evitando multas',
@@ -1516,7 +1725,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Sr. Antônio José',
       keywords: 'tributario isencao imposto de renda ir doenca grave cancer cardiopatia aposentado restituicao',
       situacao_real: 'aposentado ou pensionista que enfrentou doença grave e continua pagando Imposto de Renda',
-      gancho_abertura: 'Vi que você quer verificar se quem recebe aposentadoria ou pensão e enfrentou uma doença grave pode deixar de ter Imposto de Renda descontado.',
+      gancho_abertura: 'Aposentados e pensionistas que enfrentaram uma doença grave muitas vezes continuam pagando Imposto de Renda sem saber que a lei prevê análise de isenção.',
       oferta: 'análise de elegibilidade para isenção de Imposto de Renda no benefício e conferência dos últimos 5 anos',
       dor_principal: 'arcar com cuidados de saúde enquanto o Imposto de Renda continua saindo todo mês da aposentadoria',
       objetivo: 'conferir se o diagnóstico está na lista da lei para pedir isenção e avaliar restituição dos últimos 5 anos',
@@ -1527,7 +1736,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'checamos primeiro o diagnóstico e os descontos para te responder com transparência',
       p1: 'Você ou o familiar recebe aposentadoria, pensão ou reforma com desconto de Imposto de Renda?',
       p2: 'Qual foi o diagnóstico médico e em que ano foi descoberto?',
-      p3: 'Vocês ainda guardam os laudos ou exames da época do diagnóstico?',
+      p3: 'Esse acompanhamento médico ainda continua ou o tratamento já foi concluído?',
       obj1_q: 'Eu fiz o tratamento há alguns anos e hoje graças a Deus estou bem, ainda conta?',
       obj1_a: 'Conta sim! Para diversas doenças previstas na lei, como neoplasia maligna, os tribunais entendem que não é preciso ter sintomas atuais para pedir a isenção.'
     }),
@@ -1543,7 +1752,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Camila Ferreira',
       keywords: 'consumidor direito aereo passageiro voo cancelado atraso overbooking bagagem extraviada',
       situacao_real: 'sofrer cancelamento de voo, atraso longo ou extravio de bagagem',
-      gancho_abertura: 'Vi que você passou por um transtorno com voo ou bagagem e quer saber se vale buscar reparação.',
+      gancho_abertura: 'Passar por cancelamento de voo, atraso longo ou bagagem extraviada cansa qualquer passageiro, ainda mais quando o atendimento não resolve.',
       oferta: 'análise rápida dos bilhetes e comprovantes para verificar reembolso e reparação pelo transtorno',
       dor_principal: 'perder horas no aeroporto ou compromissos importantes sem assistência decente da companhia aérea',
       objetivo: 'avaliar os comprovantes da viagem e orientar se cabe pedido de reembolso e reparação',
@@ -1554,7 +1763,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'tudo é analisado de forma 100% digital e transparente pelo WhatsApp',
       p1: 'O que aconteceu na sua viagem (cancelamento, atraso acima de 4 horas ou bagagem) e qual foi a companhia?',
       p2: 'Em que data foi o voo e mais alguém viajou com você?',
-      p3: 'Você acabou tendo gastos extras ou perdendo algum compromisso por causa disso?',
+      p3: 'A companhia chegou a resolver a situação ou você ficou com gastos e prejuízo pendentes?',
       obj1_q: 'A companhia acabou me encaixando em outro voo no dia seguinte.',
       obj1_a: 'Mesmo com a realocação, atrasos longos, perda de compromissos ou falta de assistência de hospedagem e alimentação podem ser avaliados.'
     }),
@@ -1567,7 +1776,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Beatriz Alves',
       keywords: 'consumidor recuperacao conta rede social instagram facebook whatsapp bloqueada hackeada',
       situacao_real: 'perder o acesso ao Instagram, Facebook ou WhatsApp sem resposta do suporte',
-      gancho_abertura: 'Vi que você perdeu o acesso à sua conta de rede social e o suporte automático não está resolvendo.',
+      gancho_abertura: 'Perder o acesso à sua rede social e receber só resposta automática do suporte desgasta demais, e existem caminhos rápidos para buscar a recuperação.',
       oferta: 'análise urgente dos prints do bloqueio ou invasão para avaliar pedido judicial de recuperação',
       dor_principal: 'ficar sem sua conta pessoal ou de trabalho travando contatos, vendas e deixando seguidores em risco',
       objetivo: 'revisar os registros e protocolos para avaliar pedido rápido de devolução do acesso',
@@ -1578,7 +1787,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'olhamos os prints primeiro para te orientar sobre a viabilidade do pedido urgente',
       p1: 'Qual rede social foi afetada e a conta foi suspensa pela plataforma ou invadida?',
       p2: 'Em qual data você perdeu o acesso? Você usa essa conta para trabalhar?',
-      p3: 'Você já mandou chamados no suporte e guardou os prints?',
+      p3: 'A plataforma chegou a dar alguma resposta concreta ou o acesso continua bloqueado?',
       obj1_q: 'Já tentei várias vezes pelo aplicativo e eles só mandam resposta automática.',
       obj1_a: 'Esses prints das respostas automáticas são ótimos! Eles mostram justamente que você tentou resolver e a plataforma não deu suporte adequado.'
     }),
@@ -1591,7 +1800,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Leonardo Souza',
       keywords: 'consumidor cdc falha entrega produto defeito vicio compra online reembolso',
       situacao_real: 'pagar por um produto que não chegou ou veio com defeito sem solução da loja',
-      gancho_abertura: 'Vi que você comprou um produto que não chegou ou veio com defeito e a loja não resolve o problema.',
+      gancho_abertura: 'Pagar por um produto que não chegou ou veio com defeito e ficar preso em protocolos de SAC sem solução cansa qualquer um.',
       oferta: 'análise pelo Código de Defesa do Consumidor para exigir entrega, devolução corrigida ou reparação',
       dor_principal: 'pagar em dia, ficar sem o produto e perder horas no atendimento levando desculpas',
       objetivo: 'avaliar nota fiscal e protocolos para orientar a medida mais rápida pelo CDC',
@@ -1602,7 +1811,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       condicao_clara: 'olhamos seus comprovantes primeiro com transparência total',
       p1: 'Qual loja vendeu e o problema foi falta de entrega ou defeito sem solução?',
       p2: 'Qual foi o valor pago e em que data você fez a compra?',
-      p3: 'Você tem guardados os protocolos de atendimento onde eles não resolveram?',
+      p3: 'A loja deu algum prazo real de solução ou o problema continua totalmente pendente?',
       obj1_q: 'Já abri reclamação no Reclame Aqui e no Procon e a loja ignorou.',
       obj1_a: 'Esses registros ajudam bastante, porque comprovam a má vontade da empresa na hora de avaliar a medida judicial pelo Código de Defesa do Consumidor.'
     }),
@@ -1618,7 +1827,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Gabriel Siqueira',
       keywords: 'administrativo direitos concurseiro concurso publico taf psicotecnico exame medico eliminacao',
       situacao_real: 'ser eliminado de forma injusta em uma etapa de concurso público',
-      gancho_abertura: 'Vi que você dedicou tempo estudando para um concurso e acabou barrado em uma etapa que parece injusta.',
+      gancho_abertura: 'Dedicar meses de estudo a um concurso e ser barrado em uma etapa duvidosa exige leitura rápida e técnica dentro do prazo.',
       oferta: 'leitura técnica do edital e da eliminação para avaliar recurso ou medida judicial urgente',
       dor_principal: 'ver anos de estudo ameaçados por uma avaliação desproporcional no TAF, exame médico, psicotécnico ou edital',
       objetivo: 'checar rapidamente se a banca descumpriu o edital ou agiu com ilegalidade para agir dentro do prazo',
@@ -1642,7 +1851,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       leadExample: 'Carlos Henrique',
       keywords: 'criminal flagrante delegacia custodia habeas corpus defesa progressao de regime',
       situacao_real: 'lidar com urgência criminal, intimação ou demora na progressão de regime',
-      gancho_abertura: 'Recebi seu contato sobre uma situação criminal. Pode falar com total tranquilidade, nosso atendimento é 100% sigiloso.',
+      gancho_abertura: 'Situações criminais exigem calma, agilidade e discrição absoluta. Pode falar com total tranquilidade, nosso atendimento é 100% sigiloso.',
       oferta: 'atendimento criminal imediato para delegacia, custódia, defesa técnica ou acompanhamento de execução penal',
       dor_principal: 'enfrentar uma prisão, intimação ou processo parado na execução penal sem saber o que fazer agora',
       objetivo: 'levantar imediatamente a situação do caso e orientar a defesa técnica com agilidade e discrição',
@@ -1652,7 +1861,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       prazo_urgencia: 'na área criminal cada hora conta, principalmente em flagrante, custódia ou prazo de defesa',
       condicao_clara: 'atendimento sigiloso com transparência imediata sobre os passos e honorários',
       p1: 'É uma urgência agora (delegacia ou flagrante), intimação em andamento ou pedido de progressão de regime?',
-      p2: 'Em qual cidade aconteceu e você já tem o número do processo?',
+      p2: 'Em qual cidade aconteceu e você já sabe se o caso está na delegacia ou no fórum?',
       p3: 'Já houve depoimento prestado ou existe alguma audiência marcada?',
       obj1_q: 'Já existe defensor público no caso, mas faz meses que nada anda.',
       obj1_a: 'A Defensoria tem um volume imenso de processos. Um acompanhamento particular dedicado permite revisar o cálculo da pena, despachar de perto e agilizar os pedidos cabíveis.'
@@ -1663,11 +1872,12 @@ window.FluxoStudio = window.FluxoStudio || {};
   NICHES_LIST.forEach(n => { NICHES_DB[n.id] = n; });
 
   // =========================================================================
-  // TEMPLATES HUMANOS, ASTUTOS E FORMATADOS PARA WHATSAPP (BLOCOS CURTOS \n\n)
-  // Zero "contato sobre [Tese]" | Zero travessoes | Zero promessas | Emojis minimos
+  // TEMPLATES DE INTELIGÊNCIA COMERCIAL POR ÁREA (WHATSAPP DE BAIXA FRICÇÃO)
+  // Primeiras palavras prendem atenção | Zero docs no início | Zero * e —
   // =========================================================================
   function buildB2BTemplates(niche) {
     const c = niche.context;
+    const p = getAreaProfile(niche.areaId, true);
     return [
       {
         id: 'sc-primeiro-contato',
@@ -1675,11 +1885,9 @@ window.FluxoStudio = window.FluxoStudio || {};
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Dia 0 | Entrada',
-        baseBody: `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+        baseBody: `#saudação, #primeiroNome! ${c.gancho_abertura}
 
-${c.gancho_abertura}
-
-${c.p1}`
+Sou {seu_nome}, {do_negocio} {sua_empresa}. ${c.p1}`
       },
       {
         id: 'sc-gerar-conexao',
@@ -1697,19 +1905,17 @@ ${c.p2}`
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Qualificação 1/4',
-        baseBody: `Entendi o quadro, #primeiroNome. Aqui {no_negocio} {sua_empresa} preferimos olhar a realidade antes de sugerir qualquer plano.
+        baseBody: `Entendi o quadro, #primeiroNome. Aqui {no_negocio} {sua_empresa} ${p.carePhrase}.
 
 ${c.p3}`
       },
       {
         id: 'sc-qualificacao',
-        title: 'Levantamento Prático',
+        title: 'Qualificação Leve (Sem Documentos)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Qualificação 2/4',
-        baseBody: `Excelente, #primeiroNome. Para nossa conversa já começar bem objetiva, você tem fácil {doc_pedir}?
-
-Com isso já chegamos com uma leitura muito mais precisa do seu cenário.`
+        baseBody: `${p.qualifyMsg}`
       },
       {
         id: 'sc-oferta-convite',
@@ -1717,9 +1923,9 @@ Com isso já chegamos com uma leitura muito mais precisa do seu cenário.`
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Qualificação 3/4',
-        baseBody: `#primeiroNome, pelo que você contou, vale muito fazermos uma conversa rápida de 20 minutos para mapear seus próximos passos.
+        baseBody: `#primeiroNome, ${p.inviteLead}
 
-Aqui {no_negocio} {sua_empresa}, {autoridade}. Fica melhor na sua agenda amanhã às 10h ou às 15h?`
+Fica melhor na sua agenda amanhã às 10h ou às 15h?`
       },
       {
         id: 'sc-autoridade-compromisso',
@@ -1729,7 +1935,7 @@ Aqui {no_negocio} {sua_empresa}, {autoridade}. Fica melhor na sua agenda amanhã
         stageTag: 'Qualificação 4/4',
         baseBody: `Combinado, #primeiroNome! Horário confirmado na agenda {do_negocio} {sua_empresa} ✅
 
-Se conseguir adiantar {doc_pedir}, deixamos tudo ainda mais direto. Qualquer imprevisto, só avisar antes.`
+${p.confirmNote}`
       },
       // Follow-up Sem Resposta (D1 a D7)
       {
@@ -1738,9 +1944,9 @@ Se conseguir adiantar {doc_pedir}, deixamos tudo ainda mais direto. Qualquer imp
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 1',
-        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+        baseBody: `#saudação, #primeiroNome! ${p.fu1Hook}
 
-Sei que a rotina nessa #periodo-dia é puxada. Se preferir, pode me responder em duas linhas ou por áudio rápido quando respirar por aí.`
+Se preferir, pode me responder em uma frase ou áudio rápido quando respirar por aí.`
       },
       {
         id: 'sc-fu-d2',
@@ -1748,9 +1954,9 @@ Sei que a rotina nessa #periodo-dia é puxada. Se preferir, pode me responder em
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 2',
-        baseBody: `#saudação, #primeiroNome! Lembrei da nossa conversa agora porque {insight_direito}.
+        baseBody: `#saudação, #primeiroNome! Um detalhe importante que lembrei sobre sua operação: {insight_direito}.
 
-Quer que eu te mostre em 2 minutos como olhamos isso na prática?`
+Quer que eu te explique em 2 minutos como avaliamos isso na prática?`
       },
       {
         id: 'sc-fu-d3',
@@ -1758,7 +1964,7 @@ Quer que eu te mostre em 2 minutos como olhamos isso na prática?`
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 3',
-        baseBody: `#primeiroNome, um detalhe que pesa bastante é que {prazo_urgencia}.
+        baseBody: `#primeiroNome, ${p.fu3Hook}
 
 Olhar para isso ainda está nas prioridades da sua gestão agora ou ficou para outro momento?`
       },
@@ -1789,9 +1995,9 @@ Nosso contato {do_negocio} {sua_empresa} fica salvo para quando fizer sentido re
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Dia da Call | Lembrete',
-        baseBody: `#saudação, #primeiroNome! Tudo certo por aí?
+        baseBody: `#saudação, #primeiroNome! Passando rapidinho para confirmar nossa conversa de hoje com {meu_negocio} {sua_empresa}.
 
-Passando só para confirmar nossa conversa de hoje com {meu_negocio} {sua_empresa}. Tudo mantido no horário combinado?`
+Tudo mantido no horário combinado?`
       },
       {
         id: 'sc-rem-d1',
@@ -1799,7 +2005,7 @@ Passando só para confirmar nossa conversa de hoje com {meu_negocio} {sua_empres
         category: 'sdr',
         channel: 'Ligação',
         stageTag: 'Remarcação | Dia 1',
-        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}. Imaginei que surgiu algum imprevisto na operação hoje.
+        baseBody: `#saudação, #primeiroNome! Imaginei que surgiu algum imprevisto na operação hoje.
 
 Tudo bem por aí? Quer já escolher um novo horário para amanhã?`
       },
@@ -1811,7 +2017,7 @@ Tudo bem por aí? Quer já escolher um novo horário para amanhã?`
         stageTag: 'Remarcação | Dia 2',
         baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
 
-Deixamos sua análise inicial separada aqui. Fica melhor encaixarmos amanhã de manhã ou à tarde?`
+Nosso espaço para ouvir seu cenário continua reservado. Fica melhor amanhã de manhã ou à tarde?`
       },
       {
         id: 'sc-rem-d3',
@@ -1821,7 +2027,7 @@ Deixamos sua análise inicial separada aqui. Fica melhor encaixarmos amanhã de 
         stageTag: 'Remarcação | Dia 3',
         baseBody: `#saudação, #primeiroNome! Lembrei da nossa conversa porque {insight_direito}.
 
-Vamos encaixar 15 minutinhos ainda esta semana para você ter clareza dos números?`
+Vamos encaixar 15 minutinhos ainda esta semana para você ter clareza dos caminhos?`
       },
       {
         id: 'sc-rem-d5',
@@ -1841,16 +2047,16 @@ Vamos encaixar 15 minutinhos ainda esta semana para você ter clareza dos númer
 
 Quando quiser retomar a conversa, é só chamar por aqui!`
       },
-      // Follow de Fechamento (D0 a D8)
+      // Follow de Fechamento (D0 a D8) — ÚNICO MOMENTO DE SOLICITAR DOCUMENTOS
       {
         id: 'sc-ff-d0',
         title: 'Fechamento Dia 0 (Envio da Proposta)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Fechamento | Dia 0',
-        baseBody: `#primeiroNome, excelente conversa hoje!
+        baseBody: `#primeiroNome, excelente conversa hoje! Segue a proposta {do_negocio} {sua_empresa} para {oferta}.
 
-Segue o resumo da proposta {do_negocio} {sua_empresa} para {oferta}. Qualquer dúvida olhando com calma, pode me chamar aqui.`
+Assim que formalizarmos, basta me enviar {doc_pedir} para iniciarmos a análise técnica.`
       },
       {
         id: 'sc-ff-d1',
@@ -1858,9 +2064,9 @@ Segue o resumo da proposta {do_negocio} {sua_empresa} para {oferta}. Qualquer d�
         category: 'sdr',
         channel: 'Áudio Wpp',
         stageTag: 'Fechamento | Dia 1',
-        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+        baseBody: `#saudação, #primeiroNome! Passando só para saber qual foi sua leitura da proposta {do_negocio} {sua_empresa}.
 
-Passando só para saber qual foi sua leitura da proposta e se ficou algum ponto para alinharmos.`
+Ficou algum ponto para alinharmos juntos?`
       },
       {
         id: 'sc-ff-d2',
@@ -1870,7 +2076,7 @@ Passando só para saber qual foi sua leitura da proposta e se ficou algum ponto 
         stageTag: 'Fechamento | Dia 2',
         baseBody: `#primeiroNome, reforçando um ponto importante da nossa conversa: {prazo_urgencia}.
 
-Assim que formalizarmos, nossa equipe já começa pela análise de {doc_pedir}.`
+Assim que assinar e enviar {doc_pedir}, nossa equipe já começa os trabalhos.`
       },
       {
         id: 'sc-ff-d4',
@@ -1908,9 +2114,9 @@ Obrigado pela conversa com {meu_negocio} {sua_empresa}. Quando decidir avançar,
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Reativação Mensal',
-        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+        baseBody: `#saudação, #primeiroNome! Lembrei da nossa conversa porque {prazo_urgencia}.
 
-Lembrei da nossa conversa porque {prazo_urgencia}. Como evoluiu esse cenário por aí?`
+Aqui é {seu_nome}, {do_negocio} {sua_empresa}. Como evoluiu esse cenário por aí?`
       },
       // Roteiros de Atendimento / Call (B2B)
       {
@@ -1921,7 +2127,7 @@ Lembrei da nossa conversa porque {prazo_urgencia}. Como evoluiu esse cenário po
         stageTag: 'Call | Abertura',
         baseBody: `#saudação, #primeiroNome! Prazer falar contigo, sou {seu_nome}, {do_negocio} {sua_empresa}.
 
-Preparei nossa conversa para ser bem direta e te dar clareza prática sobre o melhor caminho para a sua operação.`
+Preparei nossa conversa para ser bem direta e ${p.callFocus}.`
       },
       {
         id: 'sc-at-quebragelo',
@@ -1941,7 +2147,7 @@ Se fizer sentido atuarmos juntos {no_negocio} {sua_empresa}, eu te apresento o p
         stageTag: 'Call | Contexto',
         baseBody: `${c.p1}
 
-${c.p2} Você já tem fáceis {doc_pedir}?`
+${c.p2}`
       },
       {
         id: 'sc-at-spin-prob',
@@ -1979,9 +2185,9 @@ Posso te mostrar agora como {meu_negocio} {sua_empresa} conduz essa frente na pr
         category: 'atendimento',
         channel: 'Reunião',
         stageTag: 'Call | Solução',
-        baseBody: `Aqui {no_negocio} {sua_empresa} atuamos com {oferta}, começando sempre pela análise detalhada de {doc_pedir}.
+        baseBody: `Aqui {no_negocio} {sua_empresa} atuamos com {oferta}, sempre com transparência sobre critérios e etapas antes de cada passo.
 
-Como {autoridade}, você acompanha cada etapa com clareza. Ficou claro como funciona?`
+Como {autoridade}, você acompanha tudo de perto. Ficou claro como funciona?`
       },
       {
         id: 'sc-at-objecoes',
@@ -1999,15 +2205,16 @@ Além disso, {condicao_clara}. Ficou algum ponto que você queira revisar comigo
         category: 'atendimento',
         channel: 'Reunião',
         stageTag: 'Call | Fechamento',
-        baseBody: `#primeiroNome, diante do que alinhamos para buscar {objetivo}, {condicao_clara}.
+        baseBody: `#primeiroNome, diante do que alinhamos, {condicao_clara}.
 
-Posso encaminhar o contrato agora no seu WhatsApp (#numero) para iniciarmos ainda esta semana?`
+Posso enviar o contrato agora no seu WhatsApp (#numero)? Assim que formalizarmos, você já pode nos encaminhar {doc_pedir} para começarmos.`
       }
     ];
   }
 
   function buildB2CTemplates(niche) {
     const c = niche.context;
+    const p = getAreaProfile(niche.areaId, false);
     return [
       {
         id: 'sc-primeiro-contato',
@@ -2015,19 +2222,17 @@ Posso encaminhar o contrato agora no seu WhatsApp (#numero) para iniciarmos aind
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Dia 0 | Entrada',
-        baseBody: `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+        baseBody: `#saudação, #primeiroNome! ${c.gancho_abertura}
 
-${c.gancho_abertura}
-
-${c.p1}`
+Sou {seu_nome}, {do_negocio} {sua_empresa}. ${c.p1}`
       },
       {
         id: 'sc-gerar-conexao',
-        title: 'Conexão e Curiosidade',
+        title: 'Conexão e Clareza',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Dia 0 | Conexão',
-        baseBody: `Entendi, #primeiroNome! Ainda bem que você chamou, porque {insight_direito}.
+        baseBody: `Entendi, #primeiroNome. Um detalhe que quase ninguém explica direito é que {insight_direito}.
 
 ${c.p2}`
       },
@@ -2037,19 +2242,17 @@ ${c.p2}`
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Qualificação 1/4',
-        baseBody: `Obrigado por compartilhar, #primeiroNome. Cada detalhe conta muito nesse tipo de situação.
+        baseBody: `Obrigado por explicar, #primeiroNome. Aqui {no_negocio} {sua_empresa}, ${p.carePhrase}.
 
 ${c.p3}`
       },
       {
         id: 'sc-qualificacao',
-        title: 'Checagem Simples de Documentos',
+        title: 'Qualificação Leve (Sem Documentos)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Qualificação 2/4',
-        baseBody: `Olha, #primeiroNome, pelo que você me contou vale muito a pena olharmos isso de perto.
-
-Você tem fácil {doc_pedir}? Se faltar algum, a gente te orienta certinho como pegar.`
+        baseBody: `${p.qualifyMsg}`
       },
       {
         id: 'sc-oferta-convite',
@@ -2057,9 +2260,9 @@ Você tem fácil {doc_pedir}? Se faltar algum, a gente te orienta certinho como 
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Qualificação 3/4',
-        baseBody: `#primeiroNome, aqui {no_negocio} {sua_empresa} {autoridade}. Em uma conversa de 10 minutos consigo te explicar tudo de forma bem clara e sem complicação.
+        baseBody: `#primeiroNome, ${p.inviteLead}
 
-Fica melhor falarmos por ligação ou vídeo hoje nessa #periodo-dia ou amanhã às 10h?`
+Fica melhor falarmos hoje nessa #periodo-dia ou amanhã às 10h?`
       },
       {
         id: 'sc-autoridade-compromisso',
@@ -2067,9 +2270,9 @@ Fica melhor falarmos por ligação ou vídeo hoje nessa #periodo-dia ou amanhã 
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Qualificação 4/4',
-        baseBody: `Combinado, #primeiroNome! Seu horário com {meu_negocio} {sua_empresa} está reservado ✅
+        baseBody: `Combinado, #primeiroNome! Seu horário com {meu_negocio} {sua_empresa} está confirmado ✅
 
-Se puder deixar à mão {doc_pedir}, já adianta bastante nossa conversa. Qualquer imprevisto, só avisar por aqui.`
+${p.confirmNote}`
       },
       // Follow-up Sem Resposta (D1 a D7)
       {
@@ -2078,9 +2281,9 @@ Se puder deixar à mão {doc_pedir}, já adianta bastante nossa conversa. Qualqu
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 1',
-        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+        baseBody: `#saudação, #primeiroNome! ${p.fu1Hook}
 
-Sei que o dia é corrido. Se ficar mais fácil, pode me mandar um áudio rapidinho contando o que aconteceu que eu já te respondo por aqui.`
+Se ficar mais fácil, pode me responder em uma frase ou áudio curtinho por aqui mesmo.`
       },
       {
         id: 'sc-fu-d2',
@@ -2088,7 +2291,7 @@ Sei que o dia é corrido. Se ficar mais fácil, pode me mandar um áudio rapidin
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 2',
-        baseBody: `#saudação, #primeiroNome! Lembrei de você porque {insight_direito}.
+        baseBody: `#saudação, #primeiroNome! Lembrei de você agora porque {insight_direito}.
 
 Quer tirar essa dúvida em 5 minutinhos comigo nessa #periodo-dia?`
       },
@@ -2098,7 +2301,7 @@ Quer tirar essa dúvida em 5 minutinhos comigo nessa #periodo-dia?`
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 3',
-        baseBody: `#primeiroNome, um cuidado importante nessa situação é que {prazo_urgencia}.
+        baseBody: `#primeiroNome, ${p.fu3Hook}
 
 Ainda faz sentido para você esclarecer isso essa semana?`
       },
@@ -2110,7 +2313,7 @@ Ainda faz sentido para você esclarecer isso essa semana?`
         stageTag: 'Follow-up | Dia 5',
         baseBody: `#saudação, #primeiroNome! Só para você ficar tranquilo: {condicao_clara}.
 
-Me manda só um número: 1 ainda quero conversar, 2 estou juntando papéis ou 3 deixei para depois.`
+Me manda só um número: 1 ainda quero conversar, 2 estou na correria essa semana ou 3 deixei para depois.`
       },
       {
         id: 'sc-fu-d7',
@@ -2120,7 +2323,7 @@ Me manda só um número: 1 ainda quero conversar, 2 estou juntando papéis ou 3 
         stageTag: 'Follow-up | Dia 7',
         baseBody: `#primeiroNome, vou encerrar minhas mensagens por aqui para não incomodar no seu WhatsApp.
 
-Quando quiser conversar com calma sobre isso, é só mandar um oi para {o_negocio} {sua_empresa}. Tudo de bom!`
+Quando quiser conversar com calma, é só mandar um oi para {o_negocio} {sua_empresa}. Tudo de bom!`
       },
       // Atendimento Agendado / Anti No-Show / Remarcação
       {
@@ -2129,9 +2332,9 @@ Quando quiser conversar com calma sobre isso, é só mandar um oi para {o_negoci
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Dia da Call | Lembrete',
-        baseBody: `#saudação, #primeiroNome! Tudo certinho?
+        baseBody: `#saudação, #primeiroNome! Passando rapidinho para confirmar nossa conversa de hoje com {meu_negocio} {sua_empresa}.
 
-Passando só para confirmar nossa conversa de hoje com {meu_negocio} {sua_empresa}. Tudo mantido no horário combinado?`
+Tudo mantido no horário combinado?`
       },
       {
         id: 'sc-rem-d1',
@@ -2139,7 +2342,7 @@ Passando só para confirmar nossa conversa de hoje com {meu_negocio} {sua_empres
         category: 'sdr',
         channel: 'Ligação',
         stageTag: 'Remarcação | Dia 1',
-        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}. Tentei falar contigo no horário que combinamos e imaginei que surgiu algum imprevisto.
+        baseBody: `#saudação, #primeiroNome! Tentei falar contigo no horário que combinamos e imaginei que surgiu algum imprevisto.
 
 Está tudo bem por aí? Vamos remarcar para um horário mais tranquilo?`
       },
@@ -2151,7 +2354,7 @@ Está tudo bem por aí? Vamos remarcar para um horário mais tranquilo?`
         stageTag: 'Remarcação | Dia 2',
         baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
 
-Nossa equipe já deixou sua análise inicial separada aqui. Prefere remarcar amanhã de manhã ou à tarde?`
+Seu espaço para conversar com calma continua aberto por aqui. Prefere remarcar amanhã de manhã ou à tarde?`
       },
       {
         id: 'sc-rem-d3',
@@ -2159,9 +2362,9 @@ Nossa equipe já deixou sua análise inicial separada aqui. Prefere remarcar ama
         category: 'sdr',
         channel: 'Áudio Wpp',
         stageTag: 'Remarcação | Dia 3',
-        baseBody: `#saudação, #primeiroNome! Lembrei da nossa conversa hoje porque {insight_direito}.
+        baseBody: `#saudação, #primeiroNome! Lembrei da nossa conversa porque {insight_direito}.
 
-Não deixa essa dúvida aberta não, vamos encaixar 10 minutinhos ainda essa semana?`
+Vamos encaixar 10 minutinhos ainda essa semana para você ficar tranquilo com a orientação certa?`
       },
       {
         id: 'sc-rem-d5',
@@ -2181,16 +2384,16 @@ Não deixa essa dúvida aberta não, vamos encaixar 10 minutinhos ainda essa sem
 
 Quando quiser retomar nossa conversa, é só chamar aqui!`
       },
-      // Follow de Fechamento (D0 a D8)
+      // Follow de Fechamento (D0 a D8) — ÚNICO MOMENTO DE SOLICITAR DOCUMENTOS
       {
         id: 'sc-ff-d0',
-        title: 'Fechamento Dia 0 (Envio Digital)',
+        title: 'Fechamento Dia 0 (Envio Digital e Documentos)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Fechamento | Dia 0',
-        baseBody: `#primeiroNome, foi muito bom falar com você hoje!
+        baseBody: `#primeiroNome, foi muito bom falar com você hoje! Segue o contrato digital {do_negocio} {sua_empresa} para ler com calma e assinar pelo celular.
 
-Segue o documento digital {do_negocio} {sua_empresa} para você ler com calma e assinar direto pelo celular. Qualquer dúvida, me chama aqui.`
+Junto com a assinatura, pode me mandar {doc_pedir} para darmos andamento com segurança.`
       },
       {
         id: 'sc-ff-d1',
@@ -2198,9 +2401,9 @@ Segue o documento digital {do_negocio} {sua_empresa} para você ler com calma e 
         category: 'sdr',
         channel: 'Áudio Wpp',
         stageTag: 'Fechamento | Dia 1',
-        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+        baseBody: `#saudação, #primeiroNome! Conseguiu abrir certinho o contrato no celular?
 
-Conseguiu abrir certinho os documentos no celular ou ficou alguma dúvida sobre {doc_pedir} ou sobre os próximos passos?`
+Se tiver qualquer dificuldade para separar {doc_pedir} ou alguma dúvida, me chama aqui que eu te ajudo.`
       },
       {
         id: 'sc-ff-d2',
@@ -2218,7 +2421,7 @@ Assim que assinar e mandar {doc_pedir}, nossa equipe já inicia a organização 
         category: 'sdr',
         channel: 'Vídeo',
         stageTag: 'Fechamento | Dia 4',
-        baseBody: `#primeiroNome, o que hoje está te deixando na dúvida: faltou algum documento ou ficou alguma questão nas condições?
+        baseBody: `#primeiroNome, o que hoje está te deixando na dúvida: faltou algum papel ou ficou alguma questão nas condições?
 
 Pode falar aberto comigo que a gente resolve juntos.`
       },
@@ -2228,7 +2431,7 @@ Pode falar aberto comigo que a gente resolve juntos.`
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Fechamento | Dia 6',
-        baseBody: `#saudação, #primeiroNome! Lembrando que {prazo_urgencia}.
+        baseBody: `#saudação, #primeiroNome! Lembrando com cuidado que {prazo_urgencia}.
 
 Conseguimos finalizar sua assinatura até amanhã para iniciarmos, ou você prefere aguardar mais um pouco?`
       },
@@ -2248,9 +2451,9 @@ Quando decidir dar andamento, {meu_negocio} {sua_empresa} continua de portas abe
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Reativação Mensal',
-        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+        baseBody: `#saudação, #primeiroNome! Lembrei da sua situação porque {prazo_urgencia}.
 
-Lembrei da sua situação porque {prazo_urgencia}. Você conseguiu resolver por aí ou ainda quer conversar sobre isso?`
+Aqui é {seu_nome}, {do_negocio} {sua_empresa}. Você conseguiu resolver por aí ou ainda quer conversar sobre isso?`
       },
       // Roteiros de Atendimento / Ligação (B2C)
       {
@@ -2259,9 +2462,9 @@ Lembrei da sua situação porque {prazo_urgencia}. Você conseguiu resolver por 
         category: 'atendimento',
         channel: 'Reunião',
         stageTag: 'Call | Abertura',
-        baseBody: `#saudação, #primeiroNome! Tudo bem? Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
+        baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
 
-Que bom conseguir falar contigo por voz, assim consigo te ouvir com calma e explicar tudo de um jeito bem simples.`
+Que bom falar contigo por voz: vamos ${p.callFocus}.`
       },
       {
         id: 'sc-at-quebragelo',
@@ -2269,9 +2472,9 @@ Que bom conseguir falar contigo por voz, assim consigo te ouvir com calma e expl
         category: 'atendimento',
         channel: 'Reunião',
         stageTag: 'Call | Alinhamento',
-        baseBody: `#primeiroNome, vou te fazer algumas perguntas rápidas para entender certinho o que você viveu.
+        baseBody: `#primeiroNome, vou te fazer algumas perguntas simples para entender bem a sua história, sem pressa e sem complicação.
 
-Se eu ver que há base real para agir, te explico cada passo no final. Se não valer a pena, te falo a verdade na hora. Combinado?`
+Se houver base real para agir, te explico cada passo no final. Se não valer a pena, te falo com total sinceridade. Combinado?`
       },
       {
         id: 'sc-at-spin',
@@ -2281,17 +2484,17 @@ Se eu ver que há base real para agir, te explico cada passo no final. Se não v
         stageTag: 'Call | Situação',
         baseBody: `${c.p1}
 
-${c.p2} Você já tem fáceis {doc_pedir}?`
+${c.p2}`
       },
       {
         id: 'sc-at-spin-prob',
-        title: 'Aprofundando a Dor',
+        title: 'Aprofundamento Respeitoso',
         category: 'atendimento',
         channel: 'Reunião',
         stageTag: 'Call | Problema',
         baseBody: `${c.p3}
 
-Você já chegou a tentar resolver isso antes e o que te responderam?`
+Você já chegou a tentar resolver isso antes e qual retorno recebeu?`
       },
       {
         id: 'sc-at-implicacao',
@@ -2299,9 +2502,9 @@ Você já chegou a tentar resolver isso antes e o que te responderam?`
         category: 'atendimento',
         channel: 'Reunião',
         stageTag: 'Call | Impacto',
-        baseBody: `Um detalhe importante é que {prazo_urgencia}.
+        baseBody: `Um detalhe importante para cuidar bem do seu caso é que {prazo_urgencia}.
 
-Se essa situação continuar parada, o quanto isso pesa na sua tranquilidade hoje?`
+Se essa situação ficar parada, o quanto isso pesa na sua tranquilidade hoje?`
       },
       {
         id: 'sc-at-recap',
@@ -2319,7 +2522,7 @@ Posso te explicar agora como {meu_negocio} {sua_empresa} conduz essa análise pa
         category: 'atendimento',
         channel: 'Reunião',
         stageTag: 'Call | Solução',
-        baseBody: `Aqui {no_negocio} {sua_empresa} cuidamos de {oferta} de forma 100% digital, começando pela conferência de {doc_pedir}.
+        baseBody: `Aqui {no_negocio} {sua_empresa} cuidamos de {oferta} de forma 100% digital e transparente, sem promessas irreais.
 
 Como {autoridade}, {condicao_clara}.`
       },
@@ -2335,13 +2538,13 @@ Além disso, {condicao_clara}. Ficou alguma dúvida que eu possa tirar agora?`
       },
       {
         id: 'sc-fechamento',
-        title: 'Fechamento Digital',
+        title: 'Fechamento Digital e Documentos',
         category: 'atendimento',
         channel: 'Reunião',
         stageTag: 'Call | Fechamento',
-        baseBody: `#primeiroNome, como alinhamos, {prazo_urgencia} e {condicao_clara}.
+        baseBody: `#primeiroNome, como alinhamos, {condicao_clara}.
 
-Posso enviar o contrato digital agora no seu WhatsApp (#numero) para você ler com calma, assinar pelo celular e já começarmos?`
+Posso enviar o contrato digital agora no seu WhatsApp (#numero)? Só a partir da assinatura você me manda {doc_pedir} para começarmos.`
       }
     ];
   }
@@ -2352,6 +2555,7 @@ Posso enviar o contrato digital agora no seu WhatsApp (#numero) para você ler c
   function sanitizeNoEmDash(str) {
     return String(str || '')
       .replace(/\s*[—–]\s*/g, ', ')
+      .replace(/\*/g, '')
       .replace(/,{2,}/g, ',')
       .replace(/[ \t]{2,}/g, ' ');
   }
