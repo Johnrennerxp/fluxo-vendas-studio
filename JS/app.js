@@ -4,13 +4,42 @@
 window.FluxoStudio = window.FluxoStudio || {};
 
 (function (FS) {
+  let modulesInitialized = false;
+
   function init() {
-    FS.Store.loadState();
+    if (FS.Auth && typeof FS.Auth.init === 'function') {
+      FS.Auth.init(onAuthenticated);
+    } else {
+      onAuthenticated({ role: 'admin' });
+    }
+  }
 
-    FS.Flowchart.init();
-    FS.Mindmap.init();
-    FS.Scripts.init();
+  function onAuthenticated(session) {
+    FS.Store.reloadForCurrentUser();
+    const isClient = Boolean(session && session.role === 'client');
 
+    if (!modulesInitialized) {
+      FS.Flowchart.init();
+      FS.Mindmap.init();
+      FS.Scripts.init();
+      bindGlobalEvents();
+      modulesInitialized = true;
+    } else {
+      FS.Scripts.refreshForUser();
+      if (!isClient) {
+        FS.Flowchart.render();
+        FS.Mindmap.render();
+      }
+    }
+
+    if (isClient) {
+      switchTab('scripts');
+    } else {
+      switchTab(FS.Store.getState().activeTab || 'flowchart');
+    }
+  }
+
+  function bindGlobalEvents() {
     document.querySelectorAll('.main-tabs .tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
@@ -47,11 +76,13 @@ window.FluxoStudio = window.FluxoStudio || {};
           const parsed = JSON.parse(ev.target.result);
           if (!parsed.flowcharts || !parsed.mindmaps || !parsed.scripts) throw new Error('Inválido');
           FS.Store.setState(parsed);
-          FS.Scripts.syncContextInputsFromState();
-          FS.Flowchart.render();
-          FS.Mindmap.render();
-          FS.Scripts.render();
-          switchTab(parsed.activeTab || 'flowchart');
+          FS.Scripts.refreshForUser();
+          const isClient = Boolean(FS.Auth && FS.Auth.isClient && FS.Auth.isClient());
+          if (!isClient) {
+            FS.Flowchart.render();
+            FS.Mindmap.render();
+          }
+          switchTab(isClient ? 'scripts' : (parsed.activeTab || 'flowchart'));
           FS.Store.toast('Projeto importado!', 'success');
         } catch (err) {
           FS.Store.toast('Arquivo JSON inválido.', 'warning');
@@ -63,41 +94,49 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     document.getElementById('btnResetAll').addEventListener('click', () => {
       moreMenu.hidden = true;
-      if (!confirm('Restaurar Fluxograma SDR, Mapa Mental e Scripts originais?')) return;
+      const isClient = Boolean(FS.Auth && FS.Auth.isClient && FS.Auth.isClient());
+      const msg = isClient
+        ? 'Restaurar seus scripts para o padrão original da conta?'
+        : 'Restaurar Fluxograma SDR, Mapa Mental e Scripts originais?';
+      if (!confirm(msg)) return;
       FS.Store.resetState();
-      FS.Scripts.syncContextInputsFromState();
-      FS.Flowchart.render();
-      FS.Mindmap.render();
-      FS.Scripts.render();
-      FS.Flowchart.fitView();
-      FS.Store.toast('Modelos originais restaurados', 'success');
+      FS.Scripts.refreshForUser();
+      if (!isClient) {
+        FS.Flowchart.render();
+        FS.Mindmap.render();
+        FS.Flowchart.fitView();
+      }
+      switchTab(isClient ? 'scripts' : (FS.Store.getState().activeTab || 'flowchart'));
+      FS.Store.toast(isClient ? 'Scripts restaurados!' : 'Modelos originais restaurados', 'success');
     });
-
-    switchTab(FS.Store.getState().activeTab || 'flowchart');
   }
 
   function switchTab(tabName) {
+    const isClient = Boolean(FS.Auth && FS.Auth.isClient && FS.Auth.isClient());
+    // Bloqueio estrito: contas de clientes só podem acessar a aba Scripts
+    const targetTab = isClient ? 'scripts' : tabName;
+
     const s = FS.Store.getState();
-    s.activeTab = tabName;
+    s.activeTab = targetTab;
     FS.Store.saveState(false);
 
     document.querySelectorAll('.main-tabs .tab-btn').forEach(btn => {
-      const active = btn.dataset.tab === tabName;
+      const active = btn.dataset.tab === targetTab;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
 
     document.querySelectorAll('.workspace .view').forEach(view => {
-      view.classList.toggle('active', view.id === 'view-' + tabName);
+      view.classList.toggle('active', view.id === 'view-' + targetTab);
     });
 
-    if (tabName === 'flowchart') {
+    if (targetTab === 'flowchart' && !isClient) {
       FS.Flowchart.render();
       requestAnimationFrame(() => FS.Flowchart.fitView());
-    } else if (tabName === 'mindmap') {
+    } else if (targetTab === 'mindmap' && !isClient) {
       FS.Mindmap.render();
       requestAnimationFrame(() => FS.Mindmap.fitView());
-    } else if (tabName === 'scripts') {
+    } else if (targetTab === 'scripts') {
       FS.Scripts.render();
     }
   }

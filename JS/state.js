@@ -4,14 +4,100 @@
 window.FluxoStudio = window.FluxoStudio || {};
 
 (function (FS) {
-  const STORAGE_KEY = 'fluxovendas_studio_state_v1';
+  const DEFAULT_STORAGE_KEY = 'fluxovendas_studio_state_v1';
 
   let state = null;
   const listeners = [];
 
+  function getStorageKey() {
+    if (FS.Auth && typeof FS.Auth.getStorageKeyForCurrentUser === 'function') {
+      return FS.Auth.getStorageKeyForCurrentUser();
+    }
+    return DEFAULT_STORAGE_KEY;
+  }
+
+  function buildFreshStateForCurrentUser() {
+    const freshState = FS.createDefaultData();
+    const isClient = Boolean(FS.Auth && FS.Auth.isClient && FS.Auth.isClient());
+    const clientRec = isClient && FS.Auth.getActiveClientRecord ? FS.Auth.getActiveClientRecord() : null;
+    const h = new Date().getHours();
+    const defGreet = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+
+    if (FS.NichesDB) {
+      let initialIds = ['marketing_juridico'];
+      if (isClient && clientRec) {
+        const defaults = FS.Auth.getDefaultNichesForCurrentUser ? FS.Auth.getDefaultNichesForCurrentUser() : null;
+        initialIds = (defaults && defaults.length) ? defaults : ['trab_vinculo_geral'];
+      }
+      const primary = FS.NichesDB.getNiche(initialIds[0]);
+      freshState.activeNicheId = primary.id;
+      freshState.selectedNicheIds = initialIds.map(id => FS.NichesDB.getNiche(id).id);
+      freshState.activeTab = isClient ? 'scripts' : (freshState.activeTab || 'flowchart');
+      freshState.context = Object.assign({}, primary.context, freshState.context, {
+        seu_nome: (clientRec && clientRec.name) ? clientRec.name : (freshState.context.seu_nome || 'Rafael'),
+        sua_empresa: (clientRec && clientRec.businessName) ? clientRec.businessName : (freshState.context.sua_empresa || 'Acelera Jurídico'),
+        businessType: (clientRec && clientRec.businessType) ? clientRec.businessType : (primary.defaultBusinessType || 'escritorio'),
+        includeLeadName: true,
+        useGreetingTag: true,
+        defaultGreeting: defGreet,
+        isB2B: Boolean(primary.isB2B),
+        commType: primary.commType
+      });
+      freshState.agencyLogo = '';
+      freshState.scripts = FS.NichesDB.buildScriptsForNiches(freshState.selectedNicheIds, {
+        seu_nome: freshState.context.seu_nome,
+        sua_empresa: freshState.context.sua_empresa,
+        businessType: freshState.context.businessType,
+        includeLeadName: true,
+        useGreetingTag: true,
+        defaultGreeting: defGreet
+      });
+      freshState.activeScriptId = freshState.scripts[0].id;
+      freshState.version = 8;
+    }
+    return freshState;
+  }
+
+  function enforceClientPermissionsOnState(st) {
+    if (!FS.Auth || !FS.Auth.isClient || !FS.Auth.isClient()) return false;
+    let changed = false;
+    if (st.activeTab !== 'scripts') {
+      st.activeTab = 'scripts';
+      changed = true;
+    }
+    const allowed = FS.Auth.getAllowedNicheIds ? FS.Auth.getAllowedNicheIds() : null;
+    if (Array.isArray(allowed) && allowed.length && FS.NichesDB) {
+      const allowedSet = new Set(allowed.map(id => FS.NichesDB.getNiche(id).id));
+      const currentIds = Array.isArray(st.selectedNicheIds) && st.selectedNicheIds.length
+        ? st.selectedNicheIds.map(id => FS.NichesDB.getNiche(id).id)
+        : [FS.NichesDB.getNiche(st.activeNicheId || allowed[0]).id];
+      const validIds = currentIds.filter(id => allowedSet.has(id));
+      const finalIds = validIds.length ? validIds : [...allowedSet];
+      const sameList = finalIds.length === currentIds.length && finalIds.every((id, i) => id === currentIds[i]);
+      if (!sameList) {
+        st.selectedNicheIds = finalIds;
+        st.activeNicheId = finalIds[0];
+        const customScripts = (st.scripts || []).filter(sc => sc.category === 'custom');
+        const rebuilt = FS.NichesDB.buildScriptsForNiches(finalIds, {
+          seu_nome: st.context.seu_nome,
+          sua_empresa: st.context.sua_empresa,
+          businessType: st.context.businessType,
+          includeLeadName: st.context.includeLeadName !== false,
+          useGreetingTag: st.context.useGreetingTag !== false,
+          defaultGreeting: st.context.defaultGreeting
+        });
+        st.scripts = [...rebuilt, ...customScripts];
+        st.activeScriptId = st.scripts[0].id;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   function loadState() {
+    const storageKey = getStorageKey();
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.flowcharts && parsed.mindmaps && parsed.scripts) {
@@ -81,44 +167,29 @@ window.FluxoStudio = window.FluxoStudio || {};
             state.version = 8;
             saveState(false);
           }
+          if (enforceClientPermissionsOnState(state)) {
+            saveState(false);
+          }
           return state;
         }
       }
     } catch (err) {
       console.warn('Falha ao carregar estado salvo, usando padrão:', err);
     }
-    state = FS.createDefaultData();
-    if (FS.NichesDB) {
-      const defNiche = FS.NichesDB.getNiche(state.activeNicheId || 'marketing_juridico');
-      const h = new Date().getHours();
-      state.activeNicheId = defNiche.id;
-      state.selectedNicheIds = [defNiche.id];
-      state.context.businessType = defNiche.defaultBusinessType || 'empresa';
-      state.context.includeLeadName = true;
-      state.context.useGreetingTag = true;
-      state.context.defaultGreeting = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
-      state.context.isB2B = Boolean(defNiche.isB2B);
-      state.context.commType = defNiche.commType;
-      state.agencyLogo = '';
-      state.scripts = FS.NichesDB.buildScriptsForNiches(state.selectedNicheIds, {
-        seu_nome: state.context.seu_nome,
-        sua_empresa: state.context.sua_empresa,
-        businessType: state.context.businessType,
-        includeLeadName: true,
-        useGreetingTag: true,
-        defaultGreeting: state.context.defaultGreeting
-      });
-      state.activeScriptId = state.scripts[0].id;
-      state.version = 8;
-    }
+    state = buildFreshStateForCurrentUser();
     saveState(false);
     return state;
+  }
+
+  function reloadForCurrentUser() {
+    state = null;
+    return loadState();
   }
 
   let saveTimer = null;
   function saveState(showIndicator = true) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(getStorageKey(), JSON.stringify(state));
       if (showIndicator) {
         const ind = document.getElementById('saveIndicator');
         if (ind) {
@@ -141,35 +212,13 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function setState(newState) {
     state = newState;
+    enforceClientPermissionsOnState(state);
     saveState(true);
     notify();
   }
 
   function resetState() {
-    state = FS.createDefaultData();
-    if (FS.NichesDB) {
-      const defNiche = FS.NichesDB.getNiche(state.activeNicheId || 'marketing_juridico');
-      const h = new Date().getHours();
-      state.activeNicheId = defNiche.id;
-      state.selectedNicheIds = [defNiche.id];
-      state.context.businessType = defNiche.defaultBusinessType || 'empresa';
-      state.context.includeLeadName = true;
-      state.context.useGreetingTag = true;
-      state.context.defaultGreeting = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
-      state.context.isB2B = Boolean(defNiche.isB2B);
-      state.context.commType = defNiche.commType;
-      state.agencyLogo = '';
-      state.scripts = FS.NichesDB.buildScriptsForNiches(state.selectedNicheIds, {
-        seu_nome: state.context.seu_nome,
-        sua_empresa: state.context.sua_empresa,
-        businessType: state.context.businessType,
-        includeLeadName: true,
-        useGreetingTag: true,
-        defaultGreeting: state.context.defaultGreeting
-      });
-      state.activeScriptId = state.scripts[0].id;
-      state.version = 8;
-    }
+    state = buildFreshStateForCurrentUser();
     saveState(true);
     notify();
   }
@@ -220,6 +269,7 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   FS.Store = {
     loadState,
+    reloadForCurrentUser,
     getState,
     setState,
     saveState,

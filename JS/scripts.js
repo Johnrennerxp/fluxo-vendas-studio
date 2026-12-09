@@ -34,16 +34,48 @@ window.FluxoStudio = window.FluxoStudio || {};
     render();
   }
 
+  function getAllowedNichesList() {
+    if (!FS.NichesDB) return [];
+    const all = FS.NichesDB.listNiches();
+    const allowed = (FS.Auth && FS.Auth.getAllowedNicheIds) ? FS.Auth.getAllowedNicheIds() : null;
+    if (!Array.isArray(allowed) || !allowed.length) return all;
+    const allowedSet = new Set(allowed.map(id => FS.NichesDB.getNiche(id).id));
+    return all.filter(n => allowedSet.has(n.id));
+  }
+
+  function searchAllowedNiches(areaId, query) {
+    if (!FS.NichesDB) return [];
+    const matches = FS.NichesDB.searchNiches(areaId, query);
+    const allowed = (FS.Auth && FS.Auth.getAllowedNicheIds) ? FS.Auth.getAllowedNicheIds() : null;
+    if (!Array.isArray(allowed) || !allowed.length) return matches;
+    const allowedSet = new Set(allowed.map(id => FS.NichesDB.getNiche(id).id));
+    return matches.filter(n => allowedSet.has(n.id));
+  }
+
+  function isNicheAllowedForCurrentUser(nicheId) {
+    const allowed = (FS.Auth && FS.Auth.getAllowedNicheIds) ? FS.Auth.getAllowedNicheIds() : null;
+    if (!Array.isArray(allowed) || !allowed.length) return true;
+    const resolvedId = FS.NichesDB ? FS.NichesDB.getNiche(nicheId).id : nicheId;
+    return allowed.some(id => (FS.NichesDB ? FS.NichesDB.getNiche(id).id : id) === resolvedId);
+  }
+
   function populateAreaFilter() {
     const sel = document.getElementById('scAreaFilterSelect');
     if (!sel || !FS.NichesDB || !FS.NichesDB.AREAS) return;
+    const available = getAllowedNichesList();
+    const availableAreas = new Set(available.map(n => n.areaId));
+
     sel.innerHTML = '';
     FS.NichesDB.AREAS.forEach(a => {
+      if (a.id !== 'all' && !availableAreas.has(a.id)) return;
       const opt = document.createElement('option');
       opt.value = a.id;
       opt.textContent = a.label;
       sel.appendChild(opt);
     });
+    if (![...sel.options].some(o => o.value === nicheAreaFilter)) {
+      nicheAreaFilter = 'all';
+    }
     sel.value = nicheAreaFilter;
   }
 
@@ -54,7 +86,7 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     const s = FS.Store.getState();
     const targetId = preserveSelectedId || s.activeNicheId || 'marketing_juridico';
-    const matches = FS.NichesDB.searchNiches(nicheAreaFilter, nicheSearchQuery);
+    const matches = searchAllowedNiches(nicheAreaFilter, nicheSearchQuery);
 
     if (countEl) countEl.textContent = String(matches.length);
     sel.innerHTML = '';
@@ -101,7 +133,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     sel.innerHTML = '';
 
     const groups = {};
-    FS.NichesDB.listNiches().forEach(n => {
+    getAllowedNichesList().forEach(n => {
       if (!groups[n.group]) groups[n.group] = [];
       groups[n.group].push(n);
     });
@@ -119,6 +151,18 @@ window.FluxoStudio = window.FluxoStudio || {};
       });
       sel.appendChild(og);
     });
+  }
+
+  function refreshForUser() {
+    nicheAreaFilter = 'all';
+    nicheSearchQuery = '';
+    const ns = document.getElementById('scNicheSearchInput');
+    if (ns) ns.value = '';
+    populateAreaFilter();
+    populateNicheSelector();
+    populateScriptNicheSelector();
+    syncContextInputsFromState();
+    render();
   }
 
   function buildFullNicheCtx(baseCtx, niche) {
@@ -252,7 +296,7 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     syncContextInputsFromState();
 
-    if (document.getElementById('chkAlsoAdaptMindmap').checked) {
+    if ((!FS.Auth || !FS.Auth.isClient()) && document.getElementById('chkAlsoAdaptMindmap').checked) {
       FS.Mindmap.adaptQuestionsToContext(s.context);
     }
 
@@ -263,6 +307,10 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function addActiveNiche(nicheId) {
     if (!FS.NichesDB || !nicheId) return;
+    if (!isNicheAllowedForCurrentUser(nicheId)) {
+      FS.Store.toast('Esta tese não está liberada na sua conta.', 'warning');
+      return;
+    }
     const s = FS.Store.getState();
     const resolved = FS.NichesDB.getNiche(nicheId);
     const ids = getSelectedNicheIds(s);
@@ -520,6 +568,10 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function switchNicheDatabase(nicheId) {
     if (!FS.NichesDB) return;
+    if (!isNicheAllowedForCurrentUser(nicheId)) {
+      FS.Store.toast('Esta tese não está liberada na sua conta.', 'warning');
+      return;
+    }
     const s = FS.Store.getState();
     const niche = FS.NichesDB.getNiche(nicheId);
     s.activeNicheId = niche.id;
@@ -529,6 +581,10 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function switchSingleScriptNiche(nicheId) {
     if (!FS.NichesDB) return;
+    if (!isNicheAllowedForCurrentUser(nicheId)) {
+      FS.Store.toast('Esta tese não está liberada na sua conta.', 'warning');
+      return;
+    }
     const s = FS.Store.getState();
     const sc = FS.Store.getActiveScript();
     if (!sc) return;
@@ -888,7 +944,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       syncContextInputsFromState();
       moldAllScriptsWithContext(extracted);
 
-      if (document.getElementById('chkAlsoAdaptMindmap').checked) {
+      if ((!FS.Auth || !FS.Auth.isClient()) && document.getElementById('chkAlsoAdaptMindmap').checked) {
         FS.Mindmap.adaptQuestionsToContext(extracted);
       }
 
@@ -936,7 +992,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         speechInput.value = preset.speech;
         syncContextInputsFromState();
         moldAllScriptsWithContext(s.context);
-        if (document.getElementById('chkAlsoAdaptMindmap').checked) {
+        if ((!FS.Auth || !FS.Auth.isClient()) && document.getElementById('chkAlsoAdaptMindmap').checked) {
           FS.Mindmap.adaptQuestionsToContext(s.context);
         }
         FS.Store.saveState();
@@ -951,7 +1007,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       const s = FS.Store.getState();
       s.context = ctx;
       moldAllScriptsWithContext(ctx);
-      if (document.getElementById('chkAlsoAdaptMindmap').checked) {
+      if ((!FS.Auth || !FS.Auth.isClient()) && document.getElementById('chkAlsoAdaptMindmap').checked) {
         FS.Mindmap.adaptQuestionsToContext(ctx);
       }
       FS.Store.saveState();
@@ -1626,5 +1682,5 @@ Retorne apenas o texto final pronto para enviar.`;
       .replace(/"/g, '&quot;');
   }
 
-  FS.Scripts = { init, render, selectScript, syncContextInputsFromState };
+  FS.Scripts = { init, render, selectScript, syncContextInputsFromState, refreshForUser };
 })(window.FluxoStudio);

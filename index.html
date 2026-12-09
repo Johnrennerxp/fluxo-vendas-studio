@@ -7,10 +7,69 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="CSS/styles.css?v=17" />
+  <link rel="stylesheet" href="CSS/styles.css?v=18" />
 </head>
 <body>
-  <div id="app" class="app-shell">
+  <!-- ========================================================= -->
+  <!-- TELA DE LOGIN / PRIMEIRO ACESSO (ADMIN E CLIENTES)        -->
+  <!-- ========================================================= -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-dot"></span>
+        <span class="auth-brand-title">FluxoVendas Studio</span>
+      </div>
+
+      <div id="authNotice" class="auth-notice" hidden></div>
+      <div id="authError" class="auth-error" hidden></div>
+
+      <!-- Primeiro Acesso: Criar Administrador -->
+      <form id="authSetupForm" class="auth-form" hidden>
+        <h1 class="auth-heading">Criar Acesso de Administrador</h1>
+        <p class="auth-subtitle">Configure seu login principal. Depois você poderá cadastrar contas de clientes com acesso exclusivo aos Scripts.</p>
+
+        <label class="auth-field">
+          <span>Seu Nome</span>
+          <input type="text" id="setupAdminName" class="auth-input" placeholder="Ex: João Silva" required />
+        </label>
+        <label class="auth-field">
+          <span>E-mail ou Usuário de Login</span>
+          <input type="text" id="setupAdminLogin" class="auth-input" placeholder="Ex: admin@agencia.com" autocomplete="username" required />
+        </label>
+        <label class="auth-field">
+          <span>Crie sua Senha</span>
+          <input type="password" id="setupAdminPass" class="auth-input" placeholder="Mínimo 4 caracteres" autocomplete="new-password" required />
+        </label>
+        <label class="auth-field">
+          <span>Confirmar Senha</span>
+          <input type="password" id="setupAdminPassConfirm" class="auth-input" placeholder="Repita a senha" autocomplete="new-password" required />
+        </label>
+
+        <button type="submit" class="auth-submit-btn">Criar Conta e Entrar</button>
+      </form>
+
+      <!-- Login Padrão (Admin ou Cliente) -->
+      <form id="authLoginForm" class="auth-form" hidden>
+        <h1 class="auth-heading">Entrar no Sistema</h1>
+        <p class="auth-subtitle">Digite seu e-mail/usuário e senha para acessar seu ambiente.</p>
+
+        <label class="auth-field">
+          <span>E-mail ou Usuário</span>
+          <input type="text" id="authLoginInput" class="auth-input" placeholder="Seu login" autocomplete="username" required />
+        </label>
+        <label class="auth-field">
+          <span>Senha</span>
+          <input type="password" id="authPasswordInput" class="auth-input" placeholder="Sua senha" autocomplete="current-password" required />
+        </label>
+
+        <button type="submit" class="auth-submit-btn">Entrar</button>
+
+        <button type="button" id="btnSwitchToAdminSetup" class="auth-link-btn" hidden>Sou o administrador deste navegador (criar conta Admin)</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell" hidden>
     <!-- Minimalist Topbar (48px) -->
     <header class="topbar">
       <div class="topbar-left">
@@ -30,6 +89,10 @@
 
       <div class="topbar-right">
         <span class="save-pill" id="saveIndicator">Salvo</span>
+        <button class="topbar-action-btn" id="btnOpenClientsModal" title="Criar e gerenciar contas de clientes" hidden>👥 Clientes</button>
+        <button class="topbar-action-btn warn" id="btnReturnToAdmin" title="Voltar para a visão de Administrador" hidden>← Voltar ao Admin</button>
+        <span class="user-badge" id="authUserBadge"></span>
+        <button class="topbar-logout-btn" id="btnLogout" title="Sair da conta">Sair</button>
         <div class="menu-wrap">
           <button class="icon-btn" id="btnMoreMenu" title="Backup e opções">⋯</button>
           <div class="dropdown-menu" id="moreMenu" hidden>
@@ -433,16 +496,113 @@
     </main>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL ADMIN: GERENCIAR CONTAS DE CLIENTES                 -->
+  <!-- ========================================================= -->
+  <div id="clientsModal" class="clients-modal-overlay" hidden>
+    <div class="clients-modal">
+      <div class="clients-modal-head">
+        <div>
+          <h2>Gerenciar Clientes (Acesso Exclusivo a Scripts)</h2>
+          <p>Crie contas para seus clientes usarem apenas a aba de Scripts, sem acesso a Fluxograma nem Mapa Mental.</p>
+        </div>
+        <button type="button" class="mini-icon-btn" id="btnCloseClientsModal" title="Fechar">✕</button>
+      </div>
+
+      <div class="clients-modal-body">
+        <!-- Coluna Esquerda: Formulário Criar/Editar Cliente -->
+        <div class="clients-col-form">
+          <div class="clients-panel-head">
+            <h3 id="clientFormTitle">Nova Conta de Cliente</h3>
+            <button type="button" class="btn-link-sm" id="btnCancelEditClient" hidden>Cancelar edição</button>
+          </div>
+
+          <form id="clientAccountForm" class="client-form">
+            <div class="client-form-grid">
+              <label class="client-field">
+                <span>Nome do Cliente / Atendente</span>
+                <input type="text" id="clientNameInput" class="id-input" placeholder="Ex: Dra. Ana Paula" required />
+              </label>
+              <label class="client-field">
+                <span>Nome do Escritório / Empresa</span>
+                <input type="text" id="clientBusinessInput" class="id-input" placeholder="Ex: Silva & Associados" required />
+              </label>
+              <label class="client-field">
+                <span>Tipo de Negócio</span>
+                <select id="clientBusinessTypeSelect" class="id-select">
+                  <option value="escritorio">Escritório</option>
+                  <option value="empresa">Empresa</option>
+                </select>
+              </label>
+              <label class="client-field">
+                <span>Login (E-mail ou Usuário)</span>
+                <input type="text" id="clientLoginInput" class="id-input" placeholder="Ex: ana@escritorio.com" required />
+              </label>
+              <div class="client-field full">
+                <span>Senha de Acesso</span>
+                <div class="pass-gen-row">
+                  <input type="text" id="clientPasswordInput" class="id-input" placeholder="Mínimo 4 caracteres" />
+                  <button type="button" class="btn-subtle" id="btnGenClientPass">↻ Gerar</button>
+                </div>
+                <small class="field-hint" id="clientPassHint">Defina a senha que você enviará ao cliente.</small>
+              </div>
+              <label class="client-field full">
+                <span>Permissão de Teses do Cliente</span>
+                <select id="clientNicheModeSelect" class="id-select">
+                  <option value="restricted">Somente as teses selecionadas abaixo</option>
+                  <option value="all">Liberar todas as 62 teses (pré-selecionando as abaixo)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="client-niches-box">
+              <div class="client-niches-head">
+                <span>Teses pré-configuradas (<strong id="clientNichesSelectedCount">1</strong>)</span>
+                <div class="client-niches-btns">
+                  <button type="button" class="btn-link-sm" id="btnClientSelectAllNiches">Marcar visíveis</button>
+                  <button type="button" class="btn-link-sm" id="btnClientClearNiches">Limpar</button>
+                </div>
+              </div>
+              <input type="search" id="clientNicheSearchInput" class="id-input" placeholder="Filtrar teses (ex: vínculo, Pix, BPC, juros)..." />
+              <div id="clientNichesChecklist" class="client-niches-checklist"></div>
+            </div>
+
+            <button type="submit" class="btn-accent full" id="btnSaveClientAccount">+ Criar Conta do Cliente</button>
+          </form>
+        </div>
+
+        <!-- Coluna Direita: Lista de Clientes + Configurações Admin -->
+        <div class="clients-col-list">
+          <div class="clients-panel-head">
+            <h3>Clientes Cadastrados (<span id="clientsTotalCount">0</span>)</h3>
+          </div>
+          <div id="clientsListContainer" class="clients-list"></div>
+
+          <div class="admin-cfg-box">
+            <h4>Meu Acesso de Administrador</h4>
+            <form id="adminProfileForm" class="admin-cfg-grid">
+              <input type="text" id="adminCfgName" class="id-input" placeholder="Nome Admin" />
+              <input type="text" id="adminCfgLogin" class="id-input" placeholder="Login Admin" />
+              <input type="password" id="adminCfgPass" class="id-input" placeholder="Nova senha (opcional)" />
+              <button type="submit" class="btn-subtle">Salvar Admin</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="JS/jspdf.umd.min.js"></script>
-  <script src="JS/data.js?v=17"></script>
-  <script src="JS/niches-db.js?v=17"></script>
-  <script src="JS/state.js?v=17"></script>
-  <script src="JS/exporter.js?v=17"></script>
-  <script src="JS/flowchart.js?v=17"></script>
-  <script src="JS/mindmap.js?v=17"></script>
-  <script src="JS/scripts.js?v=17"></script>
-  <script src="JS/app.js?v=17"></script>
+  <script src="JS/data.js?v=18"></script>
+  <script src="JS/niches-db.js?v=18"></script>
+  <script src="JS/auth.js?v=18"></script>
+  <script src="JS/state.js?v=18"></script>
+  <script src="JS/exporter.js?v=18"></script>
+  <script src="JS/flowchart.js?v=18"></script>
+  <script src="JS/mindmap.js?v=18"></script>
+  <script src="JS/scripts.js?v=18"></script>
+  <script src="JS/app.js?v=18"></script>
 </body>
 </html>
