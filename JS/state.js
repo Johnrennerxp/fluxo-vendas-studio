@@ -37,6 +37,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         seu_nome: (clientRec && clientRec.name) ? clientRec.name : (freshState.context.seu_nome || 'Rafael'),
         sua_empresa: (clientRec && clientRec.businessName) ? clientRec.businessName : (freshState.context.sua_empresa || 'Acelera Jurídico'),
         businessType: (clientRec && clientRec.businessType) ? clientRec.businessType : (primary.defaultBusinessType || 'escritorio'),
+        attendantRole: (clientRec && clientRec.attendantRole) ? clientRec.attendantRole : 'consultor_juridico',
         includeLeadName: true,
         useGreetingTag: true,
         defaultGreeting: defGreet,
@@ -48,12 +49,13 @@ window.FluxoStudio = window.FluxoStudio || {};
         seu_nome: freshState.context.seu_nome,
         sua_empresa: freshState.context.sua_empresa,
         businessType: freshState.context.businessType,
+        attendantRole: freshState.context.attendantRole,
         includeLeadName: true,
         useGreetingTag: true,
         defaultGreeting: defGreet
       });
       freshState.activeScriptId = freshState.scripts[0].id;
-      freshState.version = 9;
+      freshState.version = 10;
     }
     return freshState;
   }
@@ -82,6 +84,7 @@ window.FluxoStudio = window.FluxoStudio || {};
           seu_nome: st.context.seu_nome,
           sua_empresa: st.context.sua_empresa,
           businessType: st.context.businessType,
+          attendantRole: st.context.attendantRole || 'consultor_juridico',
           includeLeadName: st.context.includeLeadName !== false,
           useGreetingTag: st.context.useGreetingTag !== false,
           defaultGreeting: st.context.defaultGreeting
@@ -122,7 +125,7 @@ window.FluxoStudio = window.FluxoStudio || {};
           if (!state.activeNicheId) {
             state.activeNicheId = 'marketing_juridico';
           }
-          if (!state.version || state.version < 9) {
+          if (!state.version || state.version < 10) {
             if (FS.NichesDB) {
               const resolved = FS.NichesDB.getNiche(state.activeNicheId);
               state.activeNicheId = resolved.id;
@@ -136,6 +139,9 @@ window.FluxoStudio = window.FluxoStudio || {};
               state.context.commType = resolved.commType;
               if (!state.context.businessType) {
                 state.context.businessType = resolved.defaultBusinessType || 'escritorio';
+              }
+              if (!state.context.attendantRole) {
+                state.context.attendantRole = 'consultor_juridico';
               }
               if (typeof state.context.includeLeadName !== 'boolean') {
                 state.context.includeLeadName = true;
@@ -155,6 +161,7 @@ window.FluxoStudio = window.FluxoStudio || {};
                 seu_nome: state.context.seu_nome || 'Rafael',
                 sua_empresa: state.context.sua_empresa || 'Acelera Jurídico',
                 businessType: state.context.businessType,
+                attendantRole: state.context.attendantRole,
                 includeLeadName: state.context.includeLeadName,
                 useGreetingTag: state.context.useGreetingTag,
                 defaultGreeting: state.context.defaultGreeting
@@ -164,7 +171,7 @@ window.FluxoStudio = window.FluxoStudio || {};
                 state.activeScriptId = state.scripts[0].id;
               }
             }
-            state.version = 9;
+            state.version = 10;
             saveState(false);
           }
           if (enforceClientPermissionsOnState(state)) {

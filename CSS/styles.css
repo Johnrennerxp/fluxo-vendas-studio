@@ -753,12 +753,15 @@ textarea.input-clean { resize: vertical; line-height: 1.45; }
 
 .identity-bar-row {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr auto auto auto auto;
-  gap: 10px;
+  grid-template-columns: 0.85fr 0.95fr 1fr auto auto auto auto;
+  gap: 8px;
   align-items: end;
-  max-width: 1180px;
+  max-width: 1220px;
   width: 100%;
   margin: 0 auto;
+}
+.id-field-role {
+  min-width: 142px;
 }
 
 .niche-filter-row {

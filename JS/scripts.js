@@ -168,6 +168,7 @@ window.FluxoStudio = window.FluxoStudio || {};
   function buildFullNicheCtx(baseCtx, niche) {
     const s = FS.Store.getState();
     const bizType = (baseCtx && baseCtx.businessType) || (s.context && s.context.businessType) || (niche && niche.defaultBusinessType) || 'escritorio';
+    const attRole = (baseCtx && baseCtx.attendantRole) || (s.context && s.context.attendantRole) || 'consultor_juridico';
     const incLead = (baseCtx && typeof baseCtx.includeLeadName === 'boolean')
       ? baseCtx.includeLeadName
       : (s.context && typeof s.context.includeLeadName === 'boolean' ? s.context.includeLeadName : true);
@@ -181,6 +182,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     if (!niche || !niche.context) {
       return Object.assign({}, baseCtx, {
         businessType: bizType,
+        attendantRole: attRole,
         includeLeadName: incLead,
         useGreetingTag: useGreet,
         defaultGreeting: defGreet
@@ -202,6 +204,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       isB2B: Boolean(niche.isB2B),
       commType: niche.commType || (niche.isB2B ? 'B2B' : 'B2C'),
       businessType: bizType,
+      attendantRole: attRole,
       includeLeadName: incLead,
       useGreetingTag: useGreet,
       defaultGreeting: defGreet
@@ -268,6 +271,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     s.activeNicheId = primary.id;
 
     const currentBiz = (s.context && s.context.businessType) || primary.defaultBusinessType || 'escritorio';
+    const currentRole = (s.context && s.context.attendantRole) || 'consultor_juridico';
     const currentIncLead = !(s.context && s.context.includeLeadName === false);
     const currentUseGreet = !(s.context && s.context.useGreetingTag === false);
     const currentDefGreet = (s.context && s.context.defaultGreeting) || (new Date().getHours() < 12 ? 'Bom dia' : (new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite'));
@@ -277,6 +281,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       sua_empresa: document.getElementById('scEmpresaInput').value.trim() || s.context.sua_empresa || 'Seu Escritório',
       nome_lead: primary.leadExample || (primary.isB2B ? 'Carlos Eduardo' : 'Maria Aparecida'),
       businessType: currentBiz,
+      attendantRole: currentRole,
       includeLeadName: currentIncLead,
       useGreetingTag: currentUseGreet,
       defaultGreeting: currentDefGreet
@@ -370,9 +375,13 @@ window.FluxoStudio = window.FluxoStudio || {};
   function syncBusinessAndLeadControls() {
     const s = FS.Store.getState();
     const bizType = (s.context && s.context.businessType) || 'escritorio';
+    const attRole = (s.context && s.context.attendantRole) || 'consultor_juridico';
     const incLead = !(s.context && s.context.includeLeadName === false);
     const useGreet = !(s.context && s.context.useGreetingTag === false);
     const defGreet = (s.context && s.context.defaultGreeting) || (new Date().getHours() < 12 ? 'Bom dia' : (new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite'));
+
+    const roleSel = document.getElementById('scAttendantRoleSelect');
+    if (roleSel) roleSel.value = attRole;
 
     const btnEsc = document.getElementById('btnBizEscritorio');
     const btnEmp = document.getElementById('btnBizEmpresa');
@@ -433,6 +442,7 @@ window.FluxoStudio = window.FluxoStudio || {};
 
   function bindIdentityBarEvents() {
     const atInput = document.getElementById('scAtendenteInput');
+    const roleSel = document.getElementById('scAttendantRoleSelect');
     const empInput = document.getElementById('scEmpresaInput');
     const nicheSel = document.getElementById('scNicheSelect');
     const btnAddNiche = document.getElementById('btnAddActiveNiche');
@@ -463,6 +473,20 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     atInput.addEventListener('input', onIdentityTyping);
     empInput.addEventListener('input', onIdentityTyping);
+
+    if (roleSel) {
+      roleSel.addEventListener('change', () => {
+        const s = FS.Store.getState();
+        s.context.attendantRole = roleSel.value || 'consultor_juridico';
+        reRenderAllScriptsForState();
+        FS.Store.saveState();
+        renderEditor();
+        const roleTxt = FS.NichesDB && FS.NichesDB.resolveAttendantRoleText
+          ? FS.NichesDB.resolveAttendantRoleText(s.context.attendantRole)
+          : s.context.attendantRole;
+        FS.Store.toast(`Apresentação alterada para: ${roleTxt}`, 'success');
+      });
+    }
 
     [btnEsc, btnEmp].forEach(btn => {
       if (!btn) return;
@@ -594,6 +618,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       seu_nome: s.context.seu_nome,
       sua_empresa: s.context.sua_empresa,
       businessType: s.context.businessType || niche.defaultBusinessType || 'escritorio',
+      attendantRole: s.context.attendantRole || 'consultor_juridico',
       includeLeadName: s.context.includeLeadName !== false,
       useGreetingTag: s.context.useGreetingTag !== false,
       defaultGreeting: s.context.defaultGreeting
@@ -654,7 +679,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     document.getElementById('scNewScriptBtn').addEventListener('click', () => {
       const s = FS.Store.getState();
       const niche = FS.NichesDB ? FS.NichesDB.getNiche(s.activeNicheId) : null;
-      const base = `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.\n\nSou consultor jurídico aqui e serei o responsável em te ajudar a {objetivo}.\n\n{abertura_nome}Me conta por cima como está a sua situação hoje para eu te orientar com calma.`;
+      const base = `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.\n\nSou {cargo_atendente} aqui e serei o responsável em te ajudar a {objetivo}.\n\n{abertura_nome}Me conta por cima como está a sua situação hoje para eu te orientar com calma.`;
       const renderCtx = buildFullNicheCtx(s.context, niche);
       createScript({
         title: 'Novo Script Personalizado',
@@ -1213,11 +1238,11 @@ window.FluxoStudio = window.FluxoStudio || {};
 
     const raw = isB2B
       ? (isMeeting
-        ? `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.\n\nSou consultor aqui e serei o responsável em te ajudar a {objetivo}.\n\n{abertura_nome}Quero entender como isso impacta sua rotina hoje, sem precisar separar nenhum papel agora.`
-        : `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.\n\nSou consultor aqui e serei o responsável em te ajudar a {objetivo}.\n\n{abertura_nome}Consegue 15 minutos nessa #periodo-dia ou amanhã para avaliarmos o que cabe no seu caso?`)
+        ? `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.\n\nSou {cargo_atendente} aqui e serei o responsável em te ajudar a {objetivo}.\n\n{abertura_nome}Quero entender como isso impacta sua rotina hoje, sem precisar separar nenhum papel agora.`
+        : `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.\n\nSou {cargo_atendente} aqui e serei o responsável em te ajudar a {objetivo}.\n\n{abertura_nome}Consegue 15 minutos nessa #periodo-dia ou amanhã para avaliarmos o que cabe no seu caso?`)
       : (isMeeting
-        ? `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.\n\nSou consultor jurídico aqui e serei o responsável em te ajudar a {objetivo}.\n\n{abertura_nome}Me conta com calma o que aconteceu para eu te mostrar seus caminhos com clareza.`
-        : `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.\n\nSou consultor jurídico aqui e serei o responsável em te ajudar a {objetivo}.\n\n{abertura_nome}Se preferir, pode responder em uma frase ou áudio curtinho por aqui mesmo.`);
+        ? `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.\n\nSou {cargo_atendente} aqui e serei o responsável em te ajudar a {objetivo}.\n\n{abertura_nome}Me conta com calma o que aconteceu para eu te mostrar seus caminhos com clareza.`
+        : `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.\n\nSou {cargo_atendente} aqui e serei o responsável em te ajudar a {objetivo}.\n\n{abertura_nome}Se preferir, pode responder em uma frase ou áudio curtinho por aqui mesmo.`);
 
     const fullCtx = buildFullNicheCtx(ctx, niche);
     return FS.NichesDB ? FS.NichesDB.renderNicheTemplate(raw, fullCtx) : FS.renderBusinessContext(raw, fullCtx);
@@ -1448,6 +1473,7 @@ Retorne apenas o texto final pronto para enviar.`;
       sua_empresa: val('ctxSuaEmpresa'),
       nome_lead: val('ctxNomeLead'),
       businessType: (s.context && s.context.businessType) || 'escritorio',
+      attendantRole: (s.context && s.context.attendantRole) || 'consultor_juridico',
       includeLeadName: !(s.context && s.context.includeLeadName === false),
       useGreetingTag: !(s.context && s.context.useGreetingTag === false),
       defaultGreeting: (s.context && s.context.defaultGreeting) || 'Bom dia',

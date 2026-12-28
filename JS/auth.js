@@ -110,6 +110,7 @@ window.FluxoStudio = window.FluxoStudio || {};
                 login: cl.login,
                 businessName: cl.businessName,
                 businessType: cl.businessType || 'escritorio',
+                attendantRole: cl.attendantRole || 'consultor_juridico',
                 nicheAccessMode: cl.nicheAccessMode || 'restricted',
                 allowedNicheIds: Array.isArray(cl.allowedNicheIds) ? cl.allowedNicheIds : [],
                 impersonatingFromAdmin: Boolean(parsed.impersonatingFromAdmin)
@@ -150,6 +151,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         name: String(payload.name || 'Cliente'),
         businessName: String(payload.businessName || 'Seu Escritório'),
         businessType: payload.businessType === 'empresa' ? 'empresa' : 'escritorio',
+        attendantRole: String(payload.attendantRole || 'consultor_juridico'),
         login: normalizeLogin(payload.login),
         passHash: String(payload.passHash),
         nicheAccessMode: payload.nicheAccessMode === 'all' ? 'all' : 'restricted',
@@ -191,6 +193,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       name: client.name,
       businessName: client.businessName,
       businessType: client.businessType || 'escritorio',
+      attendantRole: client.attendantRole || 'consultor_juridico',
       login: client.login,
       passHash: client.passHash,
       nicheAccessMode: client.nicheAccessMode || 'restricted',
@@ -530,6 +533,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     setVal('clientNameInput', '');
     setVal('clientBusinessInput', '');
     setVal('clientBusinessTypeSelect', 'escritorio');
+    setVal('clientRoleSelect', 'consultor_juridico');
     setVal('clientLoginInput', '');
     setVal('clientPasswordInput', generateRandomPassword(8));
     setVal('clientNicheModeSelect', 'restricted');
@@ -559,6 +563,7 @@ window.FluxoStudio = window.FluxoStudio || {};
     setVal('clientNameInput', cl.name || '');
     setVal('clientBusinessInput', cl.businessName || '');
     setVal('clientBusinessTypeSelect', cl.businessType || 'escritorio');
+    setVal('clientRoleSelect', cl.attendantRole || 'consultor_juridico');
     setVal('clientLoginInput', cl.login || '');
     setVal('clientPasswordInput', '');
     setVal('clientNicheModeSelect', cl.nicheAccessMode || 'restricted');
@@ -665,6 +670,7 @@ window.FluxoStudio = window.FluxoStudio || {};
           login: cl.login,
           businessName: cl.businessName,
           businessType: cl.businessType || 'escritorio',
+          attendantRole: cl.attendantRole || 'consultor_juridico',
           nicheAccessMode: cl.nicheAccessMode || 'restricted',
           allowedNicheIds: Array.isArray(cl.allowedNicheIds) ? cl.allowedNicheIds : [],
           impersonatingFromAdmin: true
@@ -790,6 +796,7 @@ window.FluxoStudio = window.FluxoStudio || {};
               login: cl.login,
               businessName: cl.businessName,
               businessType: cl.businessType || 'escritorio',
+              attendantRole: cl.attendantRole || 'consultor_juridico',
               nicheAccessMode: cl.nicheAccessMode || 'restricted',
               allowedNicheIds: Array.isArray(cl.allowedNicheIds) ? cl.allowedNicheIds : []
             });
@@ -879,6 +886,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         const name = (document.getElementById('clientNameInput').value || '').trim();
         const businessName = (document.getElementById('clientBusinessInput').value || '').trim() || 'Seu Escritório';
         const businessType = document.getElementById('clientBusinessTypeSelect').value || 'escritorio';
+        const attendantRole = document.getElementById('clientRoleSelect').value || 'consultor_juridico';
         const login = normalizeLogin(document.getElementById('clientLoginInput').value);
         const plainPass = document.getElementById('clientPasswordInput').value || '';
         const nicheAccessMode = document.getElementById('clientNicheModeSelect').value || 'restricted';
@@ -916,6 +924,7 @@ window.FluxoStudio = window.FluxoStudio || {};
           cl.name = name;
           cl.businessName = businessName;
           cl.businessType = businessType;
+          cl.attendantRole = attendantRole;
           cl.login = login;
           cl.nicheAccessMode = nicheAccessMode;
           cl.allowedNicheIds = allowedNicheIds;
@@ -935,6 +944,7 @@ window.FluxoStudio = window.FluxoStudio || {};
             name,
             businessName,
             businessType,
+            attendantRole,
             login,
             passHash,
             lastPlainPass: plainPass,

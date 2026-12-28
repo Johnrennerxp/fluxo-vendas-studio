@@ -1290,9 +1290,9 @@ window.FluxoStudio = window.FluxoStudio || {};
         accent: PALETTE.smokeMid, iconImg: icons.clockSmoke
       },
       {
-        timing: 'Dias 4 a 6  |  Novo Ângulo',
-        title: 'Variação e Conveniência',
-        desc: 'Alternar áudio curto e ligação rápida para destravar quem está sem tempo.',
+        timing: 'Dias 4, 5 e 6  |  Variação de Estratégias',
+        title: 'D4 Barreira • D5 Áudio • D6 Prazo',
+        desc: 'D4 quebra barreira 100% online; D5 áudio/ligação; D6 custo da inércia (1 ou 2).',
         accent: PALETTE.smokeMid, iconImg: icons.whatsappSmoke
       },
       {

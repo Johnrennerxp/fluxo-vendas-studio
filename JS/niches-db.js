@@ -74,6 +74,20 @@ window.FluxoStudio = window.FluxoStudio || {};
     return Boolean(cfg.isB2B || SERIOUS_AREAS.has(cfg.areaId) || SERIOUS_THESIS_IDS.has(cfg.id));
   }
 
+  const ATTENDANT_ROLES = [
+    { id: 'consultor_juridico', label: 'Consultor Jurídico', text: 'consultor jurídico' },
+    { id: 'vendedor', label: 'Vendedor', text: 'vendedor' },
+    { id: 'advogado', label: 'Advogado', text: 'advogado' },
+    { id: 'ceo', label: 'CEO', text: 'CEO' },
+    { id: 'atendente', label: 'Atendente', text: 'atendente' },
+    { id: 'sdr', label: 'SDR', text: 'SDR' }
+  ];
+
+  function resolveAttendantRoleText(roleId) {
+    const found = ATTENDANT_ROLES.find(r => r.id === roleId || r.text === roleId);
+    return found ? found.text : 'consultor jurídico';
+  }
+
   const AREA_PROFILES = {
     empresarial_b2b: {
       carePhrase: 'olhamos os números reais antes de sugerir qualquer plano',
@@ -89,8 +103,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'O que fica mais prático para você hoje?',
       fu3Line: 'Conversamos toda semana com gestores passando exatamente por esse mesmo gargalo antes de estruturar um caminho organizado.',
       fu3Ask: 'Quer esclarecer em poucos minutos o que faz sentido no seu cenário?',
+      fu4Line: 'Muita empresa adia essa conversa achando que vai dar trabalho para o financeiro, mas fazemos tudo 100% online em todo o Brasil e sem exigir planilhas no início.',
+      fu4Ask: 'Quer alinhar em 10 minutinhos ou prefere incluir seu sócio na conversa?',
       fu5Line: 'Deixar o tempo correr pode pesar no resultado porque {prazo_urgencia}. Nossa conversa inicial é bem rápida.',
-      fu5Ask: 'Prefere olhar isso ainda esta semana ou deixar para outro momento?',
+      fu5Ask: 'Me responde só com um número: 1 ainda quero avaliar ou 2 ficou para outro momento.',
       callFocus: 'verificar com clareza se existe base técnica para agir e qual o melhor caminho para a empresa',
       gatilhos: [
         { nome: 'Autoridade Silenciosa', desc: 'Mostrar com naturalidade que a equipe atende operações parecidas toda semana, sem promessas irreais.' },
@@ -99,7 +115,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       ],
       estrategias: cfg => [
         `Abrir com Boas-Vindas consultivas explicando o propósito (${cfg.situacao_real}) e fechando com pergunta fácil.`,
-        'Nos follow-ups, começar direto pelo alívio financeiro e praticidade, deixando a saudação no segundo parágrafo.',
+        'Nos follow-ups, variar a estratégia entre D4 (quebra de barreira 100% online), D5 (conveniência em áudio/ligação) e D6 (custo da inércia com resposta 1 ou 2).',
         `Deixar a solicitação de ${cfg.doc_pedir} apenas para o fechamento, mantendo foco em diagnóstico transparente.`
       ]
     },
@@ -117,8 +133,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'O que fica mais fácil para você hoje?',
       fu3Line: 'Atendemos todos os dias trabalhadores que passaram por uma situação bem parecida e tinham o mesmo receio antes de entender seus direitos em sigilo.',
       fu3Ask: 'Quer tirar essa dúvida em poucos minutos e sem compromisso?',
+      fu4Line: 'Muita gente deixa de tirar dúvida por medo de exposição ou de precisar sair de casa, mas nosso atendimento é 100% online em todo o Brasil e em sigilo absoluto.',
+      fu4Ask: 'Ficou alguma dúvida específica que está te segurando hoje?',
       fu5Line: 'Não deixar o tempo passar faz diferença porque {prazo_urgencia}. Essa conversa inicial é rápida e sem burocracia.',
-      fu5Ask: 'Quer esclarecer isso ainda esta semana ou prefere aguardar?',
+      fu5Ask: 'Me responde só com um número: 1 ainda quero esclarecer ou 2 ficou para depois.',
       callFocus: 'conferir se os cálculos e direitos do período trabalhado foram respeitados, sempre com segurança e sigilo',
       gatilhos: [
         { nome: 'Sigilo e Autoridade Silenciosa', desc: 'Normalizar a situação e remover o receio de exposição ou represália no mercado.' },
@@ -126,9 +144,9 @@ window.FluxoStudio = window.FluxoStudio || {};
         { nome: 'Conveniência Sem Burocracia', desc: 'Permitir áudio curto ou ligação rápida no tempo do cliente, pedindo documentos apenas no fechamento.' }
       ],
       estrategias: cfg => [
-        `Receber o lead com Boas-Vindas de consultor jurídico explicando o propósito (${cfg.situacao_real}) com sigilo.`,
-        'Inverter a ordem nos follow-ups: abrir com alívio e praticidade na primeira linha e saudação no segundo parágrafo.',
-        `Solicitar ${cfg.doc_pedir} somente no fechamento do contrato, mantendo as etapas iniciais leves e sem papéis.`
+        `Receber o lead com Boas-Vindas explicando o propósito (${cfg.situacao_real}) com sigilo.`,
+        'Variar a cadência entre D4 (quebra de medo/sigilo 100% online), D5 (áudio curto ou ligação) e D6 (aversão à perda ética com resposta 1 ou 2).',
+        `Solicitar ${cfg.doc_pedir} somente no fechamento da formalização online, mantendo as etapas iniciais leves e sem papéis.`
       ]
     },
     bancario: {
@@ -145,8 +163,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'Prefere por áudio ou ligação hoje?',
       fu3Line: 'Ajudamos todos os dias pessoas que passaram por cobranças ou falhas parecidas do banco e achavam que não havia o que revisar.',
       fu3Ask: 'Quer entender em poucos minutos se existe irregularidade no seu caso?',
+      fu4Line: 'Muita gente adia falar sobre banco achando que precisa juntar uma pilha de papéis agora, mas começamos 100% online em todo o Brasil e sem burocracia.',
+      fu4Ask: 'O que hoje mais te deixa com pé atrás para conversarmos?',
       fu5Line: 'Olhar para isso cedo protege sua renda porque {prazo_urgencia}. A conversa inicial leva só alguns minutos.',
-      fu5Ask: 'Vamos esclarecer isso ainda esta semana?',
+      fu5Ask: 'Me responde só com um número: 1 ainda quero avaliar ou 2 deixei para depois.',
       callFocus: 'avaliar se há cobrança indevida ou juros acima do permitido e mostrar as opções para proteger sua renda',
       gatilhos: [
         { nome: 'Autoridade Silenciosa Sem Culpa', desc: 'Normalizar o problema como falha ou excesso do banco, eliminando qualquer vergonha do cliente.' },
@@ -154,8 +174,8 @@ window.FluxoStudio = window.FluxoStudio || {};
         { nome: 'Conveniência Sem Papelada', desc: 'Oferecer áudio curto ou ligação rápida sem exigir contratos ou extratos no início.' }
       ],
       estrategias: cfg => [
-        `Iniciar com Boas-Vindas acolhedoras de consultor jurídico sobre ${cfg.situacao_real}, sem julgamento nem juridiquês.`,
-        'Nos follow-ups, abrir direto com alívio financeiro e zero burocracia na primeira frase, deixando a saudação depois.',
+        `Iniciar com Boas-Vindas acolhedoras sobre ${cfg.situacao_real}, sem julgamento nem juridiquês.`,
+        'Variar a cadência entre D4 (quebra de barreira 100% online sem papéis), D5 (áudio ou ligação) e D6 (custo da inércia com resposta 1 ou 2).',
         `Pedir ${cfg.doc_pedir} apenas perto do fechamento, mantendo equilíbrio financeiro e zero promessa de resultado.`
       ]
     },
@@ -173,8 +193,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'O que fica mais confortável para você?',
       fu3Line: 'Atendemos todos os dias famílias com histórias bem parecidas que tinham dúvida se valia a pena conferir o caso no INSS.',
       fu3Ask: 'Quer esclarecer suas dúvidas em poucos minutos e com toda paciência?',
+      fu4Line: 'Você não precisa enfrentar fila nem separar uma pasta de exames agora: atendemos 100% online em todo o Brasil e explicamos tudo em linguagem simples.',
+      fu4Ask: 'Ficou alguma dúvida que posso esclarecer para você ou para sua família?',
       fu5Line: 'Conferir a sua situação no tempo certo faz diferença porque {prazo_urgencia}. Nossa conversa inicial é bem simples.',
-      fu5Ask: 'Vamos alinhar isso com calma ainda esta semana?',
+      fu5Ask: 'Me responde só com um número: 1 ainda quero conversar ou 2 ficou para outro momento.',
       callFocus: 'verificar com paciência se os requisitos do INSS foram analisados corretamente no seu caso',
       gatilhos: [
         { nome: 'Respeito e Autoridade Silenciosa', desc: 'Acolher com paciência e normalizar dúvidas sobre o INSS sem frieza clínica e sem dramatização.' },
@@ -182,9 +204,9 @@ window.FluxoStudio = window.FluxoStudio || {};
         { nome: 'Conveniência Acessível', desc: 'Facilitar áudio curto ou ligação calma, sem pedir CNIS ou laudos nas etapas iniciais.' }
       ],
       estrategias: cfg => [
-        `Receber com Boas-Vindas respeitosas de consultor jurídico sobre ${cfg.situacao_real}, com linguagem simples.`,
-        'Nos follow-ups, abrir direto com tranquilidade e facilidade na primeira frase e saudação no segundo parágrafo.',
-        `Solicitar ${cfg.doc_pedir} apenas no fechamento do contrato, sempre com calma e sem prometer aprovação.`
+        `Receber com Boas-Vindas respeitosas sobre ${cfg.situacao_real}, com linguagem simples.`,
+        'Variar a cadência entre D4 (atendimento 100% online sem fila ou exames cedo), D5 (áudio ou ligação calma) e D6 (cuidado com prazo em 1 ou 2).',
+        `Solicitar ${cfg.doc_pedir} apenas no fechamento da formalização online, sempre com calma e sem prometer aprovação.`
       ]
     },
     consumidor: {
@@ -201,8 +223,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'O que fica mais prático para você hoje?',
       fu3Line: 'Atendemos muitos consumidores que passaram exatamente por esse mesmo desgaste com empresas antes de encontrar uma saída organizada.',
       fu3Ask: 'Quer entender em poucos minutos qual o próximo passo mais prático?',
+      fu4Line: 'Você não precisa perder mais nenhuma hora em SAC nem sair de casa: resolvemos tudo de forma 100% online em todo o Brasil, sem burocracia inicial.',
+      fu4Ask: 'O problema ainda continua aberto por aí?',
       fu5Line: 'Não deixar esse assunto esfriar ajuda bastante porque {prazo_urgencia}. Nossa orientação inicial é super direta.',
-      fu5Ask: 'Vamos ver isso juntos ainda esta semana?',
+      fu5Ask: 'Me responde só com um número: 1 ainda quero resolver ou 2 já se acertou por aí.',
       callFocus: 'buscar a regularização rápida da situação e avaliar a reparação cabível pelo transtorno',
       gatilhos: [
         { nome: 'Praticidade Pós-SAC', desc: 'Mostrar agilidade real para quem cansou de protocolos sem solução, sem burocracia inicial.' },
@@ -210,9 +234,9 @@ window.FluxoStudio = window.FluxoStudio || {};
         { nome: 'Conveniência Direta', desc: 'Facilitar áudio curto ou resposta em uma frase, deixando comprovantes apenas para o fechamento.' }
       ],
       estrategias: cfg => [
-        `Abrir com Boas-Vindas práticas de consultor jurídico sobre ${cfg.situacao_real}, validando o desgaste com sobriedade.`,
-        'Inverter os follow-ups: primeira frase focada em resolução rápida sem burocracia e saudação no segundo parágrafo.',
-        `Deixar o envio de ${cfg.doc_pedir} para o fechamento do contrato, mantendo zero promessa de indenização.`
+        `Abrir com Boas-Vindas práticas sobre ${cfg.situacao_real}, validando o desgaste com sobriedade.`,
+        'Variar a cadência entre D4 (100% online sem burocracia de SAC), D5 (áudio curto ou ligação) e D6 (custo de deixar esfriar em 1 ou 2).',
+        `Deixar o envio de ${cfg.doc_pedir} para o fechamento, mantendo zero promessa de indenização.`
       ]
     },
     saude: {
@@ -229,8 +253,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'O que fica mais tranquilo para você agora?',
       fu3Line: 'Atendemos toda semana famílias que enfrentaram negativas parecidas do plano ou do SUS e precisavam apenas de orientação organizada.',
       fu3Ask: 'Quer entender em poucos minutos como funciona essa análise?',
+      fu4Line: 'Em saúde você não precisa perder tempo com papelada logo de cara: fazemos todo o primeiro alinhamento 100% online em todo o Brasil e com agilidade.',
+      fu4Ask: 'Ficou alguma dúvida sobre como funciona essa avaliação?',
       fu5Line: 'Em questões de saúde o tempo conta muito porque {prazo_urgencia}. Nossa primeira conversa é rápida e sem burocracia.',
-      fu5Ask: 'Vamos conversar rapidinho ainda hoje ou amanhã?',
+      fu5Ask: 'Me responde só com um número: 1 ainda preciso de ajuda ou 2 já consegui resolver.',
       callFocus: 'entender a urgência médica e explicar com clareza os caminhos para buscar a regularização da cobertura',
       gatilhos: [
         { nome: 'Acolhimento e Agilidade', desc: 'Tratar saúde com respeito humano e praticidade, sem frieza clínica nem dramatização.' },
@@ -238,8 +264,8 @@ window.FluxoStudio = window.FluxoStudio || {};
         { nome: 'Conveniência Sem Exames Cedo', desc: 'Oferecer áudio curto ou ligação rápida sem exigir laudos ou receitas no primeiro contato.' }
       ],
       estrategias: cfg => [
-        `Receber com Boas-Vindas serenas e ágeis de consultor jurídico sobre ${cfg.situacao_real}, sem dramatizar o quadro.`,
-        'Inverter os follow-ups: abrir direto com agilidade e acolhimento sem burocracia, deixando a saudação depois.',
+        `Receber com Boas-Vindas serenas e ágeis sobre ${cfg.situacao_real}, sem dramatizar o quadro.`,
+        'Variar a cadência entre D4 (alinhamento 100% online sem papelada), D5 (áudio curto ou ligação) e D6 (atenção ao tempo em 1 ou 2).',
         `Pedir ${cfg.doc_pedir} apenas perto do fechamento, com total transparência e sem prometer decisão judicial.`
       ]
     },
@@ -257,8 +283,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'O que fica mais prático para você hoje?',
       fu3Line: 'Atendemos com frequência pessoas que enfrentavam exatamente esse mesmo impasse com imóvel ou construtora antes de organizar tudo.',
       fu3Ask: 'Quer esclarecer suas opções em poucos minutos e sem compromisso?',
+      fu4Line: 'Muita gente adia resolver o imóvel achando que exige idas sem fim a cartório, mas conduzimos o atendimento 100% online em todo o Brasil.',
+      fu4Ask: 'O que hoje mais te deixa em dúvida para dar esse passo?',
       fu5Line: 'Agir com calma no momento certo faz diferença porque {prazo_urgencia}. Nossa conversa inicial é bem simples.',
-      fu5Ask: 'Vamos olhar isso ainda esta semana?',
+      fu5Ask: 'Me responde só com um número: 1 ainda quero avaliar ou 2 ficou para outro momento.',
       callFocus: 'analisar a situação do imóvel com segurança para proteger seu patrimônio e orientar o melhor caminho',
       gatilhos: [
         { nome: 'Proteção Patrimonial', desc: 'Conectar com o desejo real de preservar o investimento e ter segurança sobre o imóvel.' },
@@ -266,8 +294,8 @@ window.FluxoStudio = window.FluxoStudio || {};
         { nome: 'Conveniência Sem Papelada', desc: 'Manter a conversa leve por áudio ou ligação e pedir contrato ou matrícula apenas no fechamento.' }
       ],
       estrategias: cfg => [
-        `Abrir com Boas-Vindas de consultor jurídico conectadas à proteção patrimonial (${cfg.situacao_real}).`,
-        'Nos follow-ups, abrir direto com tranquilidade patrimonial e zero burocracia, colocando a saudação depois.',
+        `Abrir com Boas-Vindas conectadas à proteção patrimonial (${cfg.situacao_real}).`,
+        'Variar a cadência entre D4 (atendimento 100% online sem fila de cartório), D5 (áudio ou ligação) e D6 (custo da inércia em 1 ou 2).',
         `Solicitar ${cfg.doc_pedir} apenas no fechamento, explicando etapas e critérios sem prometer resultados.`
       ]
     },
@@ -285,8 +313,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'O que fica mais prático para você hoje?',
       fu3Line: 'Atendemos todos os dias motoristas que receberam avisos parecidos do DETRAN e achavam que já tinham perdido a habilitação.',
       fu3Ask: 'Quer esclarecer em poucos minutos como funciona a defesa técnica?',
+      fu4Line: 'Você não precisa se deslocar nem separar papelada agora: nossa conferência técnica funciona 100% online em todo o Brasil.',
+      fu4Ask: 'Ficou alguma dúvida sobre o prazo da sua notificação?',
       fu5Line: 'Cuidar disso dentro da data faz toda diferença porque {prazo_urgencia}. Nossa conversa inicial é super rápida.',
-      fu5Ask: 'Vamos ver isso ainda esta semana?',
+      fu5Ask: 'Me responde só com um número: 1 ainda quero conferir ou 2 deixei para depois.',
       callFocus: 'verificar se existem falhas formais na autuação e explicar as etapas técnicas de defesa dentro do prazo',
       gatilhos: [
         { nome: 'Tranquilidade para Dirigir', desc: 'Falar direto com quem depende do carro todo dia, trazendo calma e direção clara.' },
@@ -294,8 +324,8 @@ window.FluxoStudio = window.FluxoStudio || {};
         { nome: 'Conveniência Rápida', desc: 'Permitir áudio curto ou ligação rápida, pedindo foto da notificação e CNH apenas no fechamento.' }
       ],
       estrategias: cfg => [
-        `Abrir com Boas-Vindas claras de consultor jurídico sobre ${cfg.situacao_real}, sem burocracia do DETRAN.`,
-        'Inverter os follow-ups: abrir falando da proteção do direito de dirigir sem papéis e deixar a saudação depois.',
+        `Abrir com Boas-Vindas claras sobre ${cfg.situacao_real}, sem burocracia do DETRAN.`,
+        'Variar a cadência entre D4 (atendimento 100% online sem deslocamento), D5 (áudio ou ligação rápida) e D6 (prazo em 1 ou 2).',
         `Solicitar ${cfg.doc_pedir} apenas no fechamento, mantendo clareza sobre prazos e sem prometer anulação.`
       ]
     },
@@ -313,8 +343,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'O que fica mais confortável para você?',
       fu3Line: 'Acompanhamos muitas famílias em momentos delicados parecidos, sempre com sigilo absoluto e foco em reduzir desgastes.',
       fu3Ask: 'Quer entender em poucos minutos qual o caminho mais sereno para o seu caso?',
+      fu4Line: 'Atendemos em todo o Brasil de forma 100% online e reservada, sem exposição e sem precisar separar certidões nesta primeira conversa.',
+      fu4Ask: 'Ficou alguma dúvida que posso esclarecer para você ou junto com quem decide contigo?',
       fu5Line: 'Se orientar antes de tomar decisões importantes traz proteção porque {prazo_urgencia}. Tudo acontece sempre no seu ritmo.',
-      fu5Ask: 'Prefere conversarmos ainda esta semana ou aguardar um pouco mais?',
+      fu5Ask: 'Me responde só com um número: 1 ainda quero conversar ou 2 prefiro aguardar um pouco.',
       callFocus: 'ouvir sua situação com discrição e mostrar o caminho mais seguro para proteger sua paz e sua família',
       gatilhos: [
         { nome: 'Discrição e Autoridade Silenciosa', desc: 'Garantir sigilo absoluto e acolhimento maduro sem jamais expor ou pressionar a pessoa.' },
@@ -322,8 +354,8 @@ window.FluxoStudio = window.FluxoStudio || {};
         { nome: 'Conveniência no Ritmo do Cliente', desc: 'Oferecer áudio ou ligação no horário mais discreto, pedindo certidões apenas no fechamento.' }
       ],
       estrategias: cfg => [
-        `Receber com Boas-Vindas acolhedoras e sigilosas de consultor jurídico sobre ${cfg.situacao_real}.`,
-        'Nos follow-ups, começar pela discrição e tranquilidade emocional na primeira frase, com saudação depois.',
+        `Receber com Boas-Vindas acolhedoras e sigilosas sobre ${cfg.situacao_real}.`,
+        'Variar a cadência entre D4 (sigilo 100% online sem certidões cedo), D5 (áudio reservado ou ligação) e D6 (proteção e ritmo em 1 ou 2).',
         `Solicitar ${cfg.doc_pedir} apenas quando o cliente estiver seguro para formalizar o atendimento.`
       ]
     },
@@ -341,8 +373,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'O que fica mais confortável para você hoje?',
       fu3Line: 'Atendemos muitos aposentados e pensionistas na mesma situação que nem sabiam que podiam pedir essa análise mesmo sem sintomas atuais.',
       fu3Ask: 'Quer tirar essa dúvida em poucos minutos e com toda calma?',
+      fu4Line: 'Todo o atendimento funciona 100% online em todo o Brasil, sem filas e sem precisar procurar exames ou declarações nesta etapa inicial.',
+      fu4Ask: 'Ficou alguma dúvida sobre como funciona essa verificação?',
       fu5Line: 'Fazer essa conferência agora ajuda a proteger seus últimos anos porque {prazo_urgencia}.',
-      fu5Ask: 'Vamos conversar rapidinho ainda esta semana?',
+      fu5Ask: 'Me responde só com um número: 1 ainda quero conferir ou 2 ficou para outro momento.',
       callFocus: 'verificar com clareza se o seu caso preenche os requisitos da lei para isenção e eventual revisão',
       gatilhos: [
         { nome: 'Respeito e Autoridade Silenciosa', desc: 'Abordar saúde com delicadeza e normalizar que outros aposentados na mesma situação buscam essa conferência.' },
@@ -350,8 +384,8 @@ window.FluxoStudio = window.FluxoStudio || {};
         { nome: 'Conveniência Acessível', desc: 'Facilitar áudio ou ligação calma, deixando exames e declarações apenas para o fechamento.' }
       ],
       estrategias: cfg => [
-        `Abrir com Boas-Vindas respeitosas de consultor jurídico sobre ${cfg.situacao_real}, sem frieza clínica.`,
-        'Inverter os follow-ups: começar com alívio e simplicidade na primeira linha e saudação no segundo parágrafo.',
+        `Abrir com Boas-Vindas respeitosas sobre ${cfg.situacao_real}, sem frieza clínica.`,
+        'Variar a cadência entre D4 (100% online sem exames cedo), D5 (áudio ou ligação calma) e D6 (atenção aos 5 anos em 1 ou 2).',
         `Solicitar ${cfg.doc_pedir} apenas perto do fechamento, mantendo zero promessa financeira.`
       ]
     },
@@ -369,8 +403,10 @@ window.FluxoStudio = window.FluxoStudio || {};
       fu2Ask: 'O que fica mais seguro e prático para você?',
       fu3Line: 'Acompanhamos situações urgentes e prazos parecidos com frequência, sempre com discrição total e critério técnico.',
       fu3Ask: 'Quer entender em poucos minutos quais medidas cabem no seu caso?',
+      fu4Line: 'Nosso atendimento funciona 100% online em todo o Brasil, com sigilo absoluto e sem exigir envio de peças logo nesta primeira troca.',
+      fu4Ask: 'Há algum ponto específico que você gostaria de esclarecer antes de conversarmos?',
       fu5Line: 'Agir com atenção ao tempo é decisivo porque {prazo_urgencia}. Nossa conversa inicial é imediata e sigilosa.',
-      fu5Ask: 'Vamos fazer esse alinhamento rápido ainda hoje?',
+      fu5Ask: 'Me responde só com um número: 1 ainda preciso de apoio ou 2 já está encaminhado.',
       callFocus: 'analisar a situação com sigilo e agilidade para orientar a defesa técnica dentro do prazo',
       gatilhos: [
         { nome: 'Sigilo e Autoridade Silenciosa', desc: 'Passar calma, discrição e domínio técnico sem julgar ou expor o cliente.' },
@@ -378,9 +414,9 @@ window.FluxoStudio = window.FluxoStudio || {};
         { nome: 'Conveniência Discreta', desc: 'Facilitar áudio reservado ou ligação rápida, pedindo papéis apenas no fechamento.' }
       ],
       estrategias: cfg => [
-        `Abrir com Boas-Vindas sigilosas de consultor jurídico sobre ${cfg.situacao_real}, sem tom sensacionalista.`,
-        'Nos follow-ups, abrir direto com sigilo e agilidade sem papéis na primeira frase, deixando a saudação depois.',
-        `Pedir ${cfg.doc_pedir} apenas no fechamento da contratação, com transparência total sobre os passos.`
+        `Abrir com Boas-Vindas sigilosas sobre ${cfg.situacao_real}, sem tom sensacionalista.`,
+        'Variar a cadência entre D4 (sigilo 100% online sem peças no início), D5 (áudio reservado ou ligação) e D6 (prazo decisivo em 1 ou 2).',
+        `Pedir ${cfg.doc_pedir} apenas no fechamento da formalização online, com transparência total sobre os passos.`
       ]
     }
   };
@@ -2169,7 +2205,6 @@ window.FluxoStudio = window.FluxoStudio || {};
   function buildB2BTemplates(niche) {
     const c = niche.context;
     const p = getAreaProfile(niche.areaId, true);
-    const roleLabel = niche.id === 'marketing_juridico' ? 'consultor comercial' : 'consultor jurídico';
     return [
       {
         id: 'sc-primeiro-contato',
@@ -2179,7 +2214,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         stageTag: 'Dia 0 | Boas-Vindas',
         baseBody: `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.
 
-Sou ${roleLabel} aqui e serei o responsável em te ajudar a {objetivo}.
+Sou {cargo_atendente} aqui e serei o responsável em te ajudar a {objetivo}.
 
 {abertura_nome}${c.p1}`
       },
@@ -2273,14 +2308,34 @@ ${p.confirmNote}`
 #saudação, #primeiroNome! Quer que eu te explique em 2 minutos como olhamos isso na prática?`
       },
       {
+        id: 'sc-fu-d4',
+        title: 'Follow-up Dia 4 (Quebra de Barreira Online)',
+        category: 'sdr',
+        channel: 'WhatsApp',
+        stageTag: 'Follow-up | Dia 4',
+        baseBody: `${p.fu4Line}
+
+#saudação, #primeiroNome! ${p.fu4Ask}`
+      },
+      {
         id: 'sc-fu-d5',
-        title: 'Follow-up Dia 5 (Variação e Conveniência)',
+        title: 'Follow-up Dia 5 (Conveniência em Áudio)',
         category: 'sdr',
         channel: 'Áudio Wpp',
         stageTag: 'Follow-up | Dia 5',
         baseBody: `${p.fu2Line}
 
 #saudação, #primeiroNome! ${p.fu2Ask}`
+      },
+      {
+        id: 'sc-fu-d6',
+        title: 'Follow-up Dia 6 (Aversão à Perda e Decisão)',
+        category: 'sdr',
+        channel: 'WhatsApp',
+        stageTag: 'Follow-up | Dia 6',
+        baseBody: `${p.fu5Line}
+
+#saudação, #primeiroNome! ${p.fu5Ask}`
       },
       {
         id: 'sc-fu-d7',
@@ -2529,7 +2584,7 @@ Vou enviar agora a autorização online no seu WhatsApp (#numero) com cláusula 
         stageTag: 'Dia 0 | Boas-Vindas',
         baseBody: `#saudação, #primeiroNome! Tudo bem? Seja bem-vindo {ao_negocio} {sua_empresa}, me chamo {seu_nome}.
 
-Sou consultor jurídico aqui e serei o responsável em te ajudar a {objetivo}.
+Sou {cargo_atendente} aqui e serei o responsável em te ajudar a {objetivo}.
 
 {abertura_nome}${c.p1}`
       },
@@ -2623,14 +2678,34 @@ ${p.confirmNote}`
 #saudação, #primeiroNome! Quer tirar essa dúvida em 5 minutinhos comigo por aqui?`
       },
       {
+        id: 'sc-fu-d4',
+        title: 'Follow-up Dia 4 (Quebra de Barreira Online)',
+        category: 'sdr',
+        channel: 'WhatsApp',
+        stageTag: 'Follow-up | Dia 4',
+        baseBody: `${p.fu4Line}
+
+#saudação, #primeiroNome! ${p.fu4Ask}`
+      },
+      {
         id: 'sc-fu-d5',
-        title: 'Follow-up Dia 5 (Variação e Conveniência)',
+        title: 'Follow-up Dia 5 (Conveniência em Áudio)',
         category: 'sdr',
         channel: 'Áudio Wpp',
         stageTag: 'Follow-up | Dia 5',
         baseBody: `${p.fu2Line}
 
 #saudação, #primeiroNome! ${p.fu2Ask}`
+      },
+      {
+        id: 'sc-fu-d6',
+        title: 'Follow-up Dia 6 (Aversão à Perda e Decisão)',
+        category: 'sdr',
+        channel: 'WhatsApp',
+        stageTag: 'Follow-up | Dia 6',
+        baseBody: `${p.fu5Line}
+
+#saudação, #primeiroNome! ${p.fu5Ask}`
       },
       {
         id: 'sc-fu-d7',
@@ -2950,6 +3025,7 @@ Vou mandar o link da autorização para te ajudar agora no seu WhatsApp (#numero
       ? 'Para começarmos de forma bem simples, como posso te chamar? '
       : '';
     const extra = Object.assign({}, bizMap, {
+      '{cargo_atendente}': resolveAttendantRoleText(c.attendantRole),
       '{abertura_nome}': aberturaNome,
       '{situacao_real}': c.situacao_real || c.nicho || 'a sua situação',
       '{gancho_abertura}': c.gancho_abertura || 'Buscar orientação clara ajuda a resolver essa situação com segurança.',
@@ -2983,6 +3059,7 @@ Vou mandar o link da autorização para te ajudar agora no seu WhatsApp (#numero
       isB2B: Boolean(niche.isB2B),
       commType: niche.commType,
       businessType: (ctxOverride && ctxOverride.businessType) || niche.defaultBusinessType || 'escritorio',
+      attendantRole: (ctxOverride && ctxOverride.attendantRole) || 'consultor_juridico',
       includeLeadName: (ctxOverride && typeof ctxOverride.includeLeadName === 'boolean') ? ctxOverride.includeLeadName : true,
       useGreetingTag: (ctxOverride && typeof ctxOverride.useGreetingTag === 'boolean') ? ctxOverride.useGreetingTag : true,
       defaultGreeting: (ctxOverride && ctxOverride.defaultGreeting) || 'auto'
@@ -3054,6 +3131,8 @@ Vou mandar o link da autorização para te ajudar agora no seu WhatsApp (#numero
     AREAS,
     AREA_LABELS,
     GROUP_ORDER,
+    ATTENDANT_ROLES,
+    resolveAttendantRoleText,
     LEGACY_ALIASES,
     NICHES_DB,
     listNiches() { return NICHES_LIST.slice(); },

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="CSS/styles.css?v=20" />
+  <link rel="stylesheet" href="CSS/styles.css?v=21" />
 </head>
 <body>
   <!-- ========================================================= -->
@@ -258,6 +258,17 @@
                 <label class="id-field">
                   <span class="id-label">Atendente</span>
                   <input type="text" id="scAtendenteInput" class="id-input" placeholder="Seu nome" />
+                </label>
+                <label class="id-field id-field-role">
+                  <span class="id-label">Apresentar-se como</span>
+                  <select id="scAttendantRoleSelect" class="id-select" title="Como você se apresenta nas mensagens">
+                    <option value="consultor_juridico">Consultor Jurídico</option>
+                    <option value="vendedor">Vendedor</option>
+                    <option value="advogado">Advogado</option>
+                    <option value="ceo">CEO</option>
+                    <option value="atendente">Atendente</option>
+                    <option value="sdr">SDR</option>
+                  </select>
                 </label>
                 <label class="id-field">
                   <span class="id-label" id="scEmpresaFieldLabel">Nome do Escritório</span>
@@ -535,6 +546,17 @@
                 </select>
               </label>
               <label class="client-field">
+                <span>Apresentar-se como</span>
+                <select id="clientRoleSelect" class="id-select">
+                  <option value="consultor_juridico">Consultor Jurídico</option>
+                  <option value="vendedor">Vendedor</option>
+                  <option value="advogado">Advogado</option>
+                  <option value="ceo">CEO</option>
+                  <option value="atendente">Atendente</option>
+                  <option value="sdr">SDR</option>
+                </select>
+              </label>
+              <label class="client-field full">
                 <span>Login (E-mail ou Usuário)</span>
                 <input type="text" id="clientLoginInput" class="id-input" placeholder="Ex: ana@escritorio.com" required />
               </label>
@@ -595,14 +617,14 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="JS/jspdf.umd.min.js"></script>
-  <script src="JS/data.js?v=20"></script>
-  <script src="JS/niches-db.js?v=20"></script>
-  <script src="JS/auth.js?v=20"></script>
-  <script src="JS/state.js?v=20"></script>
-  <script src="JS/exporter.js?v=20"></script>
-  <script src="JS/flowchart.js?v=20"></script>
-  <script src="JS/mindmap.js?v=20"></script>
-  <script src="JS/scripts.js?v=20"></script>
-  <script src="JS/app.js?v=20"></script>
+  <script src="JS/data.js?v=21"></script>
+  <script src="JS/niches-db.js?v=21"></script>
+  <script src="JS/auth.js?v=21"></script>
+  <script src="JS/state.js?v=21"></script>
+  <script src="JS/exporter.js?v=21"></script>
+  <script src="JS/flowchart.js?v=21"></script>
+  <script src="JS/mindmap.js?v=21"></script>
+  <script src="JS/scripts.js?v=21"></script>
+  <script src="JS/app.js?v=21"></script>
 </body>
 </html>
