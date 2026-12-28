@@ -1161,9 +1161,9 @@ window.FluxoStudio = window.FluxoStudio || {};
     const entryX = (PDF_W - entryW) / 2;
     const entryH = 112;
     drawFlowNode(entryX, y, entryW, entryH, {
-      timing: 'Passo 01  |  Imediato (até 5 minutos)',
-      title: 'Boas-Vindas no WhatsApp',
-      desc: 'Acolhimento + papel de consultor jurídico + pergunta aberta (sem documentos).',
+      timing: 'Passo 01  |  SLA 30s a 5 min (Regra 80/10/10)',
+      title: 'Boas-Vindas no WhatsApp + Ligação Direta',
+      desc: 'Acolhimento + consultor jurídico + pergunta aberta. Se não responder, ligar direto em até 5 min.',
       accent: PALETTE.royal,
       border: PALETTE.royal,
       borderWidth: 1.8,
@@ -1257,48 +1257,48 @@ window.FluxoStudio = window.FluxoStudio || {};
         accent: PALETTE.navyMid, iconImg: icons.phoneRoyal
       },
       {
-        timing: 'Passo 05  |  Dia do Atendimento',
-        title: 'Lembrete + Condução na Voz',
-        desc: 'Confirmar presença, ouvir a história com calma e explicar a atuação.',
+        timing: 'Passo 05  |  4h Antes + Call',
+        title: 'Lembrete 4h + Pitch de 4 Etapas',
+        desc: 'Confirmar 4h antes. Na voz/vídeo: Resumo, Valor, Concordância e Investimento (nunca por texto).',
         accent: PALETTE.navy, bg: '#F1F5F9', iconImg: icons.meetingNavy
       },
       {
         timing: 'Passo 06  |  Fechamento (D0 a D8)',
-        title: 'Contrato Digital e Documentos',
-        desc: 'Enviar contrato no Dia 0 e somente aqui solicitar os documentos.',
+        title: 'Formalização Online ANTES dos Docs',
+        desc: 'Guiar clique na ligação (com cláusula de saída) e só depois coletar os documentos.',
         accent: PALETTE.royal, bg: '#EFF6FF', border: '#93C5FD', iconImg: icons.checkRoyal
       }
     ];
 
     const rightSteps = [
       {
-        timing: 'Dia 0 e Dia 1  |  Ordem Invertida',
-        title: 'Reapresentação e Engajamento',
-        desc: '1ª frase no desejo real sem burocracia e saudação no 2º parágrafo.',
+        timing: 'Dia 0 e Dia 1  |  Áudio 20–40s',
+        title: 'Reapresentação + Autoridade',
+        desc: 'Retomada leve + áudio curto com experiência e pergunta abaixo para estimular o play.',
         accent: PALETTE.smoke, iconImg: icons.whatsappSmoke
       },
       {
-        timing: 'Dia 2  |  48h sem resposta',
-        title: 'Conveniência (Áudio ou Ligação)',
-        desc: 'Quebrar falta de tempo oferecendo áudio curto ou ligação rápida.',
+        timing: 'Dia 2  |  Gancho 4–5 palavras',
+        title: 'Engajamento de Valor',
+        desc: 'Pergunta objetiva ancorada no alívio real logo na primeira linha da notificação.',
         accent: PALETTE.smoke, iconImg: icons.docSmoke
       },
       {
-        timing: 'Dia 3  |  72h sem resposta',
-        title: 'Autoridade Silenciosa',
-        desc: 'Normalizar o caso mostrando experiência diária sem prometer resultado.',
+        timing: 'Dia 3  |  Reciprocidade',
+        title: 'Informativo com Nota Pessoal',
+        desc: 'Conteúdo educativo com toque humano ("Vi isso hoje e lembrei do seu caso").',
         accent: PALETTE.smokeMid, iconImg: icons.clockSmoke
       },
       {
-        timing: 'Dia 5  |  Custo da Inércia',
-        title: 'Aversão à Perda (Ética)',
-        desc: 'Lembrar o impacto do tempo sobre prazos, descontos ou juros.',
+        timing: 'Dias 4 a 6  |  Novo Ângulo',
+        title: 'Variação e Conveniência',
+        desc: 'Alternar áudio curto e ligação rápida para destravar quem está sem tempo.',
         accent: PALETTE.smokeMid, iconImg: icons.whatsappSmoke
       },
       {
-        timing: 'Dia 7 + Mensal  |  Break-up',
-        title: 'Despedida Estratégica',
-        desc: 'Encerrar com educação retirando a pressão e deixando a porta aberta.',
+        timing: 'Dia 7 + Pós-D7  |  Quebra de Ego',
+        title: 'Ultimato Educado e Nutrição',
+        desc: 'Encerramento direto com porta aberta e nutrição leve periódica.',
         accent: PALETTE.smokeLight, bg: '#F8FAFC', iconImg: icons.clockSmoke
       }
     ];

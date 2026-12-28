@@ -624,7 +624,7 @@ window.FluxoStudio = window.FluxoStudio || {};
       const card = document.createElement('div');
       card.className = 'client-card' + (cl.active === false ? ' paused' : '');
       const accessLabel = cl.nicheAccessMode === 'all'
-        ? 'Todas as 62 teses liberadas'
+        ? 'Todas as 66 teses liberadas'
         : `${(cl.allowedNicheIds || []).length} ${(cl.allowedNicheIds || []).length === 1 ? 'tese liberada' : 'teses liberadas'}`;
       const statusBadge = cl.active === false
         ? '<span class="client-status paused">Pausado</span>'

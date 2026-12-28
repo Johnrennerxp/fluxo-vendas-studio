@@ -53,7 +53,7 @@ window.FluxoStudio = window.FluxoStudio || {};
         defaultGreeting: defGreet
       });
       freshState.activeScriptId = freshState.scripts[0].id;
-      freshState.version = 8;
+      freshState.version = 9;
     }
     return freshState;
   }
@@ -122,7 +122,7 @@ window.FluxoStudio = window.FluxoStudio || {};
           if (!state.activeNicheId) {
             state.activeNicheId = 'marketing_juridico';
           }
-          if (!state.version || state.version < 8) {
+          if (!state.version || state.version < 9) {
             if (FS.NichesDB) {
               const resolved = FS.NichesDB.getNiche(state.activeNicheId);
               state.activeNicheId = resolved.id;
@@ -164,7 +164,7 @@ window.FluxoStudio = window.FluxoStudio || {};
                 state.activeScriptId = state.scripts[0].id;
               }
             }
-            state.version = 8;
+            state.version = 9;
             saveState(false);
           }
           if (enforceClientPermissionsOnState(state)) {

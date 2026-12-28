@@ -50,12 +50,15 @@ window.FluxoStudio = window.FluxoStudio || {};
     'bancario_busca_apreensao',
     'bancario_superendividamento',
     'bancario_superendividamento_servidores',
+    'bancario_emprestimo_ifood',
     'trab_acidente_trabalho',
     'trab_doenca_ocupacional',
     'trab_assedio_moral',
     'trab_estabilidade_gestante',
     'trab_reversao_justa_causa',
-    'trab_rescisao_indireta'
+    'trab_rescisao_indireta',
+    'familia_interdicao_curatela',
+    'admin_pad_servidores'
   ]);
 
   const SERIOUS_AREAS = new Set([
@@ -395,21 +398,21 @@ window.FluxoStudio = window.FluxoStudio || {};
     const defaultObj2 = isB2B
       ? {
           objecao: 'Preciso alinhar com meu sócio ou financeiro antes de decidir.',
-          quebra: 'Faz total sentido envolver quem decide com você. Qual ponto técnico ou financeiro você acha que ele mais vai questionar? Já te passo esse dado pronto ou alinhamos em 10 minutos com os dois.'
+          quebra: 'Faz total sentido envolver quem decide com você. Me passa o contato dele para criarmos um grupo rápido no WhatsApp ou fazermos uma ligação de 10 minutos a três, assim ninguém fica com dúvida.'
         }
       : {
-          objecao: 'Agora estou apertado e tenho medo de precisar pagar alto logo de início.',
-          quebra: 'Fica tranquilo quanto a isso. Primeiro conversamos para entender se há base no seu caso e explicamos todas as condições com transparência total antes de qualquer assinatura.'
+          objecao: 'Preciso conversar com meu cônjuge ou familiar antes de decidir.',
+          quebra: 'Faz total sentido decidir junto com a família. Se quiser, podemos montar um grupo rápido aqui no WhatsApp com vocês dois ou fazer uma ligação curta juntos para eu explicar tudo com calma.'
         };
 
     const defaultObj3 = isB2B
       ? {
-          objecao: 'Já tentei resolver isso antes e não trouxe o resultado esperado.',
-          quebra: 'Entendo perfeitamente o pé atrás. Quando falta diagnóstico técnico antes da execução, realmente gera frustração. Por isso começamos olhando seus números reais para só propor o que tem base concreta.'
+          objecao: 'Vocês ficam em outra cidade ou atendem presencialmente?',
+          quebra: 'Atuamos em todo o Brasil de forma 100% online, com formalização digital e acompanhamento direto por videochamada e WhatsApp, sem você precisar sair da empresa.'
         }
       : {
-          objecao: 'Tenho receio de demorar demais ou dar muita dor de cabeça.',
-          quebra: 'Hoje quase tudo corre de forma digital, sem você precisar ficar indo a lugar nenhum. Nossa equipe cuida da parte burocrática e te atualiza direto no WhatsApp em linguagem simples.'
+          objecao: 'Vocês atendem na minha cidade ou tenho medo de cair em golpe pela internet?',
+          quebra: 'Atuamos em todo o Brasil de forma 100% online. Podemos fazer uma chamada de vídeo agora para você me ver, validar nossa equipe e tirar todas as dúvidas com total segurança antes de qualquer formalização.'
         };
 
     const objecoes = [
@@ -562,6 +565,31 @@ window.FluxoStudio = window.FluxoStudio || {};
       obj1_a: 'Esse é o engano mais comum. O CNPJ protege apenas a razão social no seu Estado, mas não impede alguém de registrar a marca no Brasil todo e te notificar para parar de usar.'
     }),
 
+    defTese({
+      id: 'bancario_emprestimo_ifood',
+      areaId: 'empresarial_b2b',
+      label: 'Empréstimos Abusivos em Plataformas (iFood / Delivery)',
+      shortLabel: 'Empréstimos iFood B2B',
+      isB2B: true,
+      leadExample: 'André Figueiredo',
+      keywords: 'bancario b2b ifood emprestimo abusivo retencao faturamento restaurante delivery caixa',
+      situacao_real: 'plataforma de delivery reter quase todo o faturamento do restaurante para abater empréstimo',
+      gancho_abertura: 'Ver a plataforma reter quase todo o faturamento da semana para abater parcelas sufoca o caixa da empresa e da família.',
+      oferta: 'auditoria técnica do empréstimo na plataforma e revisão de retenções excessivas sobre o faturamento',
+      dor_principal: 'vender bem todo dia no delivery e ver quase todo o repasse retido pela plataforma sem sobrar fôlego para fornecedores',
+      objetivo: 'revisar os encargos e retenções da plataforma para avaliar caminhos que devolvam respiro ao fluxo de caixa da empresa',
+      insight_direito: 'muitos donos de restaurante aceitam retenções pesadas achando que não há revisão possível, quando a taxa e o bloqueio de repasse podem ser auditados',
+      autoridade: 'auditamos operações de crédito em plataformas e bancos para proteger o fluxo de caixa de empresas ativas',
+      doc_pedir: 'demonstrativos dos repasses retidos e condições do empréstimo na plataforma',
+      prazo_urgencia: 'cada semana de repasse retido sem auditoria drena o capital de giro e compromete o funcionamento da operação',
+      condicao_clara: 'fazemos primeiro a análise técnica dos números em ligação para mostrar se há excesso real',
+      p1: 'Hoje a plataforma está retendo que percentual dos seus repasses semanais no restaurante?',
+      p2: 'Além dessa operação, vocês também possuem outros empréstimos bancários pesando no caixa?',
+      p3: 'Essa retenção já começou a apertar o pagamento de fornecedores ou equipe?',
+      obj1_q: 'Tenho medo de questionar isso e a plataforma derrubar minha loja no aplicativo.',
+      obj1_a: 'Esse receio é muito comum entre donos de restaurante. Nossa equipe analisa o contrato com critério técnico para buscar respiro no caixa de forma segura e formalizada.'
+    }),
+
     // =========================================================================
     // 2. DIREITO TRABALHISTA (B2C - 14 TESES)
     // =========================================================================
@@ -678,11 +706,20 @@ window.FluxoStudio = window.FluxoStudio || {};
       doc_pedir: 'extrato do FGTS no aplicativo da Caixa e últimos holerites',
       prazo_urgencia: 'antes de entregar carta de pedido de demissão, vale muito conversar para não abrir mão do que construiu',
       condicao_clara: 'nossa conversa é 100% sigilosa e você só toma alguma atitude quando estiver seguro',
-      p1: 'O que a empresa tem deixado de cumprir com você hoje, como FGTS sem cair ou salário atrasado?',
+      p1: 'Você recebeu seu salário ou acerto até o dia 7? O que a empresa vem deixando de cumprir hoje?',
       p2: 'Você ainda está trabalhando lá normalmente e há quanto tempo está de casa?',
       p3: 'Você já chegou a conferir no aplicativo se os depósitos do FGTS estão em dia?',
-      obj1_q: 'Tenho medo de entrar com isso enquanto ainda estou trabalhando lá.',
-      obj1_a: 'Entendo totalmente esse receio. Justamente por isso analisamos o caso em sigilo primeiro para te orientar sobre o momento e a forma mais segura de agir.'
+      obj1_q: 'Tenho medo de buscar meus direitos e acabar ficando fichado no mercado.',
+      obj1_a: 'Entendo totalmente esse receio. Além de tudo ser conduzido em sigilo, após o encerramento nossa equipe pode auxiliar na solicitação de remoção do seu nome em portais públicos de consulta.',
+      obj2: {
+        objecao: 'Fiz um acordo informal com o patrão ou tenho consideração pelo tempo de casa.',
+        quebra: 'Não se trata de briga nem de atacar ninguém. Enquadramos tudo como um acordo justo formalizado para que você não saia prejudicado nos direitos que ficaram de fora, como FGTS e verbas.'
+      },
+      estrategias: [
+        'Usar o gatilho do dia 7 ("recebeu salário ou acerto até o dia 7?") e nunca demonizar o empregador se o lead demonstrar consideração.',
+        'Quebrar o medo de ficar fichado explicando o apoio na remoção de portais públicos após o encerramento e enquadrar como "acordo justo formalizado".',
+        'Guiar a formalização online na própria ligação para evitar perda entre o sim verbal e a assinatura, pedindo indicação de colegas da mesma empresa no pós-fechamento.'
+      ]
     }),
 
     defTese({
@@ -774,11 +811,16 @@ window.FluxoStudio = window.FluxoStudio || {};
       doc_pedir: 'carteira de trabalho, alguns holerites e o relato do que você fazia lá',
       prazo_urgencia: 'como a conta olha os últimos 5 anos, cada mês que passa pode deixar um mês antigo fora do alcance',
       condicao_clara: 'primeiro conferimos a sua atividade para te dizer claramente se existe enquadramento',
-      p1: 'Qual função você fazia na empresa e o que mais pesava no ambiente (barulho, calor, produtos químicos, limpeza pesada)?',
-      p2: 'Você ainda está lá ou já saiu? Por quanto tempo trabalhou nessas condições?',
+      p1: 'Você já saiu da empresa ou ainda está com o contrato ativo? Tem interesse em buscar esse direito mesmo trabalhando lá?',
+      p2: 'Qual função você fazia e o que mais pesava no ambiente (barulho forte, calor, câmara fria ou químicos)?',
       p3: 'Você chegava a receber algum adicional mensal por trabalhar nessas condições?',
       obj1_q: 'A empresa me dava bota, luva e protetor auricular.',
-      obj1_a: 'Entregar EPI mostra que a empresa sabia que o lugar tinha risco. O que define o direito é se o equipamento realmente zerava o risco e era trocado no prazo, algo avaliado tecnicamente.'
+      obj1_a: 'Entregar equipamento de proteção não elimina automaticamente o direito. O que conta é se o equipamento realmente neutralizava o risco e era trocado no prazo certo, o que avaliamos tecnicamente.',
+      estrategias: [
+        'Aplicar logo no início a pergunta-filtro de contrato ativo vs. ex-funcionário para evitar curiosos ou candidatos a vaga.',
+        'Reforçar que entrega de EPI inadequado não elimina o direito e usar a conversa como porta de entrada para checar horas extras e outras verbas.',
+        'Guiar a formalização online durante a ligação com cláusula de avaliação, solicitando documentos completos apenas depois.'
+      ]
     }),
 
     defTese({
@@ -997,7 +1039,12 @@ window.FluxoStudio = window.FluxoStudio || {};
       p2: 'Você já chegou a avisar o banco pelo aplicativo sobre o que aconteceu?',
       p3: 'Esse valor saiu bem fora do que você costuma transferir no dia a dia?',
       obj1_q: 'O banco já me mandou mensagem dizendo que a transação foi autenticada e não devolve.',
-      obj1_a: 'Essa é a resposta padrão dos bancos quase sempre. O que precisa ser analisado é se eles falharam ao não bloquear uma movimentação atípica ou ao permitir conta fraudulenta.'
+      obj1_a: 'Essa é a resposta padrão dos bancos quase sempre. O que precisa ser analisado é se eles falharam ao não bloquear uma movimentação atípica ou ao permitir conta fraudulenta.',
+      estrategias: [
+        'Manter foto humana no WhatsApp e priorizar ligação rápida com postura calma e validação formal do escritório antes de pedir qualquer comprovante (barreira de confiança máxima após golpe).',
+        'Nunca prometer devolução garantida do Pix; focar em auditar falha de segurança do banco e movimentação fora do perfil da conta.',
+        'Guiar a formalização online na ligação (com cláusula de avaliação) e coletar boletim, protocolo MED e extratos somente após formalizar.'
+      ]
     }),
 
     defTese({
@@ -1116,8 +1163,13 @@ window.FluxoStudio = window.FluxoStudio || {};
       p1: 'Em qual banco foi esse empréstimo e qual item extra colocaram junto (seguro ou capitalização)?',
       p2: 'Você lembra quanto cobraram por esse item e em qual ano assinou?',
       p3: 'O atendente deixou claro que você podia recusar ou disse que era obrigatório?',
-      obj1_q: 'Mas eu acabei assinando o contrato junto com tudo na hora.',
-      obj1_a: 'Isso é super comum, porque vem tudo no mesmo bloco. A análise olha se realmente te deram liberdade para escolher não contratar ou optar por outra seguradora.'
+      obj1_q: 'O aplicativo do banco só mostra o resumo e eu não tenho o contrato inteiro em mãos.',
+      obj1_a: 'Isso é muito comum nos aplicativos bancários. Primeiro fazemos uma simulação de mercado não vinculativa e, após a formalização online com cláusula de saída, nossa equipe te orienta ou auxilia a obter o contrato completo no banco.',
+      estrategias: [
+        'Usar simulação de mercado não vinculativa (sempre em faixa estimada, nunca promessa fechada) até a leitura integral do contrato.',
+        'Explicar que o app do banco mostra apenas o demonstrativo e fechar a formalização online com cláusula de saída ANTES para puxar o contrato completo.',
+        'Apresentar o investimento apenas em ligação ou videochamada (Pitch de 4 Etapas), evitando enviar preço por texto.'
+      ]
     }),
 
     defTese({
@@ -1360,7 +1412,12 @@ window.FluxoStudio = window.FluxoStudio || {};
       p2: 'Você já passou pela perícia do INSS e foi negado ou ainda vai pedir?',
       p3: 'Você continua passando por acompanhamento médico para cuidar desse quadro?',
       obj1_q: 'O perito do INSS mal olhou meus exames e disse que eu podia trabalhar.',
-      obj1_a: 'Infelizmente isso acontece muito nas perícias administrativas. Na via judicial um médico perito nomeado pelo juiz analisa seus exames com muito mais calma.'
+      obj1_a: 'Infelizmente isso acontece muito nas perícias administrativas. Na via judicial um médico perito analisa sua história com muito mais calma e atenção.',
+      estrategias: [
+        'Priorizar casos em que o benefício já foi negado pelo INSS e manter linguagem ultra simples (sem siglas como DER, NB ou perícia biopsicossocial).',
+        'Ligar ANTES de enviar qualquer link de formalização online; quando o contato vier pelo Instagram, incluir o familiar decisor desde o início.',
+        'Rodar a cadência completa de 7 dias nos leads silenciosos (metade dos leads não responde no primeiro contato) e pedir laudos apenas após formalizar.'
+      ]
     }),
 
     defTese({
@@ -1380,11 +1437,16 @@ window.FluxoStudio = window.FluxoStudio || {};
       doc_pedir: 'exames e laudos da lesão, prontuário da época e carteira de trabalho',
       prazo_urgencia: 'mesmo que o acidente tenha sido há anos, conferir agora evita deixar meses de direito sem análise',
       condicao_clara: 'olhamos primeiro seus exames e datas para te responder com total clareza se vale avançar',
-      p1: 'Quando aconteceu esse acidente e qual limitação ou sequela ficou em você?',
+      p1: 'Quando aconteceu esse acidente e em qual hospital você passou pelo atendimento na época?',
       p2: 'Na época do acidente você trabalhava de carteira assinada ou contribuía ao INSS?',
-      p3: 'Hoje você já voltou a trabalhar normalmente ou ainda sente reflexos da lesão?',
+      p3: 'Ficou alguma limitação no dia a dia depois da recuperação e você já chegou a pedir algo no INSS?',
       obj1_q: 'Mas eu já voltei a trabalhar registrado, achei que não podia receber nada do INSS.',
-      obj1_a: 'Esse é justamente o detalhe que quase ninguém sabe! Esse benefício tem caráter indenizatório pela sequela e pode ser acumulado normalmente com o salário.'
+      obj1_a: 'Esse é justamente o detalhe que quase ninguém sabe! Esse benefício tem caráter indenizatório pela sequela e pode ser analisado mesmo continuando de carteira assinada.',
+      estrategias: [
+        'Filtrar logo no início se contribuiu ao INSS na época do acidente (descartar DPVAT e cesta básica) e adotar postura de médico para identificar benefícios paralelos na família.',
+        'Evitar pedir laudo formalmente no começo: puxar o gancho natural do hospital onde foi atendido e valorizar com entusiasmo se o lead já mencionar exames.',
+        'Fechar a formalização online por telefone com cláusula de avaliação ANTES de exigir toda a pilha de exames, enquadrando o êxito como divisão de ganho.'
+      ]
     }),
 
     defTese({
@@ -1555,7 +1617,12 @@ window.FluxoStudio = window.FluxoStudio || {};
       p2: 'A posse sempre foi tranquila ou existe alguma discussão com antigos donos?',
       p3: 'As contas de água, luz ou IPTU já vêm em nome da família?',
       obj1_q: 'Eu só tenho um contrato de gaveta antigo e o antigo dono já faleceu.',
-      obj1_a: 'Essa é justamente uma das situações mais comuns. O contrato de gaveta junto com contas antigas ajuda muito a comprovar o tempo de posse.'
+      obj1_a: 'Essa é justamente uma das situações mais comuns. O contrato de gaveta junto com contas antigas ajuda muito a comprovar o tempo de posse para regularizar o imóvel.',
+      estrategias: [
+        'Triar logo no início para excluir locatários e terras públicas; para casos ainda incertos, avaliar oferecer consultoria inicial paga.',
+        'Conduzir o fechamento ágil pedindo apenas 2 a 3 documentos-chave após a formalização online (certidão do imóvel e comprovante da compra).',
+        'Usar o reajuste anual das taxas de cartório como argumento real de planejamento para não adiar a regularização.'
+      ]
     }),
 
     defTese({
@@ -1626,11 +1693,16 @@ window.FluxoStudio = window.FluxoStudio || {};
       doc_pedir: 'laudo do médico detalhando o excesso de pele e incômodos, pedido cirúrgico e negativa do plano',
       prazo_urgencia: 'com o relatório médico e a negativa em mãos já conseguimos analisar sem demora',
       condicao_clara: 'revisamos seu laudo primeiro para dizer se já está completo ou se precisa de algum ajuste simples',
-      p1: 'Há quanto tempo você fez a bariátrica e quais cirurgias o médico indicou agora?',
-      p2: 'Qual é o seu plano de saúde e eles já responderam negando o pedido?',
+      p1: 'Você já realizou a cirurgia bariátrica e possui plano de saúde ativo hoje?',
+      p2: 'O convênio já deu alguma negativa para a cirurgia reparadora ou você ainda vai solicitar?',
       p3: 'Esse excesso de pele tem causado assaduras, dermatites ou dor nas costas?',
       obj1_q: 'O convênio falou que cirurgia plástica não tem cobertura no contrato.',
-      obj1_a: 'Os planos quase sempre chamam de estética para recusar. Mas com relatório médico detalhando os incômodos físicos, a cirurgia é analisada como reparadora e parte do tratamento.'
+      obj1_a: 'Os planos quase sempre chamam de estética para recusar. Mas com indicação médica detalhando os incômodos físicos, a cirurgia é analisada como reparadora e parte do tratamento.',
+      estrategias: [
+        'Aplicar as 3 perguntas obrigatórias de triagem (fez bariátrica? tem plano ativo? já tem negativa?) e orientar como obter o relatório médico se ainda não tiver negativa.',
+        'Antecipar sempre a objeção do cônjuge propondo grupo no WhatsApp ou ligação rápida com os dois para decidir juntos.',
+        'Apresentar o investimento apenas em ligação ou videochamada (Pitch de 4 Etapas), sem enviar preço por texto.'
+      ]
     }),
 
     defTese({
@@ -1705,7 +1777,12 @@ window.FluxoStudio = window.FluxoStudio || {};
       p2: 'Qual é a data limite para defesa que aparece na notificação?',
       p3: 'Você usa o carro para trabalhar no dia a dia?',
       obj1_q: 'Enquanto o recurso corre eu posso continuar dirigindo?',
-      obj1_a: 'Sim! Enquanto a defesa administrativa está rodando dentro do prazo no DETRAN, a penalidade fica suspensa e sua CNH segue ativa.'
+      obj1_a: 'Sim! Enquanto a defesa administrativa está rodando dentro do prazo no DETRAN, a penalidade fica suspensa e sua habilitação segue ativa.',
+      estrategias: [
+        'Priorizar motoristas profissionais com CNH cassada cuja subsistência depende da direção (urgência comercial muito maior que suspensão simples).',
+        'Fazer ligação rápida nos primeiros 5 minutos e apresentar o investimento apenas por voz ou vídeo (Pitch de 4 Etapas).',
+        'Formalizar online antes de exigir toda a papelada do DETRAN, pedindo foto da notificação e CNH após a autorização.'
+      ]
     }),
 
     defTese({
@@ -1780,7 +1857,12 @@ window.FluxoStudio = window.FluxoStudio || {};
       p2: 'Existem filhos menores ou bens a partilhar envolvidos?',
       p3: 'Qual é a sua maior preocupação agora: rapidez, guarda ou partilha?',
       obj1_q: 'A outra pessoa disse que não vai assinar o divórcio de jeito nenhum.',
-      obj1_a: 'Fica tranquilo quanto a isso. Hoje ninguém é obrigado a permanecer casado, e mesmo sem assinatura da outra parte é possível pedir o divórcio na Justiça.'
+      obj1_a: 'Fica tranquilo quanto a isso. Hoje ninguém é obrigado a permanecer casado, e mesmo sem assinatura da outra parte é possível resolver a situação com segurança.',
+      estrategias: [
+        'Adaptar a abordagem ao perfil: com mulheres priorizar segurança emocional, moradia e estabilidade dos filhos; com homens priorizar objetividade, proteção patrimonial e acordo acessível.',
+        'Assumir o controle da decisão pedindo o contato do outro cônjuge quando consensual para criar grupo no WhatsApp com os dois.',
+        'Apresentar o investimento somente em ligação ou videochamada (Pitch de 4 Etapas em parcela mensal) e adiar coleta completa de docs até formalização.'
+      ]
     }),
 
     defTese({
@@ -1804,7 +1886,12 @@ window.FluxoStudio = window.FluxoStudio || {};
       p2: 'Quantos filhos são e o outro responsável trabalha registrado ou por conta própria?',
       p3: 'Hoje existe alguma ajuda sendo paga por acordo informal?',
       obj1_q: 'Ele diz que está sem carteira assinada e que não tem como pagar.',
-      obj1_a: 'Mesmo sem registro formal, o dever de sustento continua existindo. A Justiça analisa sinais de renda e fixa uma base justa para os filhos.'
+      obj1_a: 'Mesmo sem registro formal, o dever de sustento continua existindo. A análise avalia sinais de renda para buscar uma base justa para os filhos.',
+      estrategias: [
+        'Validar capacidade mínima antes de consumir agenda, confirmar a videochamada 4 horas antes e ligar em 2 minutos oferecendo WhatsApp Vídeo se houver atraso.',
+        'Na videochamada, aplicar o Pitch de 4 Etapas evitando o termo "ação judicial" e apresentando o investimento em parcela mensal digerível.',
+        'Priorizar escuta empática e acolhimento (80% a 90% dos leads de pensão são mães buscando estabilidade emocional e segurança dos filhos).'
+      ]
     }),
 
     defTese({
@@ -1828,7 +1915,36 @@ window.FluxoStudio = window.FluxoStudio || {};
       p2: 'Todos os herdeiros são maiores de idade e estão de acordo com a divisão?',
       p3: 'Vocês têm urgência para vender algum bem ou liberar valores em banco?',
       obj1_q: 'A família não tem dinheiro em conta agora para pagar os custos do inventário.',
-      obj1_a: 'Isso é muito comum. Em vários casos dá para pedir autorização judicial para usar valores deixados em conta ou vender um bem específico para cobrir os custos.'
+      obj1_a: 'Isso é muito comum. Em vários casos dá para solicitar autorização para usar valores deixados em conta ou vender um bem específico para cobrir os custos.'
+    }),
+
+    defTese({
+      id: 'familia_interdicao_curatela',
+      areaId: 'familia',
+      label: 'Interdição / Curatela (Movimentar Contas e Bens)',
+      shortLabel: 'Interdição e Curatela',
+      leadExample: 'Cláudia Moreira',
+      keywords: 'familia interdicao curatela movimentar contas bancarias administrar imovel beneficio idoso alzheimer',
+      situacao_real: 'precisar de autorização legal para movimentar contas bancárias, receber benefício ou administrar bens de um familiar que não consegue mais assinar',
+      gancho_abertura: 'Cuidar de um familiar que já não consegue movimentar contas bancárias ou administrar o próprio imóvel traz muita responsabilidade, e existe um caminho organizado para ajudar a família.',
+      oferta: 'orientação reservada e condução do pedido legal para que a família possa movimentar contas, receber benefícios e administrar bens com segurança',
+      dor_principal: 'ficar com o benefício ou as contas do familiar travados no banco justamente quando a família mais precisa custear cuidados',
+      objetivo: 'orientar o caminho mais seguro para a família conseguir movimentar contas, receber benefícios ou administrar o imóvel sem burocracia',
+      insight_direito: 'muitas famílias ficam paradas com contas e benefícios bloqueados por receio da burocracia, quando com orientação médica e jurídica correta o pedido corre de forma organizada',
+      autoridade: 'conduzimos esse processo familiar com sigilo, acolhimento e clareza em cada passo para proteger o familiar',
+      doc_pedir: 'laudo médico recente descrevendo a limitação, documentos pessoais do familiar e do responsável',
+      prazo_urgencia: 'organizar essa autorização quanto antes evita que bancos bloqueiem saques ou pagamentos essenciais de saúde',
+      condicao_clara: 'apresentamos todas as etapas e o investimento em parcela mensal durante nossa ligação ou videochamada',
+      p1: 'Hoje o que mais está travando a rotina da família: movimentar contas bancárias, receber benefício ou administrar algum imóvel?',
+      p2: 'Esse familiar já faz acompanhamento médico regular sobre essa condição?',
+      p3: 'Mais alguém da família participa dessa decisão com você?',
+      obj1_q: 'Tenho medo de ser algo muito frio ou demorado demais para a família.',
+      obj1_a: 'Fica tranquila que conduzimos tudo com muito respeito. Em situações urgentes de saúde ou sustento, avaliamos pedido rápido para liberar a movimentação das contas.',
+      estrategias: [
+        'NUNCA escrever o termo técnico "curatela provisória" na abordagem do WhatsApp: falar sempre em "movimentar contas bancárias", "receber benefício" ou "administrar o imóvel".',
+        'Dar prioridade máxima a famílias que já acompanham o quadro com médico e incluir outros familiares decisores em grupo ou ligação a três.',
+        'Rodar cadência intensa de 7 dias (mensagem, áudio curto e ligação) e apresentar o investimento em parcela mensal somente por voz ou vídeo.'
+      ]
     }),
 
     // =========================================================================
@@ -1930,7 +2046,36 @@ window.FluxoStudio = window.FluxoStudio || {};
       p2: 'Qual foi o valor pago e em que data você fez a compra?',
       p3: 'A loja deu algum prazo real de solução ou o problema continua totalmente pendente?',
       obj1_q: 'Já abri reclamação no Reclame Aqui e no Procon e a loja ignorou.',
-      obj1_a: 'Esses registros ajudam bastante, porque comprovam a má vontade da empresa na hora de avaliar a medida judicial pelo Código de Defesa do Consumidor.'
+      obj1_a: 'Esses registros ajudam bastante, porque comprovam a má vontade da empresa na hora de avaliar a medida pelo Código de Defesa do Consumidor.'
+    }),
+
+    defTese({
+      id: 'consumidor_contas_banidas_ml',
+      areaId: 'consumidor',
+      label: 'Recuperação de Contas Banidas (Mercado Livre / Shopee)',
+      shortLabel: 'Contas Banidas ML / Shopee',
+      leadExample: 'Diego Cavalcante',
+      keywords: 'consumidor marketplace conta banida bloqueada mercado livre shopee saldo retido vendedor',
+      situacao_real: 'ter a conta de vendas no Mercado Livre ou Shopee suspensa ou banida com saldo travado',
+      gancho_abertura: 'Ter a conta de vendas no Mercado Livre ou Shopee bloqueada de repente trava seu faturamento, e vale avaliar rápido a recuperação do acesso e eventual reparação.',
+      oferta: 'análise urgente de bloqueio ou banimento de conta em marketplaces para buscar reativação, liberação de saldo e avaliar reparação pelo transtorno',
+      dor_principal: 'ficar sem faturar e com saldo preso na plataforma recebendo apenas respostas automáticas do suporte',
+      objetivo: 'avaliar o bloqueio recente da sua conta para buscar a recuperação do acesso, liberação de valores e eventual reparação',
+      insight_direito: 'quando a plataforma suspende a conta sem aviso claro ou chance real de defesa, a análise técnica verifica se houve abuso para pedir reativação urgente',
+      autoridade: 'analisamos bloqueios recentes em marketplaces com foco ágil na retomada das vendas e proteção do saldo retido',
+      doc_pedir: 'prints do bloqueio, saldo retido, histórico recente da conta e protocolos abertos na plataforma',
+      prazo_urgencia: 'banimentos recentes (nos últimos 1 a 2 meses) têm muito mais força na avaliação de urgência',
+      condicao_clara: 'avaliamos o histórico do bloqueio com rigor técnico em ligação antes de qualquer formalização online',
+      p1: 'Em qual plataforma aconteceu o bloqueio (Mercado Livre, Shopee ou outra) e há quanto tempo a conta foi suspensa?',
+      p2: 'Ficou algum saldo retido lá dentro ou o principal prejuízo hoje é a parada nas vendas?',
+      p3: 'A plataforma chegou a explicar o motivo real ou só enviou resposta automática?',
+      obj1_q: 'Será que vale a pena mexer com isso contra uma plataforma tão grande?',
+      obj1_a: 'Com certeza vale analisar. Os tribunais já vêm reconhecendo abusos em bloqueios sem justificativa clara, avaliando tanto a reativação quanto reparação pelo prejuízo.',
+      estrategias: [
+        'Usar abordagem direta de valor logo no início (recuperação da conta + avaliação de reparação pelo bloqueio indevido), priorizando banimentos recentes (1 a 2 meses).',
+        'Validar rigorosamente o histórico da conta e a legitimidade da documentação antes de protocolar para evitar qualquer risco de indeferimento.',
+        'Apresentar o modelo de investimento apenas em ligação ou videochamada e formalizar online com cláusula de avaliação antes dos prints completos.'
+      ]
     }),
 
     // =========================================================================
@@ -1958,6 +2103,35 @@ window.FluxoStudio = window.FluxoStudio || {};
       p3: 'Você já chegou a apresentar recurso administrativo para a banca?',
       obj1_q: 'A Justiça pode mesmo rever uma eliminação feita pela banca?',
       obj1_a: 'Quando existe erro formal, critério subjetivo sem justificativa ou violação ao próprio edital, o Judiciário pode sim analisar a legalidade do ato.'
+    }),
+
+    defTese({
+      id: 'admin_pad_servidores',
+      areaId: 'admin_criminal',
+      label: 'Defesa em PAD (Servidores Públicos Federais)',
+      shortLabel: 'Defesa em PAD',
+      leadExample: 'Marcelo Nogueira',
+      keywords: 'administrativo pad processo administrativo disciplinar servidor publico federal sindicancia defesa',
+      situacao_real: 'responder a sindicância ou processo administrativo disciplinar (PAD) no serviço público',
+      gancho_abertura: 'Enfrentar um processo administrativo no órgão público gera grande apreensão sobre a carreira, e nossa conversa aqui é 100% sigilosa e técnica.',
+      oferta: 'defesa técnica especializada em sindicância e processo administrativo disciplinar para servidores públicos federais',
+      dor_principal: 'correr risco de punição funcional ou prejuízo na carreira por conduzir a defesa administrativa sem acompanhamento especializado',
+      objetivo: 'analisar em sigilo a fase atual do procedimento e estruturar a defesa técnica dentro do prazo legal',
+      insight_direito: 'muitos procedimentos disciplinares possuem falhas de notificação, cerceamento de defesa ou excesso de enquadramento que precisam ser apontados logo na fase administrativa',
+      autoridade: 'atuamos com total discrição na defesa técnica de servidores federais em sindicâncias e procedimentos disciplinares',
+      doc_pedir: 'portaria de instauração, intimação recebida e peças principais do procedimento',
+      prazo_urgencia: 'os prazos administrativos correm rápido, e agir antes do interrogatório ou relatório final protege muito melhor sua defesa',
+      condicao_clara: 'conversa 100% reservada para avaliar o cenário e apresentar as etapas por ligação ou videochamada',
+      p1: 'Você é servidor público federal ativo (autarquia, ministério ou banco público) e em qual fase o procedimento está hoje?',
+      p2: 'Já houve alguma intimação com data marcada para defesa ou depoimento?',
+      p3: 'Você já tem acompanhamento técnico nesse caso ou está buscando orientação agora?',
+      obj1_q: 'Posso fazer minha própria defesa administrativa sem advogado?',
+      obj1_a: 'Embora a lei permita se defender sozinho, nulidades técnicas e teses decisivas costumam passar despercebidas sem olhar especializado, o que pesa muito se precisar levar o tema adiante.',
+      estrategias: [
+        'Priorizar servidores públicos federais ativos (autarquias federais, bancos públicos), filtrando casos de baixa urgência antes de ocupar agenda.',
+        'Manter sigilo absoluto, postura técnica serena e zero promessa de arquivamento garantido.',
+        'Conduzir o alinhamento e apresentação do investimento apenas por ligação ou videochamada (Pitch de 4 Etapas).'
+      ]
     }),
 
     defTese({
@@ -2057,7 +2231,7 @@ Fica melhor na sua agenda amanhã às 10h ou às 15h?`
 
 ${p.confirmNote}`
       },
-      // Follow-up Sem Resposta (Ordem Invertida: Gancho + Quebra na 1ª linha, Saudação no 2º parágrafo)
+      // Follow-up Sem Resposta (Cadência D0-D7 do Playbook | Ordem Invertida: 1ª frase gancho, 2ª saudação)
       {
         id: 'sc-fu-d0',
         title: 'Follow-up Dia 0 (Reapresentação)',
@@ -2070,74 +2244,74 @@ ${p.confirmNote}`
       },
       {
         id: 'sc-fu-d1',
-        title: 'Follow-up Dia 1 (Engajamento)',
+        title: 'Follow-up Dia 1 (Autoridade em Áudio)',
+        category: 'sdr',
+        channel: 'Áudio Wpp',
+        stageTag: 'Follow-up | Dia 1',
+        baseBody: `${p.fu3Line}
+
+#saudação, #primeiroNome! Conseguiu ouvir rapidinho? ${p.fu3Ask}`
+      },
+      {
+        id: 'sc-fu-d2',
+        title: 'Follow-up Dia 2 (Engajamento de Valor)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow-up | Dia 1',
+        stageTag: 'Follow-up | Dia 2',
         baseBody: `${p.fu1Line}
 
 #saudação, #primeiroNome! ${p.fu1Ask}`
       },
       {
-        id: 'sc-fu-d2',
-        title: 'Follow-up Dia 2 (Conveniência)',
+        id: 'sc-fu-d3',
+        title: 'Follow-up Dia 3 (Informativo e Reciprocidade)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow-up | Dia 2',
+        stageTag: 'Follow-up | Dia 3',
+        baseBody: `Vi uma orientação hoje sobre isso e lembrei logo do seu cenário: {insight_direito}.
+
+#saudação, #primeiroNome! Quer que eu te explique em 2 minutos como olhamos isso na prática?`
+      },
+      {
+        id: 'sc-fu-d5',
+        title: 'Follow-up Dia 5 (Variação e Conveniência)',
+        category: 'sdr',
+        channel: 'Áudio Wpp',
+        stageTag: 'Follow-up | Dia 5',
         baseBody: `${p.fu2Line}
 
 #saudação, #primeiroNome! ${p.fu2Ask}`
       },
       {
-        id: 'sc-fu-d3',
-        title: 'Follow-up Dia 3 (Autoridade Silenciosa)',
-        category: 'sdr',
-        channel: 'WhatsApp',
-        stageTag: 'Follow-up | Dia 3',
-        baseBody: `${p.fu3Line}
-
-#saudação, #primeiroNome! ${p.fu3Ask}`
-      },
-      {
-        id: 'sc-fu-d5',
-        title: 'Follow-up Dia 5 (Aversão à Perda)',
-        category: 'sdr',
-        channel: 'WhatsApp',
-        stageTag: 'Follow-up | Dia 5',
-        baseBody: `${p.fu5Line}
-
-#saudação, #primeiroNome! ${p.fu5Ask}`
-      },
-      {
         id: 'sc-fu-d7',
-        title: 'Follow-up Dia 7 (Despedida Estratégica)',
+        title: 'Follow-up Dia 7 (Ultimato e Porta Aberta)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 7',
-        baseBody: `Vou encerrar esse atendimento por enquanto para respeitar sua agenda e não incomodar no WhatsApp.
+        baseBody: `Sei que esse ponto ainda pesa no dia a dia da empresa, mas parece que acabou ficando para depois. Vou encerrar esse atendimento por enquanto para respeitar sua agenda.
 
 #saudação, #primeiroNome! Quando fizer sentido retomar com calma, a porta segue aberta por aqui.`
       },
       // Reunião Marcada / Anti No-Show / Remarcação
       {
         id: 'sc-noshow',
-        title: 'Lembrete do Dia',
+        title: 'Lembrete 4h Antes da Call',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Dia da Call | Lembrete',
-        baseBody: `#saudação, #primeiroNome! Passando rapidinho para confirmar nossa conversa de hoje com {meu_negocio} {sua_empresa}.
+        stageTag: 'Dia da Call | 4h Antes',
+        baseBody: `#saudação, #primeiroNome! Passando para confirmar nossa conversa de hoje com {meu_negocio} {sua_empresa}.
 
-Tudo mantido no horário combinado?`
+Tudo mantido no horário combinado? Se preferir, podemos fazer direto por WhatsApp Vídeo para facilitar.`
       },
       {
         id: 'sc-rem-d1',
-        title: 'Remarcação Dia 1 (Contato)',
+        title: 'Remarcação Dia 1 (Ligação Direta)',
         category: 'sdr',
         channel: 'Ligação',
         stageTag: 'Remarcação | Dia 1',
-        baseBody: `#saudação, #primeiroNome! Imaginei que surgiu algum imprevisto na operação hoje.
+        baseBody: `#saudação, #primeiroNome! Tentei falar contigo no horário combinado e imaginei que surgiu algum imprevisto na operação.
 
-Tudo bem por aí? Quer já escolher um novo horário para amanhã?`
+Tudo bem por aí? Qual o melhor dia e horário amanhã para já deixarmos confirmado?`
       },
       {
         id: 'sc-rem-d2',
@@ -2177,26 +2351,26 @@ Vamos encaixar 15 minutinhos ainda esta semana para você ter clareza dos caminh
 
 Quando quiser retomar a conversa, é só chamar por aqui!`
       },
-      // Follow de Fechamento (D0 a D8) — ÚNICO MOMENTO DE SOLICITAR DOCUMENTOS
+      // Follow de Fechamento (D0 a D8) — Formalização online guiada ANTES da documentação completa
       {
         id: 'sc-ff-d0',
-        title: 'Fechamento Dia 0 (Envio da Proposta)',
+        title: 'Fechamento Dia 0 (Formalização Online)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Fechamento | Dia 0',
-        baseBody: `#primeiroNome, excelente conversa hoje! Segue a proposta {do_negocio} {sua_empresa} para {oferta}.
+        baseBody: `#primeiroNome, excelente conversa hoje! Segue o link da formalização online {do_negocio} {sua_empresa} com cláusula de avaliação (sem custo caso não haja viabilidade).
 
-Assim que formalizarmos, basta me enviar {doc_pedir} para iniciarmos a análise técnica.`
+Assim que concluirmos essa autorização, você já pode nos encaminhar {doc_pedir} para nossa equipe técnica iniciar.`
       },
       {
         id: 'sc-ff-d1',
-        title: 'Fechamento Dia 1 (Quebra de Silêncio)',
+        title: 'Fechamento Dia 1 (Apoio na Formalização)',
         category: 'sdr',
         channel: 'Áudio Wpp',
         stageTag: 'Fechamento | Dia 1',
-        baseBody: `#saudação, #primeiroNome! Passando só para saber qual foi sua leitura da proposta {do_negocio} {sua_empresa}.
+        baseBody: `#saudação, #primeiroNome! Conseguiu abrir o link da formalização online certinho por aí?
 
-Ficou algum ponto para alinharmos juntos?`
+Se quiser, fazemos juntos em 2 minutos por ligação para deixar tudo pronto sem travar sua agenda.`
       },
       {
         id: 'sc-ff-d2',
@@ -2206,7 +2380,7 @@ Ficou algum ponto para alinharmos juntos?`
         stageTag: 'Fechamento | Dia 2',
         baseBody: `#primeiroNome, reforçando um ponto importante da nossa conversa: {prazo_urgencia}.
 
-Assim que assinar e enviar {doc_pedir}, nossa equipe já começa os trabalhos.`
+Assim que finalizar a autorização online e mandar {doc_pedir}, nossa equipe jurídica já inicia os trabalhos.`
       },
       {
         id: 'sc-ff-d4',
@@ -2214,9 +2388,9 @@ Assim que assinar e enviar {doc_pedir}, nossa equipe já começa os trabalhos.`
         category: 'sdr',
         channel: 'Vídeo',
         stageTag: 'Fechamento | Dia 4',
-        baseBody: `#primeiroNome, sendo bem transparente contigo: o que hoje está segurando o sinal verde, alguma dúvida técnica ou o formato comercial?
+        baseBody: `#primeiroNome, sendo bem transparente contigo: o que hoje está segurando o sinal verde, alguma dúvida técnica ou precisa alinhar com seu sócio?
 
-Me fala aberto que alinhamos juntos.`
+Se ajudar, fazemos uma ligação rápida de 10 minutos com vocês dois.`
       },
       {
         id: 'sc-ff-d6',
@@ -2224,7 +2398,7 @@ Me fala aberto que alinhamos juntos.`
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Fechamento | Dia 6',
-        baseBody: `#saudação, #primeiroNome! Estou fechando a pauta da semana {no_negocio} {sua_empresa} e deixei sua proposta separada.
+        baseBody: `#saudação, #primeiroNome! Estou fechando a pauta da semana {no_negocio} {sua_empresa} e deixei sua formalização separada.
 
 Conseguimos concluir até amanhã ou você decidiu aguardar mais um pouco?`
       },
@@ -2234,21 +2408,21 @@ Conseguimos concluir até amanhã ou você decidiu aguardar mais um pouco?`
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Fechamento | Dia 8',
-        baseBody: `#primeiroNome, vou encerrar essa proposta em aberto por enquanto para respeitar o seu tempo.
+        baseBody: `#primeiroNome, vou encerrar essa formalização em aberto por enquanto para respeitar o seu tempo.
 
 Obrigado pela conversa com {meu_negocio} {sua_empresa}. Quando decidir avançar, é só chamar!`
       },
       {
         id: 'sc-follow-infinito',
-        title: 'Follow Infinito (Reativação)',
+        title: 'Follow Infinito (Nutrição Leve)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Reativação Mensal',
+        stageTag: 'Pós-D7 | Nutrição',
         baseBody: `#saudação, #primeiroNome! Lembrei da nossa conversa porque {prazo_urgencia}.
 
 Aqui é {seu_nome}, {do_negocio} {sua_empresa}. Como evoluiu esse cenário por aí?`
       },
-      // Roteiros de Atendimento / Call (B2B)
+      // Roteiros de Atendimento / Call (B2B — Pitch de 4 Etapas na Voz/Vídeo, NUNCA preço por texto)
       {
         id: 'sc-at-pre',
         title: 'Abertura da Reunião',
@@ -2257,7 +2431,7 @@ Aqui é {seu_nome}, {do_negocio} {sua_empresa}. Como evoluiu esse cenário por a
         stageTag: 'Call | Abertura',
         baseBody: `#saudação, #primeiroNome! Prazer falar contigo, sou {seu_nome}, {do_negocio} {sua_empresa}.
 
-Preparei nossa conversa para ser bem direta e ${p.callFocus}.`
+Atuamos em todo o Brasil de forma 100% online, e preparei nossa conversa para ${p.callFocus}.`
       },
       {
         id: 'sc-at-quebragelo',
@@ -2265,9 +2439,9 @@ Preparei nossa conversa para ser bem direta e ${p.callFocus}.`
         category: 'atendimento',
         channel: 'Reunião',
         stageTag: 'Call | Alinhamento',
-        baseBody: `#primeiroNome, primeiro quero ouvir sua realidade em poucos minutos para entender o cenário real.
+        baseBody: `#primeiroNome, primeiro quero te ouvir em poucos minutos para entender o cenário real da empresa.
 
-Se fizer sentido atuarmos juntos {no_negocio} {sua_empresa}, eu te apresento o plano completo no final. Combinado?`
+Se fizer sentido atuarmos juntos {no_negocio} {sua_empresa}, eu te apresento o plano e o investimento aqui mesmo na conversa. Combinado?`
       },
       {
         id: 'sc-at-spin',
@@ -2301,23 +2475,23 @@ Se esse cenário continuar igual nos próximos meses, quanto isso pesa no result
       },
       {
         id: 'sc-at-recap',
-        title: 'Resumo do Cenário',
+        title: 'Pitch Etapa 1 (Resumo e Autoridade)',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Call | Resumo',
+        stageTag: 'Pitch | Etapa 1',
         baseBody: `#primeiroNome, resumindo o que você me trouxe: o maior gargalo hoje é {dor_principal}, e a prioridade é {objetivo}.
 
-Posso te mostrar agora como {meu_negocio} {sua_empresa} conduz essa frente na prática?`
+Aqui {no_negocio} {sua_empresa} {autoridade}. Posso te mostrar como conduzimos isso na prática?`
       },
       {
         id: 'sc-at-apresentacao',
-        title: 'Apresentação da Atuação',
+        title: 'Pitch Etapas 2 e 3 (Valor + Concordância)',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Call | Solução',
-        baseBody: `Aqui {no_negocio} {sua_empresa} atuamos com {oferta}, sempre com transparência sobre critérios e etapas antes de cada passo.
+        stageTag: 'Pitch | Etapas 2-3',
+        baseBody: `Nossa equipe atua com {oferta}, tirando esse peso da sua rotina para você ganhar fôlego e segurança na operação.
 
-Como {autoridade}, você acompanha tudo de perto. Ficou claro como funciona?`
+Isso faz sentido para você e era exatamente essa solução que você buscava?`
       },
       {
         id: 'sc-at-objecoes',
@@ -2331,13 +2505,13 @@ Além disso, {condicao_clara}. Ficou algum ponto que você queira revisar comigo
       },
       {
         id: 'sc-fechamento',
-        title: 'Fechamento da Proposta',
+        title: 'Pitch Etapa 4 (Formalização Online na Call)',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Call | Fechamento',
-        baseBody: `#primeiroNome, diante do que alinhamos, {condicao_clara}.
+        stageTag: 'Pitch | Fechamento',
+        baseBody: `#primeiroNome, como alinhamos, {condicao_clara}. O investimento pode ser organizado em parcelas mensais acessíveis.
 
-Posso enviar o contrato agora no seu WhatsApp (#numero)? Assim que formalizarmos, você já pode nos encaminhar {doc_pedir} para começarmos.`
+Vou enviar agora a autorização online no seu WhatsApp (#numero) com cláusula de avaliação e já te guio no clique por aqui. Só depois você nos manda {doc_pedir}.`
       }
     ];
   }
@@ -2407,7 +2581,7 @@ Fica melhor falarmos hoje nessa #periodo-dia ou amanhã às 10h?`
 
 ${p.confirmNote}`
       },
-      // Follow-up Sem Resposta (Ordem Invertida: Gancho + Quebra na 1ª linha, Saudação no 2º parágrafo)
+      // Follow-up Sem Resposta (Cadência D0-D7 do Playbook | Ordem Invertida: 1ª frase gancho, 2ª saudação)
       {
         id: 'sc-fu-d0',
         title: 'Follow-up Dia 0 (Reapresentação)',
@@ -2420,74 +2594,74 @@ ${p.confirmNote}`
       },
       {
         id: 'sc-fu-d1',
-        title: 'Follow-up Dia 1 (Engajamento)',
+        title: 'Follow-up Dia 1 (Autoridade em Áudio)',
+        category: 'sdr',
+        channel: 'Áudio Wpp',
+        stageTag: 'Follow-up | Dia 1',
+        baseBody: `${p.fu3Line}
+
+#saudação, #primeiroNome! Conseguiu ouvir rapidinho? ${p.fu3Ask}`
+      },
+      {
+        id: 'sc-fu-d2',
+        title: 'Follow-up Dia 2 (Engajamento de Valor)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow-up | Dia 1',
+        stageTag: 'Follow-up | Dia 2',
         baseBody: `${p.fu1Line}
 
 #saudação, #primeiroNome! ${p.fu1Ask}`
       },
       {
-        id: 'sc-fu-d2',
-        title: 'Follow-up Dia 2 (Conveniência)',
+        id: 'sc-fu-d3',
+        title: 'Follow-up Dia 3 (Informativo e Reciprocidade)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Follow-up | Dia 2',
+        stageTag: 'Follow-up | Dia 3',
+        baseBody: `Vi uma orientação hoje sobre isso e lembrei logo do seu caso: {insight_direito}.
+
+#saudação, #primeiroNome! Quer tirar essa dúvida em 5 minutinhos comigo por aqui?`
+      },
+      {
+        id: 'sc-fu-d5',
+        title: 'Follow-up Dia 5 (Variação e Conveniência)',
+        category: 'sdr',
+        channel: 'Áudio Wpp',
+        stageTag: 'Follow-up | Dia 5',
         baseBody: `${p.fu2Line}
 
 #saudação, #primeiroNome! ${p.fu2Ask}`
       },
       {
-        id: 'sc-fu-d3',
-        title: 'Follow-up Dia 3 (Autoridade Silenciosa)',
-        category: 'sdr',
-        channel: 'WhatsApp',
-        stageTag: 'Follow-up | Dia 3',
-        baseBody: `${p.fu3Line}
-
-#saudação, #primeiroNome! ${p.fu3Ask}`
-      },
-      {
-        id: 'sc-fu-d5',
-        title: 'Follow-up Dia 5 (Aversão à Perda)',
-        category: 'sdr',
-        channel: 'WhatsApp',
-        stageTag: 'Follow-up | Dia 5',
-        baseBody: `${p.fu5Line}
-
-#saudação, #primeiroNome! ${p.fu5Ask}`
-      },
-      {
         id: 'sc-fu-d7',
-        title: 'Follow-up Dia 7 (Despedida Estratégica)',
+        title: 'Follow-up Dia 7 (Ultimato e Porta Aberta)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Follow-up | Dia 7',
-        baseBody: `Vou encerrar esse atendimento por enquanto para não tomar seu tempo nem incomodar no WhatsApp.
+        baseBody: `Sei que você está passando por essa situação, mas parece que acabou deixando para depois. Vou encerrar o atendimento por enquanto para não incomodar no WhatsApp.
 
 #saudação, #primeiroNome! Quando quiser retomar com calma, a porta segue aberta por aqui.`
       },
       // Atendimento Agendado / Anti No-Show / Remarcação
       {
         id: 'sc-noshow',
-        title: 'Lembrete do Dia',
+        title: 'Lembrete 4h Antes da Call',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Dia da Call | Lembrete',
-        baseBody: `#saudação, #primeiroNome! Passando rapidinho para confirmar nossa conversa de hoje com {meu_negocio} {sua_empresa}.
+        stageTag: 'Dia da Call | 4h Antes',
+        baseBody: `#saudação, #primeiroNome! Passando para confirmar nossa conversa de hoje com {meu_negocio} {sua_empresa}.
 
-Tudo mantido no horário combinado?`
+Tudo mantido no horário combinado? Se ficar mais fácil, fazemos direto por WhatsApp Vídeo.`
       },
       {
         id: 'sc-rem-d1',
-        title: 'Remarcação Dia 1 (Acolhimento)',
+        title: 'Remarcação Dia 1 (Ligação Direta)',
         category: 'sdr',
         channel: 'Ligação',
         stageTag: 'Remarcação | Dia 1',
-        baseBody: `#saudação, #primeiroNome! Tentei falar contigo no horário que combinamos e imaginei que surgiu algum imprevisto.
+        baseBody: `#saudação, #primeiroNome! Tentei falar contigo no horário combinado e imaginei que surgiu algum imprevisto.
 
-Está tudo bem por aí? Vamos remarcar para um horário mais tranquilo?`
+Está tudo bem por aí? Qual dia e horário amanhã fica melhor para já deixarmos confirmado?`
       },
       {
         id: 'sc-rem-d2',
@@ -2527,26 +2701,26 @@ Vamos encaixar 10 minutinhos ainda essa semana para você ficar tranquilo com a 
 
 Quando quiser retomar nossa conversa, é só chamar aqui!`
       },
-      // Follow de Fechamento (D0 a D8) — ÚNICO MOMENTO DE SOLICITAR DOCUMENTOS
+      // Follow de Fechamento (D0 a D8) — Formalização online ANTES da documentação completa
       {
         id: 'sc-ff-d0',
-        title: 'Fechamento Dia 0 (Envio Digital e Documentos)',
+        title: 'Fechamento Dia 0 (Autorização Online)',
         category: 'sdr',
         channel: 'WhatsApp',
         stageTag: 'Fechamento | Dia 0',
-        baseBody: `#primeiroNome, foi muito bom falar com você hoje! Segue o contrato digital {do_negocio} {sua_empresa} para ler com calma e assinar pelo celular.
+        baseBody: `#primeiroNome, foi muito bom falar com você hoje! Segue o link da formalização online {do_negocio} {sua_empresa}, já com cláusula de avaliação (sem nenhum custo se não houver viabilidade).
 
-Junto com a assinatura, pode me mandar {doc_pedir} para darmos andamento com segurança.`
+Assim que concluirmos a autorização pelo celular, você me manda {doc_pedir} para nossa equipe jurídica iniciar.`
       },
       {
         id: 'sc-ff-d1',
-        title: 'Fechamento Dia 1 (Apoio Simples)',
+        title: 'Fechamento Dia 1 (Apoio no Clique)',
         category: 'sdr',
         channel: 'Áudio Wpp',
         stageTag: 'Fechamento | Dia 1',
-        baseBody: `#saudação, #primeiroNome! Conseguiu abrir certinho o contrato no celular?
+        baseBody: `#saudação, #primeiroNome! Conseguiu abrir certinho o link da formalização online no celular?
 
-Se tiver qualquer dificuldade para separar {doc_pedir} ou alguma dúvida, me chama aqui que eu te ajudo.`
+Se preferir, eu te ligo em 2 minutinhos e fazemos juntos passo a passo para ficar bem fácil.`
       },
       {
         id: 'sc-ff-d2',
@@ -2556,7 +2730,7 @@ Se tiver qualquer dificuldade para separar {doc_pedir} ou alguma dúvida, me cha
         stageTag: 'Fechamento | Dia 2',
         baseBody: `#primeiroNome, reforçando que aqui {no_negocio} {sua_empresa} {autoridade}.
 
-Assim que assinar e mandar {doc_pedir}, nossa equipe já inicia a organização técnica do seu caso.`
+Assim que finalizar a autorização online e enviar {doc_pedir}, nossa equipe jurídica já inicia a organização técnica do seu caso.`
       },
       {
         id: 'sc-ff-d4',
@@ -2564,9 +2738,9 @@ Assim que assinar e mandar {doc_pedir}, nossa equipe já inicia a organização 
         category: 'sdr',
         channel: 'Vídeo',
         stageTag: 'Fechamento | Dia 4',
-        baseBody: `#primeiroNome, o que hoje está te deixando na dúvida: faltou algum papel ou ficou alguma questão nas condições?
+        baseBody: `#primeiroNome, o que hoje está te deixando na dúvida: ficou alguma questão ou quer conversar junto com alguém da família?
 
-Pode falar aberto comigo que a gente resolve juntos.`
+Se ajudar, podemos fazer uma ligação rápida de 10 minutos com vocês dois.`
       },
       {
         id: 'sc-ff-d6',
@@ -2576,7 +2750,7 @@ Pode falar aberto comigo que a gente resolve juntos.`
         stageTag: 'Fechamento | Dia 6',
         baseBody: `#saudação, #primeiroNome! Lembrando com cuidado que {prazo_urgencia}.
 
-Conseguimos finalizar sua assinatura até amanhã para iniciarmos, ou você prefere aguardar mais um pouco?`
+Conseguimos concluir sua formalização online até amanhã para iniciarmos, ou você prefere aguardar mais um pouco?`
       },
       {
         id: 'sc-ff-d8',
@@ -2590,15 +2764,15 @@ Quando decidir dar andamento, {meu_negocio} {sua_empresa} continua de portas abe
       },
       {
         id: 'sc-follow-infinito',
-        title: 'Follow Infinito (Reativação)',
+        title: 'Follow Infinito (Nutrição Leve)',
         category: 'sdr',
         channel: 'WhatsApp',
-        stageTag: 'Reativação Mensal',
+        stageTag: 'Pós-D7 | Nutrição',
         baseBody: `#saudação, #primeiroNome! Lembrei da sua situação porque {prazo_urgencia}.
 
 Aqui é {seu_nome}, {do_negocio} {sua_empresa}. Você conseguiu resolver por aí ou ainda quer conversar sobre isso?`
       },
-      // Roteiros de Atendimento / Ligação (B2C)
+      // Roteiros de Atendimento / Ligação (B2C — Pitch de 4 Etapas na Voz/Vídeo, NUNCA preço por texto)
       {
         id: 'sc-at-pre',
         title: 'Abertura da Ligação',
@@ -2607,7 +2781,7 @@ Aqui é {seu_nome}, {do_negocio} {sua_empresa}. Você conseguiu resolver por aí
         stageTag: 'Call | Abertura',
         baseBody: `#saudação, #primeiroNome! Aqui é {seu_nome}, {do_negocio} {sua_empresa}.
 
-Que bom falar contigo por voz: vamos ${p.callFocus}.`
+Atuamos em todo o Brasil de forma 100% online, e vamos ${p.callFocus}.`
       },
       {
         id: 'sc-at-quebragelo',
@@ -2615,9 +2789,9 @@ Que bom falar contigo por voz: vamos ${p.callFocus}.`
         category: 'atendimento',
         channel: 'Reunião',
         stageTag: 'Call | Alinhamento',
-        baseBody: `#primeiroNome, vou te fazer algumas perguntas simples para entender bem a sua história, sem pressa e sem complicação.
+        baseBody: `#primeiroNome, me conte um pouco mais sobre o seu caso com calma, sem pressa e sem complicação.
 
-Se houver base real para agir, te explico cada passo no final. Se não valer a pena, te falo com total sinceridade. Combinado?`
+Se houver base real para buscar o seu direito, te explico cada passo aqui mesmo. Se não valer a pena, te falo com total sinceridade. Combinado?`
       },
       {
         id: 'sc-at-spin',
@@ -2651,23 +2825,23 @@ Se essa situação ficar parada, o quanto isso pesa na sua tranquilidade hoje?`
       },
       {
         id: 'sc-at-recap',
-        title: 'Resumo e Validação',
+        title: 'Pitch Etapa 1 (Resumo e Autoridade)',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Call | Resumo',
-        baseBody: `#primeiroNome, pelo que você me contou, o ponto central hoje é {dor_principal}, e o seu foco é {objetivo}.
+        stageTag: 'Pitch | Etapa 1',
+        baseBody: `#primeiroNome, resumindo o que você me contou: hoje o ponto central é {dor_principal}, e o seu foco é {objetivo}.
 
-Posso te explicar agora como {meu_negocio} {sua_empresa} conduz essa análise passo a passo?`
+Aqui {no_negocio} {sua_empresa} {autoridade}. Posso te explicar como nossa equipe jurídica conduz isso passo a passo?`
       },
       {
         id: 'sc-at-apresentacao',
-        title: 'Explicação do Trabalho',
+        title: 'Pitch Etapas 2 e 3 (Valor + Concordância)',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Call | Solução',
-        baseBody: `Aqui {no_negocio} {sua_empresa} cuidamos de {oferta} de forma 100% digital e transparente, sem promessas irreais.
+        stageTag: 'Pitch | Etapas 2-3',
+        baseBody: `Nossa equipe cuida de {oferta} de forma 100% online para você resolver a situação com tranquilidade e sem dor de cabeça.
 
-Como {autoridade}, {condicao_clara}.`
+Isso faz sentido para você e era exatamente essa solução que você buscava?`
       },
       {
         id: 'sc-at-objecoes',
@@ -2681,13 +2855,13 @@ Além disso, {condicao_clara}. Ficou alguma dúvida que eu possa tirar agora?`
       },
       {
         id: 'sc-fechamento',
-        title: 'Fechamento Digital e Documentos',
+        title: 'Pitch Etapa 4 (Formalização Online na Call)',
         category: 'atendimento',
         channel: 'Reunião',
-        stageTag: 'Call | Fechamento',
-        baseBody: `#primeiroNome, como alinhamos, {condicao_clara}.
+        stageTag: 'Pitch | Fechamento',
+        baseBody: `#primeiroNome, como alinhamos, {condicao_clara}. Na formalização online já colocamos cláusula de avaliação (se não houver viabilidade, encerramos sem custo).
 
-Posso enviar o contrato digital agora no seu WhatsApp (#numero)? Só a partir da assinatura você me manda {doc_pedir} para começarmos.`
+Vou mandar o link da autorização para te ajudar agora no seu WhatsApp (#numero) e já te guio no clique aqui na ligação. Só depois você nos manda {doc_pedir}.`
       }
     ];
   }
